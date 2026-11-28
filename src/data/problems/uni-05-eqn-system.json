@@ -25,24 +25,24 @@
   ],
   "correctOption": "B",
   "trickSummary": {
-    "vi": "Vào chế độ EQN (MENU → 9) → chọn hệ 3 ẩn (phím 2), nhập ma trận hệ số mở rộng theo từng phương trình để ra ngay bộ nghiệm $(x, y, z)$ trong vài giây.",
-    "en": "Enter EQN mode (MENU → 9) → choose 3-unknown simultaneous system (key 2), and enter the augmented matrix row-by-row to get $(x, y, z)$ instantly."
+    "vi": "Vào chế độ EQN (MENU → 9) → bấm 1 (Hệ phương trình) → bấm 3 (3 ẩn), nhập ma trận hệ số từng dòng để máy trả ra từng nghiệm $x, y, z$ bằng phím '=' / ▼.",
+    "en": "Enter EQN mode (MENU → 9) → press 1 (Simul Equation) → press 3 (3 unknowns), enter coefficients row-by-row and step through $x, y, z$ with '=' / ▼."
   },
   "steps": [
     {
       "stepNumber": 1,
       "title": {
-        "vi": "Mở EQN và chọn Hệ phương trình 3 ẩn (MENU → 9 → 2)",
-        "en": "Open EQN and select 3-Unknown Linear System (MENU → 9 → 2)"
+        "vi": "Mở EQN và chọn Hệ phương trình 3 ẩn (MENU → 9 → 1 → 3)",
+        "en": "Open EQN and select 3-Unknown Linear System (MENU → 9 → 1 → 3)"
       },
       "explanation": {
-        "vi": "Bấm MENU → 9 để vào ứng dụng Phương trình, sau đó bấm 2 để chọn Hệ phương trình bậc nhất 3 ẩn.",
-        "en": "Press MENU → 9 for Equation mode, then press 2 for the 3-unknown simultaneous linear system solver."
+        "vi": "Bấm MENU → 9 để vào ứng dụng Phương trình, bấm 1 chọn Hệ phương trình, rồi bấm 3 chọn số ẩn = 3.",
+        "en": "Press MENU → 9 for Equation mode, press 1 for Simultaneous Equation, then press 3 for 3 unknowns."
       },
-      "expectedKeys": ["KEY_MODE", "KEY_9", "KEY_2"],
+      "expectedKeys": ["KEY_MODE", "KEY_9", "KEY_1", "KEY_3"],
       "expectedResultHint": {
-        "vi": "Hiển thị bảng nhập 12 hệ số (3 phương trình × 4 cột)",
-        "en": "Displays 3×4 coefficient entry grid"
+        "vi": "Hiển thị khung nhập hệ 3 phương trình bậc nhất (ax + by + cz = d)",
+        "en": "Displays 3-equation linear system template (ax + by + cz = d)"
       },
       "verifyMode": "EQN"
     },

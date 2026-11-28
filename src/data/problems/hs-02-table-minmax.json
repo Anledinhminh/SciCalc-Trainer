@@ -36,18 +36,18 @@
         "en": "Open TABLE mode and input f(x)"
       },
       "explanation": {
-        "vi": "Bấm MENU → 8 để vào TABLE, xóa cũ bằng AC, sau đó nhập $X^3 - 3X^2 + 2$ (dùng SHIFT + x² để gõ mũ 3) rồi nhấn EXE.",
-        "en": "Press MENU → 8 for TABLE, clear with AC, enter $X^3 - 3X^2 + 2$ (SHIFT + x² gives cube), then press EXE."
+        "vi": "Bấm MENU → 8 để vào TABLE, xóa cũ bằng AC, nhập $X^3 - 3X^2 + 2$ (SHIFT + x² gõ mũ 3), nhấn '=' rồi nhấn '=' thêm lần nữa để bỏ qua $g(x)$.",
+        "en": "Press MENU → 8 for TABLE, clear with AC, enter $X^3 - 3X^2 + 2$ (SHIFT + x² gives cube), press '=', then press '=' again to skip $g(x)$."
       },
       "expectedKeys": [
         "KEY_MODE", "KEY_8", "KEY_AC",
         "KEY_X", "KEY_SHIFT", "KEY_SQR",
         "KEY_SUB", "KEY_3", "KEY_X", "KEY_SQR",
-        "KEY_ADD", "KEY_2", "KEY_EXE"
+        "KEY_ADD", "KEY_2", "KEY_EXE", "KEY_EXE"
       ],
       "expectedResultHint": {
-        "vi": "Màn hình chuyển sang bước nhập Start?",
-        "en": "LCD advances to Start? prompt"
+        "vi": "Màn hình chuyển sang Phạm vi bảng (Bắt đầu / Start)",
+        "en": "LCD advances to Table Range (Start)"
       },
       "verifyMode": "TABLE"
     },

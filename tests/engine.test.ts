@@ -8,10 +8,12 @@ import {
   matrixInverse,
   matrixMul,
   matrixRank,
+  evaluateMatrixExpr,
   vectorCross,
   vectorDot,
   vectorAngle,
   vectorNorm,
+  evaluateVectorExpr,
   solveLinearSystem,
   solvePolynomial,
   solvePolynomialInequality,
@@ -127,6 +129,23 @@ describe('4. MATRIX Mode (up to 4x4)', () => {
       ],
     };
     expect(matrixRank(singular)).toBe(2);
+
+    // Real 580-class Matrix Calculation Screen expression evaluator
+    const env = { MatA: A, MatB: A, MatC: singular, MatD: singular, MatAns: A };
+    const detRes = evaluateMatrixExpr('Det(MatA)', env, true);
+    expect(detRes.kind).toBe('scalar');
+    if (detRes.kind === 'scalar') expect(detRes.value).toBeCloseTo(1, 9);
+
+    const invMul = evaluateMatrixExpr('MatA*MatA^(-1)', env, true);
+    expect(invMul.kind).toBe('matrix');
+    if (invMul.kind === 'matrix') {
+      expect(invMul.matrix.values[0][0]).toBeCloseTo(1, 9);
+      expect(invMul.matrix.values[0][1]).toBeCloseTo(0, 9);
+    }
+
+    const rkRes = evaluateMatrixExpr('Rank(MatC)', env, true);
+    expect(rkRes.kind).toBe('scalar');
+    if (rkRes.kind === 'scalar') expect(rkRes.value).toBe(2);
   });
 });
 
@@ -138,6 +157,20 @@ describe('5. VECTOR Mode (Oxyz 3D)', () => {
     expect(vectorCross(u, v).values).toEqual([5, -5, -5]);
     expect(vectorNorm({ dim: 3, values: [3, 4, 12] })).toBeCloseTo(13, 10);
     expect(vectorAngle({ dim: 3, values: [1, 0, 0] }, { dim: 3, values: [0, 1, 0] }, 'DEG')).toBeCloseTo(90, 9);
+
+    // Real 580-class Vector Calculation Screen expression evaluator
+    const venv = { VctA: u, VctB: v, VctC: u, VctD: v, VctAns: u };
+    const crossExpr = evaluateVectorExpr('VctA×VctB', venv, 'DEG', true);
+    expect(crossExpr.kind).toBe('vector');
+    if (crossExpr.kind === 'vector') expect(crossExpr.vector.values).toEqual([5, -5, -5]);
+
+    const dotExpr = evaluateVectorExpr('VctA·VctB', venv, 'DEG', true);
+    expect(dotExpr.kind).toBe('scalar');
+    if (dotExpr.kind === 'scalar') expect(dotExpr.value).toBe(-3);
+
+    const angExpr = evaluateVectorExpr('Angle(VctA,VctB)', { ...venv, VctA: { dim: 3, values: [1, 0, 0] }, VctB: { dim: 3, values: [0, 1, 0] } }, 'DEG', true);
+    expect(angExpr.kind).toBe('scalar');
+    if (angExpr.kind === 'scalar') expect(angExpr.value).toBeCloseTo(90, 9);
   });
 });
 

@@ -129,4 +129,64 @@ describe('Automated Keystroke Replay Verification for All 12 JSON Problems', () 
     press('KEY_UP');
     expect(useCalculatorStore.getState().expression).toBe('1.5');
   });
+
+  it('reproduces authentic 580-class screen flows across EQN, MATRIX OPTN, VECTOR OPTN, CMPLX OPTN, STAT OPTN, DIST pagination, and SOLVE L-R', () => {
+    const press = (k: Parameters<ReturnType<typeof useCalculatorStore.getState>['pressKey']>[0]) =>
+      useCalculatorStore.getState().pressKey(k);
+
+    useCalculatorStore.getState().resetAll();
+
+    // 1. EQN: MENU -> 9 -> 2 (Poly) -> 2 (Deg 2): x^2 - 3x + 2 = 0 -> steps through x1=2, x2=1
+    press('KEY_MODE');
+    press('KEY_9');
+    expect(useCalculatorStore.getState().eqnStage).toBe('TYPE');
+    press('KEY_2');
+    expect(useCalculatorStore.getState().eqnStage).toBe('SIZE');
+    press('KEY_2');
+    expect(useCalculatorStore.getState().eqnStage).toBe('INPUT');
+    press('KEY_1'); press('KEY_EXE');
+    press('KEY_NEG'); press('KEY_3'); press('KEY_EXE');
+    press('KEY_2'); press('KEY_EXE');
+    expect(useCalculatorStore.getState().eqnStage).toBe('RESULT');
+    expect(useCalculatorStore.getState().eqnResultIdx).toBe(0);
+    press('KEY_EXE');
+    expect(useCalculatorStore.getState().eqnResultIdx).toBe(1);
+
+    // 2. CMPLX context-sensitive OPTN: MENU -> 2 -> OPTN -> 2 (conj) -> 3+4i ) = => 3 - 4i
+    press('KEY_MODE'); press('KEY_2');
+    press('KEY_OPTN');
+    expect(useCalculatorStore.getState().optnOpen).toBe(true);
+    expect(useCalculatorStore.getState().optnTab).toBe('mode');
+    press('KEY_2'); // conj(
+    press('KEY_3'); press('KEY_ADD'); press('KEY_4'); press('KEY_I'); press('KEY_RPAREN'); press('KEY_EXE');
+    expect(useCalculatorStore.getState().result?.decimal).toBe('3 - 4i');
+    // OPTN -> 5 switches to polar r∠θ
+    press('KEY_OPTN'); press('KEY_5');
+    expect(useCalculatorStore.getState().result?.displayLatex).toContain('\\angle');
+
+    // 3. STAT: MENU -> 6 -> 1 (1-Var) -> OPTN -> 2 (Calc) -> RESULT
+    press('KEY_MODE'); press('KEY_6');
+    expect(useCalculatorStore.getState().statStage).toBe('SELECT');
+    press('KEY_1');
+    expect(useCalculatorStore.getState().statStage).toBe('DATA');
+    press('KEY_OPTN'); press('KEY_2');
+    expect(useCalculatorStore.getState().statStage).toBe('RESULT');
+    expect(useCalculatorStore.getState().statResult?.n).toBeGreaterThan(0);
+
+    // 4. DIST pagination: MENU -> 7 -> DOWN switches page 0 -> 1, KEY_2 picks POISSON_PD
+    press('KEY_MODE'); press('KEY_7');
+    expect(useCalculatorStore.getState().distPage).toBe(0);
+    press('KEY_DOWN');
+    expect(useCalculatorStore.getState().distPage).toBe(1);
+    press('KEY_2');
+    expect(useCalculatorStore.getState().distType).toBe('POISSON_PD');
+    expect(useCalculatorStore.getState().distStage).toBe('INPUT');
+
+    // 5. SOLVE shows authentic 2-line x = ... and L - R = 0
+    press('KEY_ON');
+    press('KEY_2'); press('KEY_X'); press('KEY_ALPHA'); press('KEY_CALC'); press('KEY_6');
+    press('KEY_SHIFT'); press('KEY_CALC'); press('KEY_1'); press('KEY_EXE');
+    expect(useCalculatorStore.getState().result?.displayLatex).toContain('\\text{L}-\\text{R} &= 0');
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBeCloseTo(3, 8);
+  });
 });

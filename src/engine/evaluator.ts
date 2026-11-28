@@ -354,13 +354,14 @@ export function solveExpressionForX(
     const { root, residual } = solveNumerical(fn, x0);
     const decimal = formatNumber(root);
     const exactLatex = toExactLatex(root) ?? undefined;
-    const resStr = formatNumber(Math.abs(residual), 3);
+    const cleanedRes = Math.abs(residual) < 1e-10 ? 0 : residual;
+    const resStr = formatNumber(cleanedRes, 4);
 
     return {
       raw: root,
       decimal,
       exactLatex,
-      displayLatex: `X = ${formatNumberLatex(root)}\\quad (L-R \\approx ${resStr})`,
+      displayLatex: `\\begin{aligned} x &= ${formatNumberLatex(root)} \\\\ \\text{L}-\\text{R} &= ${resStr} \\end{aligned}`,
     };
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Can't Solve";

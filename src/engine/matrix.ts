@@ -184,3 +184,116 @@ export function matrixToLatex(a: MatrixData, preferExact = true): string {
     .join(' \\\\ ');
   return `\\begin{pmatrix} ${rowsLatex} \\end{pmatrix}`;
 }
+
+export type MatrixEvalOutput =
+  | { kind: 'scalar'; value: number; latex: string }
+  | { kind: 'matrix'; matrix: MatrixData; latex: string };
+
+/**
+ * Evaluates real 580-class Matrix Calculation Screen expressions:
+ * Det(MatA), Trn(MatA), Rank(MatA), Identity(3), MatA^-1, MatA^2, MatA×MatB, MatA+MatB, MatA-MatB, k*MatA, MatAns.
+ */
+export function evaluateMatrixExpr(
+  rawExpr: string,
+  mats: Record<string, MatrixData>,
+  preferExact = true
+): MatrixEvalOutput {
+  let expr = rawExpr.trim().replace(/×/g, '*').replace(/−/g, '-');
+  if (!expr) throw new Error('Syntax ERROR');
+
+  // Auto-close missing parentheses
+  const opens = (expr.match(/\(/g) || []).length;
+  const closes = (expr.match(/\)/g) || []).length;
+  if (opens > closes) expr += ')'.repeat(opens - closes);
+
+  // Helper to resolve a single matrix sub-expression
+  function evalMat(sub: string): MatrixData {
+    const s = sub.trim();
+    if (s.startsWith('(') && s.endsWith(')')) {
+      let depth = 0;
+      let wrapsAll = true;
+      for (let i = 0; i < s.length - 1; i++) {
+        if (s[i] === '(') depth++;
+        else if (s[i] === ')') depth--;
+        if (depth === 0) {
+          wrapsAll = false;
+          break;
+        }
+      }
+      if (wrapsAll) return evalMat(s.slice(1, -1));
+    }
+
+    // Binary + / - at top level
+    let depth = 0;
+    for (let i = s.length - 1; i > 0; i--) {
+      if (s[i] === ')') depth++;
+      else if (s[i] === '(') depth--;
+      else if (depth === 0 && (s[i] === '+' || s[i] === '-')) {
+        const prev = s.slice(0, i).trim();
+        if (prev && !/[+\-*^(]$/.test(prev)) {
+          const left = evalMat(prev);
+          const right = evalMat(s.slice(i + 1));
+          return s[i] === '+' ? matrixAdd(left, right) : matrixSub(left, right);
+        }
+      }
+    }
+
+    // Binary * at top level
+    depth = 0;
+    for (let i = s.length - 1; i > 0; i--) {
+      if (s[i] === ')') depth++;
+      else if (s[i] === '(') depth--;
+      else if (depth === 0 && s[i] === '*') {
+        const leftStr = s.slice(0, i).trim();
+        const rightStr = s.slice(i + 1).trim();
+        const leftNum = Number(leftStr);
+        if (!Number.isNaN(leftNum) && leftStr !== '') {
+          return matrixScale(evalMat(rightStr), leftNum);
+        }
+        return matrixMul(evalMat(leftStr), evalMat(rightStr));
+      }
+    }
+
+    // Functions returning matrix: Trn(...), Identity(n)
+    const trnMatch = s.match(/^Trn\((.+)\)$/i);
+    if (trnMatch) return matrixTranspose(evalMat(trnMatch[1]));
+
+    const idMatch = s.match(/^Identity\((\d+)\)$/i);
+    if (idMatch) {
+      const n = parseInt(idMatch[1], 10);
+      if (n < 1 || n > 4) throw new Error('Dimension ERROR');
+      return matrixIdentity(n);
+    }
+
+    // Power / Inverse: MatA^(-1), MatA^-1, MatA^2, MatA^3
+    const powMatch = s.match(/^(.+?)\^\(?(-?\d+)\)?$/);
+    if (powMatch) {
+      return matrixPower(evalMat(powMatch[1]), parseInt(powMatch[2], 10));
+    }
+
+    // Direct matrix reference
+    if (mats[s]) return mats[s];
+
+    throw new Error('Syntax ERROR');
+  }
+
+  // Scalar-returning matrix functions: Det(...), Rank(...)
+  const detMatch = expr.match(/^Det\((.+)\)$/i);
+  if (detMatch) {
+    const d = matrixDet(evalMat(detMatch[1]));
+    return {
+      kind: 'scalar',
+      value: d,
+      latex: toExactLatex(d) ?? formatNumberLatex(d),
+    };
+  }
+
+  const rankMatch = expr.match(/^Rank\((.+)\)$/i);
+  if (rankMatch) {
+    const r = matrixRank(evalMat(rankMatch[1]));
+    return { kind: 'scalar', value: r, latex: String(r) };
+  }
+
+  const m = evalMat(expr);
+  return { kind: 'matrix', matrix: m, latex: matrixToLatex(m, preferExact) };
+}
