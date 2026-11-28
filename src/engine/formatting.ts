@@ -220,6 +220,15 @@ function formatExponents(input: string): string {
   let out = '';
   let i = 0;
 
+  // Guard against double superscript like X^{3}^{2} -> {X^{3}}^{2}
+  const appendCaret = (expBody: string) => {
+    if (/\^\{[^}]*\}$/.test(out)) {
+      out = `{${out}}^{${expBody}}`;
+    } else {
+      out += `^{${expBody}}`;
+    }
+  };
+
   while (i < input.length) {
     if (input[i] !== '^') {
       out += input[i];
@@ -250,21 +259,21 @@ function formatExponents(input: string): string {
           : rawInner === CURSOR_MARKER
           ? `\\square${CURSOR_MARKER}`
           : formatExponents(rawInner);
-      out += `^{${formattedInner}}`;
+      appendCaret(formattedInner);
       i = depth === 0 ? j : input.length;
       continue;
     }
 
     // Cursor right after ^ (e.g. after pressing ×10ˣ)
     if (input.startsWith(CURSOR_MARKER, i + 1)) {
-      out += `^{\\square${CURSOR_MARKER}}`;
+      appendCaret(`\\square${CURSOR_MARKER}`);
       i += 1 + CURSOR_MARKER.length;
       continue;
     }
 
     // Trailing bare ^ at end of string
     if (i + 1 >= input.length) {
-      out += '^{\\square}';
+      appendCaret('\\square');
       i++;
       continue;
     }
@@ -273,7 +282,7 @@ function formatExponents(input: string): string {
     const rest = input.slice(i + 1);
     const numMatch = rest.match(/^(-?\d+(?:\.\d+)?)/);
     if (numMatch) {
-      out += `^{${numMatch[1]}}`;
+      appendCaret(numMatch[1]);
       i += 1 + numMatch[1].length;
       continue;
     }
@@ -281,13 +290,13 @@ function formatExponents(input: string): string {
     // Bare single-variable exponent (e.g., ^x, ^n)
     const varMatch = rest.match(/^([a-zA-Z])/);
     if (varMatch) {
-      out += `^{${varMatch[1]}}`;
+      appendCaret(varMatch[1]);
       i += 2;
       continue;
     }
 
     // Fallback: wrap single char
-    out += `^{${input[i + 1]}}`;
+    appendCaret(input[i + 1]);
     i += 2;
   }
 

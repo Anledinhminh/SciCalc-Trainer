@@ -1,0 +1,56 @@
+{
+  "id": "uni-08-base-n-hex-bit",
+  "level": "university",
+  "topicKey": "cs_basen",
+  "topic": { "vi": "Tin học Đại cương – Hệ cơ số", "en": "Computer Science – Base-N" },
+  "modeFocus": "BASE_N",
+  "title": {
+    "vi": "Chuyển đổi HEX/BIN/DEC & phép toán Bitwise AND trong chế độ BASE-N",
+    "en": "HEX/BIN/DEC Conversion & Bitwise AND in BASE-N Mode"
+  },
+  "sourceTag": {
+    "vi": "Kiến trúc máy tính – Đại học",
+    "en": "Computer Architecture / CS 101"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Trong hệ thập lục phân (HEX), tính giá trị thập phân và nhị phân của phép toán mặt nạ bit $\\text{FF}_{16} \\;\\text{AND}\\; \\text{0F}_{16}$.",
+    "en": "In hexadecimal (HEX), compute the decimal and binary value of the bitmask operation $\\text{FF}_{16} \\;\\text{AND}\\; \\text{0F}_{16}$."
+  },
+  "options": [
+    { "label": "A", "latex": "15_{10} = 1111_2" },
+    { "label": "B", "latex": "240_{10} = 11110000_2" },
+    { "label": "C", "latex": "255_{10} = 11111111_2" },
+    { "label": "D", "latex": "16_{10} = 10000_2" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Trong BASE-N (MENU → 3), dùng 4 phím cứng `x²` (DEC), `x^□` (HEX), `log` (BIN), `ln` (OCT) để chuyển hệ cơ số tức thì, và bấm `OPTN` để gọi nhanh toán tử bit `AND / OR / XOR / NOT`.",
+    "en": "In BASE-N (MENU → 3), switch radix instantly with `x²` (DEC), `x^□` (HEX), `log` (BIN), `ln` (OCT) and press `OPTN` for bitwise `AND / OR / XOR / NOT`."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Mở BASE-N → bấm x^□ (HEX) → nhập FF AND 0F",
+        "en": "Open BASE-N → press x^□ (HEX) → enter FF AND 0F"
+      },
+      "explanation": {
+        "vi": "Bấm MENU → 3 vào BASE-N, bấm x^□ chuyển sang hệ HEX. Gõ `FF` (2 lần phím `tan` mang chữ F), bấm OPTN → 1 chèn `AND`, gõ `0F` rồi nhấn '='. Màn hình hiển thị đồng thời `DEC: 15`, `HEX: F`, `BIN: 1111` (Đáp án A).",
+        "en": "Press MENU → 3 for BASE-N, press x^□ for HEX, enter `FF` (twice on `tan` key for F), press OPTN → 1 for `AND`, type `0F`, and press '='. LCD shows `DEC: 15`, `HEX: F`, `BIN: 1111` (Option A)."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_3", "KEY_POW",
+        "KEY_TAN", "KEY_TAN",
+        "KEY_OPTN", "KEY_1",
+        "KEY_0", "KEY_TAN", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "DEC: 15 · HEX: F · BIN: 1111 (Đáp án A)",
+        "en": "DEC: 15 · HEX: F · BIN: 1111 (Option A)"
+      },
+      "verifyMode": "BASE_N",
+      "verifyOutputContains": "15 F 1111"
+    }
+  ]
+}

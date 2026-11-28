@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { PROBLEMS } from '../../data/problems';
 import { useTrainerStore, type AutoPlaySpeed } from '../../store/trainerStore';
 import { vi } from '../../i18n/vi';
@@ -82,6 +82,11 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
     t.completedSteps.includes(t.activeStepIndex) ||
     t.currentKeyIndex >= activeStep.expectedKeys.length;
   const chosenOpt = t.solvedOptions[problem.id];
+  const activePillRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    activePillRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+  }, [problem.id]);
 
   const handleSelectProblem = (id: string) => {
     t.selectProblem(id);
@@ -174,6 +179,7 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
               return (
                 <button
                   key={p.id}
+                  ref={selected ? activePillRef : undefined}
                   type="button"
                   onClick={() => handleSelectProblem(p.id)}
                   title={`${String(gIdx).padStart(2, '0')} · ${p.title[t.locale]}`}

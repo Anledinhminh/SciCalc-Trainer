@@ -1,0 +1,75 @@
+{
+  "id": "hs-16-log-ineq-calc",
+  "level": "high_school",
+  "topicKey": "exp_log",
+  "topic": { "vi": "Mũ – Logarit", "en": "Exponentials & Logarithms" },
+  "modeFocus": "COMP",
+  "title": {
+    "vi": "Trick lỏ CALC thử điểm biên loại đáp án Bất phương trình Logarit",
+    "en": "Eliminate Log Inequality Options in 5 Seconds via Boundary CALC Probes"
+  },
+  "sourceTag": {
+    "vi": "Trick lỏ THPT QG",
+    "en": "Exam Fast-Solve Trick"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Tập nghiệm của bất phương trình $\\log_2(x - 1) > 2$ là:",
+    "en": "Find the solution set of the logarithmic inequality $\\log_2(x - 1) > 2$:"
+  },
+  "options": [
+    { "label": "A", "latex": "(5; +\\infty)" },
+    { "label": "B", "latex": "(3; +\\infty)" },
+    { "label": "C", "latex": "(1; 5)" },
+    { "label": "D", "latex": "(-\\infty; 5)" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Với bất phương trình Mũ – Logarit, chuyển về dạng $f(x) > 0$, nhập $f(x)$ rồi bấm CALC thử các điểm nằm trong đáp án này nhưng không nằm trong đáp án kia (như $X = 6$ và $X = 4$) để loại sạch 3 đáp án nhiễu trong 5 giây.",
+    "en": "Rewrite as $f(x) > 0$ and use CALC on distinguishing test points (such as $X = 6$ and $X = 4$) to eliminate 3 wrong intervals immediately."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Nhập log₂(X − 1) − 2 và CALC X = 6 (loại ngay đáp án C, D)",
+        "en": "Enter log₂(X − 1) − 2 and CALC X = 6 (eliminates C & D)"
+      },
+      "explanation": {
+        "vi": "Vào COMP (MENU → 1 → AC), nhập $\\log_2(X-1) - 2$, bấm CALC nhập $6$ và nhấn '='. Kết quả $\\approx 0.3219 > 0$ (thỏa mãn!) ⇒ tập nghiệm phải chứa $6$, loại ngay C và D.",
+        "en": "In COMP (MENU → 1 → AC), enter $\\log_2(X-1) - 2$, press CALC with $X = 6$ and '='. Output $0.3219 > 0$ satisfies the inequality ⇒ $6$ must belong to the solution, eliminating C and D."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_1", "KEY_AC",
+        "KEY_LOGBASE", "KEY_2", "KEY_RIGHT",
+        "KEY_X", "KEY_SUB", "KEY_1", "KEY_RIGHT",
+        "KEY_SUB", "KEY_2",
+        "KEY_CALC", "KEY_6", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "≈ 0.3219 > 0 ⇒ X = 6 thỏa mãn (loại C, D)",
+        "en": "≈ 0.3219 > 0 ⇒ X = 6 satisfies (eliminate C, D)"
+      },
+      "verifyOutputContains": "0.3219"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Bấm CALC X = 4 để phân định giữa A (5; +∞) và B (3; +∞)",
+        "en": "Press CALC X = 4 to distinguish A (5; +∞) from B (3; +∞)"
+      },
+      "explanation": {
+        "vi": "Nhấn tiếp CALC nhập $4$ rồi '='. Kết quả $\\approx -0.4150 < 0$ (không thỏa mãn) ⇒ loại B (vì B chứa $4$), chốt chắc Đáp án A!",
+        "en": "Press CALC with $X = 4$ and '='. Output $-0.4150 < 0$ fails the inequality ⇒ eliminates B, confirming Option A."
+      },
+      "expectedKeys": [
+        "KEY_CALC", "KEY_4", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "≈ -0.4150 < 0 ⇒ X = 4 không thỏa ⇒ Chọn A",
+        "en": "≈ -0.4150 < 0 ⇒ X = 4 fails ⇒ Option A confirmed"
+      },
+      "verifyOutputContains": "-0.415"
+    }
+  ]
+}

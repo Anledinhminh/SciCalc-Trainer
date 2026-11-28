@@ -28,24 +28,28 @@ function getComparableOutput(): string {
       return s.distResult !== null ? s.distResult.toFixed(6) : s.distError ?? '';
     case 'BASE_N':
       return `${s.baseNResult.dec} ${s.baseNResult.hex} ${s.baseNResult.bin}`;
+    case 'STAT':
+      return s.statResult ? `n=${s.statResult.n} mean=${s.statResult.meanX}` : '';
+    case 'RATIO':
+      return s.ratioResultLatex;
     default:
       return '';
   }
 }
 
-describe('Automated Keystroke Replay Verification for All 20 JSON Problems & 18 Trick Vault Entries', () => {
+describe('Automated Keystroke Replay Verification for All 26 JSON Problems & 24 Trick Vault Entries', () => {
   beforeEach(() => {
     useCalculatorStore.getState().resetAll();
   });
 
-  it('contains at least 20 valid bilingual High School & University problems and 18 linked Trick Vault recipes', () => {
-    expect(PROBLEMS.length).toBeGreaterThanOrEqual(20);
+  it('contains at least 26 valid bilingual High School & University problems and 24 linked Trick Vault recipes', () => {
+    expect(PROBLEMS.length).toBeGreaterThanOrEqual(26);
     const hsCount = PROBLEMS.filter((p) => p.level === 'high_school').length;
     const uniCount = PROBLEMS.filter((p) => p.level === 'university').length;
-    expect(hsCount).toBeGreaterThanOrEqual(13);
-    expect(uniCount).toBeGreaterThanOrEqual(7);
+    expect(hsCount).toBeGreaterThanOrEqual(16);
+    expect(uniCount).toBeGreaterThanOrEqual(10);
 
-    expect(CALCULATOR_TRICKS.length).toBeGreaterThanOrEqual(18);
+    expect(CALCULATOR_TRICKS.length).toBeGreaterThanOrEqual(24);
     const problemIds = new Set(PROBLEMS.map((p) => p.id));
     for (const tr of CALCULATOR_TRICKS) {
       expect(tr.title.vi.trim().length).toBeGreaterThan(0);
@@ -56,6 +60,25 @@ describe('Automated Keystroke Replay Verification for All 20 JSON Problems & 18 
       if (tr.linkedProblemId) {
         expect(problemIds.has(tr.linkedProblemId), `Missing linked problem ${tr.linkedProblemId}`).toBe(true);
       }
+    }
+
+    // Strict KaTeX stress-test on tricky exponent edge cases (with cursor!)
+    const trickyExprs = [
+      'X^3-3X^2+2',
+      'X^3-3X^2+',
+      'X^2^2',
+      'e^(X^3)',
+      'e^(',
+      '1*10^',
+      'int(e^(-2X),0,15',
+      'frac(2X^3-1,X^2-3',
+    ];
+    for (const expr of trickyExprs) {
+      const latex = exprToLatex(expr, true);
+      expect(
+        () => katex.renderToString(latex, { throwOnError: true, strict: false }),
+        `KaTeX error on "${expr}" -> "${latex}"`
+      ).not.toThrow();
     }
   });
 

@@ -1,0 +1,75 @@
+{
+  "id": "hs-14-table-dual-fg",
+  "level": "high_school",
+  "topicKey": "functions",
+  "topic": { "vi": "Hàm số", "en": "Functions" },
+  "modeFocus": "TABLE",
+  "title": {
+    "vi": "Dùng chế độ 2 hàm f(x) & g(x) trong TABLE dò giao điểm đồ thị",
+    "en": "Compare Two Curves Simultaneously via f(x) & g(x) in TABLE Mode"
+  },
+  "sourceTag": {
+    "vi": "Trick lỏ THPT QG",
+    "en": "Exam Fast-Solve Trick"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Xét hai đồ thị $f(x) = x^2$ và $g(x) = 2^x$ trên đoạn $[-1; 4]$. Hai đồ thị cắt nhau tại các điểm có hoành độ nguyên nào dưới đây?",
+    "en": "Compare $f(x) = x^2$ and $g(x) = 2^x$ on $[-1; 4]$. At which integer values of $x$ do the two curves intersect?"
+  },
+  "options": [
+    { "label": "A", "latex": "x = 2 \\text{ và } x = 4" },
+    { "label": "B", "latex": "x = 1 \\text{ và } x = 2" },
+    { "label": "C", "latex": "x = 0 \\text{ và } x = 4" },
+    { "label": "D", "latex": "x = 2 \\text{ và } x = 3" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Chế độ TABLE (MENU → 8) cho phép nhập song song cả $f(x)$ và $g(x)$ để đối chiếu trực tiếp hai cột giá trị trên cùng một màn hình — cực nhanh khi tìm giao điểm hoặc kiểm tra bất đẳng thức $f(x) > g(x)$.",
+    "en": "TABLE mode (MENU → 8) evaluates both $f(x)$ and $g(x)$ side-by-side so you can instantly spot intersections where $f(x) = g(x)$."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Mở TABLE và nhập song song f(x) = X² và g(x) = 2^X",
+        "en": "Open TABLE and enter both f(x) = X² and g(x) = 2^X"
+      },
+      "explanation": {
+        "vi": "Bấm MENU → 8 → AC, nhập $X^2$ rồi nhấn '='. Màn hình chuyển sang $g(x) =$, nhập $2^X$ (thoát mũ bằng ►) rồi nhấn '='.",
+        "en": "Press MENU → 8 → AC, enter $X^2$ and press '='. At the $g(x) =$ prompt, enter $2^X$ (► exits exponent) and press '='."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_8", "KEY_AC",
+        "KEY_X", "KEY_SQR", "KEY_EXE",
+        "KEY_2", "KEY_POW", "KEY_X", "KEY_RIGHT", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Chuyển sang Phạm vi bảng (Start / End / Step)",
+        "en": "Advances to Table Range (Start / End / Step)"
+      },
+      "verifyMode": "TABLE"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Quét từ -1 đến 4 với Step = 1 để đọc cột f(x) và g(x)",
+        "en": "Scan from -1 to 4 with Step = 1 to compare f(x) and g(x)"
+      },
+      "explanation": {
+        "vi": "Nhập Start = -1 (=), End = 4 (=), Step = 1 (=). Đối chiếu 2 cột: tại $x=2$ cả hai bằng $4$, tại $x=4$ cả hai bằng $16$ ⇒ chọn Đáp án A.",
+        "en": "Enter Start = -1 (=), End = 4 (=), Step = 1 (=). Columns match at $x=2$ ($4=4$) and $x=4$ ($16=16$) ⇒ Option A."
+      },
+      "expectedKeys": [
+        "KEY_NEG", "KEY_1", "KEY_EXE",
+        "KEY_4", "KEY_EXE",
+        "KEY_1", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "f(2) = g(2) = 4 và f(4) = g(4) = 16 (Đáp án A)",
+        "en": "f(2) = g(2) = 4 and f(4) = g(4) = 16 (Option A)"
+      },
+      "verifyOutputContains": "MAX:16|MIN:0"
+    }
+  ]
+}

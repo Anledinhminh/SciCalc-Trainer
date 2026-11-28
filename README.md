@@ -23,13 +23,14 @@
   10. `INEQ`: Bất phương trình đa thức bậc 2, 3, 4 biểu diễn khoảng nghiệm KaTeX.
   11. `SPREADSHEET`: Bảng tính mini 5 cột × 45 dòng hỗ trợ công thức truy hồi (`=2*A1+1`, `=SUM(A1:A5)`).
   12. `RATIO` & `VERIFY`: Giải tỉ lệ thức & kiểm chứng Đúng/Sai đẳng thức/bất đẳng thức.
-- **Tương tác 2 chiều & Bấm mẫu tự động (Auto-Play):**
+- **Tương tác 2 chiều, Kho Trick Lỏ & Bấm mẫu tự động (Auto-Play):**
   - Tự động phát sáng phím kế tiếp (**Pulse Highlight**) theo `keyId` và chuyển sang phím tiếp theo khi người dùng bấm đúng.
-  - Chế độ **Xem máy tự bấm** (`0.5×`, `1×`, `1.5×`) + nút **Đồng bộ về đầu bước** + **Chế độ tự do (Free Sandbox)**.
+  - Chế độ **Xem máy tự bấm** với 4 mức tốc độ (`0.25×`, `0.5×`, `1×`, `1.5×`) + nút **Đồng bộ về đầu bước** + **Chế độ tự do (Free Sandbox)**.
+  - Tab **Kho Tài Liệu Trick Lỏ (24 công thức thực chiến)** đặt cạnh máy tính trực tiếp: dấu hiệu nhận diện, số thử đặc biệt (`10⁶`, `10⁻⁵`, `1.2`, `100`), chuỗi phím, cảnh báo bẫy đề thi và nút nhảy 1-click vào bài thực hành.
   - Hỗ trợ gõ trực tiếp từ bàn phím vật lý (`0-9`, `+-*/`, `Enter`, `Backspace`, `Esc`, mũi tên).
-- **Song ngữ VI / EN & Thiết kế Công nghiệp Sạch:**
+- **Song ngữ VI / EN & Thiết kế Editorial + Công nghiệp Sạch:**
   - Chuyển đổi tức thì **Tiếng Việt / English**, và chuyển đổi giao diện **Dark Industrial** ↔ **Light Braun**.
-  - Kho **12 bài toán mẫu song ngữ sạch** phủ cả **THPT** (7 bài) và **Đại học** (5 bài).
+  - Kho **26 bài toán mẫu song ngữ sạch** phủ cả **THPT** (16 bài) và **Đại học** (10 bài) trên đủ các chế độ cốt lõi.
 
 ---
 
@@ -45,7 +46,7 @@ npm run dev
 ### Chạy kiểm thử tự động & Build / Testing & Build
 
 ```bash
-# Chạy toàn bộ unit test 12 chế độ + auto-replay kiểm định chuỗi phím của 12 bài JSON
+# Chạy toàn bộ 44 bài kiểm thử (13 chế độ + auto-replay kiểm định chuỗi phím & KaTeX cho cả 26 đề JSON + 24 Trick)
 npm test
 
 # Kiểm tra TypeScript và build bản tĩnh cho GitHub Pages

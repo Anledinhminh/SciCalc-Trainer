@@ -1,0 +1,54 @@
+{
+  "id": "uni-09-pol-rec-phasor",
+  "level": "university",
+  "topicKey": "physics_ee",
+  "topic": { "vi": "Vật lý / Kỹ thuật điện – Pol/Rec", "en": "Physics / EE – Polar & Rectangular" },
+  "modeFocus": "COMP",
+  "title": {
+    "vi": "Dùng phím Pol(x,y) (SHIFT + +) đổi tọa độ cực & tổng trở mạch điện",
+    "en": "Convert Impedance to Polar Form via Pol(x,y) (SHIFT + +)"
+  },
+  "sourceTag": {
+    "vi": "Vật lý / Kỹ thuật điện – Đại học",
+    "en": "University Physics & Circuits"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Một đoạn mạch RLC nối tiếp có điện trở $R = 3\\,\\Omega$ và cảm kháng $Z_L = 4\\,\\Omega$. Chuyển tọa độ $(3; 4)$ sang dạng cực $(r; \\theta)$ tính theo độ (DEG) để tìm tổng trở $r$ và góc lệch pha $\\theta$.",
+    "en": "An RL circuit has resistance $R = 3\\,\\Omega$ and reactance $X_L = 4\\,\\Omega$. Convert $(3, 4)$ to polar coordinates $(r, \\theta)$ in degrees (DEG)."
+  },
+  "options": [
+    { "label": "A", "latex": "r = 5,\\; \\theta \\approx 53.13^\\circ" },
+    { "label": "B", "latex": "r = 5,\\; \\theta \\approx 36.87^\\circ" },
+    { "label": "C", "latex": "r = 7,\\; \\theta \\approx 45^\\circ" },
+    { "label": "D", "latex": "r = 5,\\; \\theta \\approx 60^\\circ" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Phím `SHIFT + +` gọi `Pol(x, y)` chuyển thẳng tọa độ Descartes sang tọa độ cực $(r, \\theta)$ và tự lưu $r \\to X$, $\\theta \\to Y$ để tái sử dụng cho phép tính kế tiếp. Phím `SHIFT + -` gọi `Rec(r, θ)` làm chiều ngược lại.",
+    "en": "`SHIFT + +` invokes `Pol(x, y)` to convert rectangular coordinates to polar $(r, \\theta)$ and automatically stores $r \\to X$ and $\\theta \\to Y$."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Đổi góc sang DEG và bấm Pol(3, 4) bằng SHIFT + +",
+        "en": "Switch angle unit to DEG and evaluate Pol(3, 4) via SHIFT + +"
+      },
+      "explanation": {
+        "vi": "Bấm SHIFT + MENU → 1 để chọn đơn vị góc DEG. Sau đó bấm SHIFT + `+` gọi `Pol(`, nhập `3`, bấm SHIFT + `)` gõ dấu phẩy `,`, nhập `4`, đóng `)` rồi nhấn '='. Máy xuất 2 dòng $r = 5$ và $\\theta \\approx 53.13^\\circ$ (Đáp án A).",
+        "en": "Press SHIFT + MENU → 1 for DEG. Then press SHIFT + `+` for `Pol(`, enter `3`, SHIFT + `)` for `,`, enter `4`, close `)` and press '='. LCD outputs $r = 5$ and $\\theta \\approx 53.13^\\circ$ (Option A)."
+      },
+      "expectedKeys": [
+        "KEY_SHIFT", "KEY_MODE", "KEY_1",
+        "KEY_SHIFT", "KEY_ADD",
+        "KEY_3", "KEY_SHIFT", "KEY_RPAREN", "KEY_4", "KEY_RPAREN", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "r = 5, θ ≈ 53.1301° (tự lưu vào X, Y) — Đáp án A",
+        "en": "r = 5, θ ≈ 53.1301° (stored in X, Y) — Option A"
+      },
+      "verifyOutputContains": "53.130"
+    }
+  ]
+}

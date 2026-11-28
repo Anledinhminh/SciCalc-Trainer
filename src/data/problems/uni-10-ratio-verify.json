@@ -1,0 +1,54 @@
+{
+  "id": "uni-10-ratio-verify",
+  "level": "university",
+  "topicKey": "ratio_chem",
+  "topic": { "vi": "Tỉ lệ thức – Hóa / Lý Đại cương", "en": "Ratio – General Chemistry & Physics" },
+  "modeFocus": "RATIO",
+  "title": {
+    "vi": "Giải nhanh tỉ lệ thức chuẩn độ bằng chế độ RATIO (MENU → C)",
+    "en": "Solve Stoichiometric Proportions Rapidly in RATIO Mode (MENU → C)"
+  },
+  "sourceTag": {
+    "vi": "Hóa đại cương / THPT",
+    "en": "General Chemistry / High School"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Một dung dịch chuẩn được pha theo tỉ lệ thể tích $A : B = 3 : 4$. Nếu dùng $C = 9\\text{ ml}$ chất $A$, cần bao nhiêu ml dung môi $X$ sao cho $3 : 4 = 9 : X$?",
+    "en": "A standard solution uses volume ratio $A : B = 3 : 4$. Given $C = 9\\text{ ml}$ of solute $A$, find solvent volume $X$ satisfying $3 : 4 = 9 : X$."
+  },
+  "options": [
+    { "label": "A", "latex": "12\\text{ ml}" },
+    { "label": "B", "latex": "6.75\\text{ ml}" },
+    { "label": "C", "latex": "15\\text{ ml}" },
+    { "label": "D", "latex": "16\\text{ ml}" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Chế độ RATIO (MENU → C, bấm phím `log` mang chữ C) giúp giải ngay hai dạng tỉ lệ thức `1: A:B = X:D` và `2: A:B = C:X`, tránh nhầm nhân chéo chia ngang khi làm bài Hóa/Lý áp lực thời gian.",
+    "en": "RATIO mode (MENU → C via the `log` key) directly solves `1: A:B = X:D` and `2: A:B = C:X` without cross-multiplication slip-ups."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Mở RATIO (MENU → C) → chọn dạng 2 (A:B = C:X) và nhập 3, 4, 9",
+        "en": "Open RATIO (MENU → C) → choose form 2 (A:B = C:X) and enter 3, 4, 9"
+      },
+      "explanation": {
+        "vi": "Bấm MENU rồi phím `log` (chữ C) để vào RATIO → bấm 2 chọn dạng $A:B = C:X$ → nhập lần lượt 3 (=), 4 (=), 9 (=). Máy trả về $X = 12$ (Đáp án A).",
+        "en": "Press MENU then `log` (letter C) for RATIO → press 2 for $A:B = C:X$ → enter 3 (=), 4 (=), 9 (=). Result: $X = 12$ (Option A)."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_LOG", "KEY_2",
+        "KEY_3", "KEY_EXE", "KEY_4", "KEY_EXE", "KEY_9", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "X = 12 (Đáp án A)",
+        "en": "X = 12 (Option A)"
+      },
+      "verifyMode": "RATIO",
+      "verifyOutputContains": "X = 12"
+    }
+  ]
+}

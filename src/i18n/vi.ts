@@ -97,7 +97,7 @@ export const vi = {
   },
   tricks: {
     kicker: 'CẨM NANG BẤM MÁY GIẢI NHANH THPT & ĐẠI HỌC',
-    heading: 'Kho Tài Liệu Trick Lỏ (18 Công Thức Thực Chiến)',
+    heading: 'Kho Tài Liệu Trick Lỏ (24 Công Thức Thực Chiến)',
     subtitle:
       'Tổng hợp các mẹo thử số (10⁶, 10⁻⁵, 1.2), đạo hàm ngược, cô lập m, đọc cực trị, ma trận & phân phối phổ biến nhất. Chọn bất kỳ trick nào để bấm thử ngay trên máy tính bên phải hoặc nhảy thẳng vào bài tập tương tác.',
     searchPlaceholder: 'Tìm trick, 10⁶, m...',

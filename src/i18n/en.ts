@@ -99,7 +99,7 @@ export const en: I18nDict = {
   },
   tricks: {
     kicker: 'HIGH SCHOOL & UNIVERSITY FAST-SOLVE COMPENDIUM',
-    heading: 'Calculator Trick Vault (18 Battle-Tested Recipes)',
+    heading: 'Calculator Trick Vault (24 Battle-Tested Recipes)',
     subtitle:
       'Curated numerical probe tricks (10⁶, 10⁻⁵, 1.2), reverse derivatives, parameter isolation, cubic extrema, matrix/vector & distribution shortcuts. Test any recipe live on the right or launch its linked guided problem.',
     searchPlaceholder: 'Search tricks, 10^6, Det...',

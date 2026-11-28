@@ -1867,7 +1867,13 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     }
 
     if (keyId === 'KEY_DEL') {
-      const multiTokens = ['logBase(', 'sqrt(', 'cbrt(', 'asin(', 'acos(', 'atan(', 'conj(', 'ReP(', 'ImP(', 'arg(', 'frac(', 'diff(', 'prod(', 'int(', 'sum(', 'abs(', 'sin(', 'cos(', 'tan(', 'log(', 'ln(', 'fact(', 'nCr(', 'nPr(', 'Ans', '*10^'];
+      const multiTokens = [
+        'logBase(', 'RanInt(', 'sqrt(', 'cbrt(', 'asin(', 'acos(', 'atan(',
+        'conj(', 'ReP(', 'ImP(', 'arg(', 'frac(', 'diff(', 'prod(', 'int(',
+        'sum(', 'abs(', 'sin(', 'cos(', 'tan(', 'log(', 'ln(', 'fact(',
+        'nCr(', 'nPr(', 'Pol(', 'Rec(', 'Rnd(', 'Ran()', '10^(', 'e^(',
+        '^(-1)', 'Ans', '*10^',
+      ];
       let next = s.expression;
       const found = multiTokens.find((t) => next.endsWith(t));
       next = found ? next.slice(0, -found.length) : next.slice(0, -1);

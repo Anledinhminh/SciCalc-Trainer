@@ -1,0 +1,53 @@
+{
+  "id": "hs-15-stat-grouped-ct2018",
+  "level": "high_school",
+  "topicKey": "statistics",
+  "topic": { "vi": "Thống kê ghép nhóm (CT 2018)", "en": "Grouped Statistics (Grade 12)" },
+  "modeFocus": "STAT",
+  "title": {
+    "vi": "Dùng chế độ STAT (MENU → 6) tính nhanh số trung bình mẫu ghép nhóm",
+    "en": "Compute Grouped-Interval Mean & Quartiles in STAT Mode (MENU → 6)"
+  },
+  "sourceTag": {
+    "vi": "Chương trình Toán 12 mới (CT 2018)",
+    "en": "New Grade 12 Curriculum"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Cho bảng mẫu số liệu ghép nhóm gồm 4 nhóm $[10;20), [20;30), [30;40), [40;50)$ với tần số lần lượt là $4, 8, 5, 3$ (đã nạp sẵn trong bảng STAT). Tính số trung bình $\\bar{x}$ của mẫu số liệu.",
+    "en": "Given a grouped sample over $[10;20), [20;30), [30;40), [40;50)$ with frequencies $4, 8, 5, 3$ (preloaded in STAT), compute the sample mean $\\bar{x}$."
+  },
+  "options": [
+    { "label": "A", "latex": "28.5" },
+    { "label": "B", "latex": "25.0" },
+    { "label": "C", "latex": "30.2" },
+    { "label": "D", "latex": "27.4" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Chế độ STAT (MENU → 6 → 6: Ghép nhóm [a;b)) tự tính giá trị đại diện trung điểm, số trung bình $\\bar{x}$, độ lệch chuẩn $\\sigma_x, s_x$ và tứ phân vị $Q_1, M_e, Q_3$ trong 3 phím bấm.",
+    "en": "STAT mode (MENU → 6 → 6: Grouped [a;b)) automatically computes class midpoints, mean $\\bar{x}$, standard deviations $\\sigma_x, s_x$, and quartiles $Q_1, \\text{Med}, Q_3$."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Mở STAT → chọn mục 6 (Ghép nhóm [a;b)) và bấm OPTN → 2 tính toán",
+        "en": "Open STAT → select 6 (Grouped [a;b)) and press OPTN → 2 to compute"
+      },
+      "explanation": {
+        "vi": "Bấm MENU → 6 vào Thống kê, bấm 6 chọn mẫu số liệu ghép nhóm $[a;b)$ (4 nhóm mặc định đã khớp đề), sau đó bấm OPTN → 2 (Tính toán thống kê) để đọc ngay $\\bar{x} = 28.5, n = 20$ (Đáp án A).",
+        "en": "Press MENU → 6 for Statistics, press 6 for Grouped [a;b) (preloaded with the 4 intervals), then press OPTN → 2 to read $\\bar{x} = 28.5, n = 20$ (Option A)."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_6", "KEY_6", "KEY_OPTN", "KEY_2"
+      ],
+      "expectedResultHint": {
+        "vi": "n = 20, x̄ = 28.5 (Đáp án A)",
+        "en": "n = 20, x̄ = 28.5 (Option A)"
+      },
+      "verifyMode": "STAT",
+      "verifyOutputContains": "mean=28.5"
+    }
+  ]
+}
