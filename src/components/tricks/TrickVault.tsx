@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CALCULATOR_TRICKS, type CalculatorTrick } from '../../data/tricks';
+import { CALCULATOR_TRICKS, type CalculatorTrick, type TrickSpeedTag } from '../../data/tricks';
 import { useTrainerStore } from '../../store/trainerStore';
 import { useCalculatorStore } from '../../store/calculatorStore';
 import { vi } from '../../i18n/vi';
@@ -7,7 +7,17 @@ import { en } from '../../i18n/en';
 import { MixedLatexText } from '../common/KatexMath';
 import { KEY_LABELS } from '../walkthrough/keyLabels';
 import type { KeyId } from '../../types/keyIds';
-import { ArrowRight, Calculator as CalcIcon, Search, AlertTriangle, Zap, Flame, GraduationCap } from 'lucide-react';
+import {
+  ArrowRight,
+  Calculator as CalcIcon,
+  Search,
+  AlertTriangle,
+  Zap,
+  Flame,
+  Target,
+  GraduationCap,
+  ChevronDown,
+} from 'lucide-react';
 
 interface TrickVaultProps {
   onPracticeProblem: (problemId: string) => void;
@@ -20,17 +30,24 @@ function getChipTone(kId: KeyId): string {
   return '';
 }
 
+const PAGE_SIZE = 15;
+
 export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => {
   const { locale } = useTrainerStore();
   const setCalcMode = useCalculatorStore((s) => s.setMode);
   const dict = locale === 'vi' ? vi : en;
 
   const [level, setLevel] = useState<'all' | 'high_school' | 'university'>('all');
+  const [tier, setTier] = useState<'all' | TrickSpeedTag>('all');
   const [category, setCategory] = useState<string>('all');
   const [query, setQuery] = useState('');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const hsCount = CALCULATOR_TRICKS.filter((t) => t.level === 'high_school').length;
   const uniCount = CALCULATOR_TRICKS.filter((t) => t.level === 'university').length;
+  const vdcCount = CALCULATOR_TRICKS.filter((t) => t.speedTag === 'vdc').length;
+  const clutchCount = CALCULATOR_TRICKS.filter((t) => t.speedTag === 'clutch').length;
+  const fastCount = CALCULATOR_TRICKS.filter((t) => t.speedTag === 'fast').length;
 
   const categories = useMemo(() => {
     const map = new Map<string, string>();
@@ -44,17 +61,29 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
   const filtered = useMemo(() => {
     return CALCULATOR_TRICKS.filter((tr) => {
       if (level !== 'all' && tr.level !== level) return false;
+      if (tier !== 'all' && tr.speedTag !== tier) return false;
       if (category !== 'all' && tr.categoryKey !== category) return false;
       if (query.trim()) {
         const q = query.toLowerCase();
-        const hay = `${tr.title.vi} ${tr.title.en} ${tr.trigger.vi} ${tr.procedure.vi} ${tr.modeFocus} ${tr.magicNumbers.join(' ')}`.toLowerCase();
+        const hay = `${tr.code} ${tr.title.vi} ${tr.title.en} ${tr.trigger.vi} ${tr.procedure.vi} ${tr.category.vi} ${tr.modeFocus} ${tr.magicNumbers.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [level, category, query]);
+  }, [level, tier, category, query]);
+
+  const displayed = filtered.slice(0, visibleCount);
+  const remaining = Math.max(0, filtered.length - displayed.length);
 
   const renderSpeedBadge = (tag: CalculatorTrick['speedTag']) => {
+    if (tag === 'vdc') {
+      return (
+        <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded border border-rose-500/45 text-rose-500 bg-rose-500/10">
+          <Flame className="w-2.5 h-2.5" aria-hidden="true" />
+          {locale === 'vi' ? 'VDC 9+' : '9+ Advanced'}
+        </span>
+      );
+    }
     if (tag === 'fast') {
       return (
         <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded border border-emerald-500/40 text-emerald-500 bg-emerald-500/10">
@@ -69,8 +98,8 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
           className="inline-flex items-center gap-1 font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded border"
           style={{ borderColor: 'var(--accent-border)', color: 'var(--accent)', backgroundColor: 'var(--accent-soft)' }}
         >
-          <Flame className="w-2.5 h-2.5" aria-hidden="true" />
-          {locale === 'vi' ? 'Cứu cánh 8+' : 'Exam Clutch'}
+          <Target className="w-2.5 h-2.5" aria-hidden="true" />
+          {locale === 'vi' ? 'Vận dụng 8+' : 'Exam 8+'}
         </span>
       );
     }
@@ -85,7 +114,7 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
   return (
     <div className="space-y-6">
       {/* Editorial Intro Header */}
-      <header className="space-y-2 pb-4 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+      <header className="space-y-3 pb-4 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
         <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.14em]" style={{ color: 'var(--accent)' }}>
           // {dict.tricks.kicker}
         </div>
@@ -96,8 +125,8 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
           {dict.tricks.subtitle}
         </p>
 
-        {/* Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        {/* Row 1: Level Underline Tabs + Category + Search */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div className="flex items-center gap-4 text-xs font-medium">
             {([
               ['all', `${dict.levelAll} (${CALCULATOR_TRICKS.length})`],
@@ -112,6 +141,7 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
                   onClick={() => {
                     setLevel(lvl);
                     setCategory('all');
+                    setVisibleCount(PAGE_SIZE);
                   }}
                   className="pb-1.5 border-b-2 transition cursor-pointer"
                   style={{
@@ -129,7 +159,10 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
             <select
               aria-label={dict.topicAll}
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setVisibleCount(PAGE_SIZE);
+              }}
               className="px-2 py-1 rounded-md text-xs border outline-none cursor-pointer"
               style={{
                 backgroundColor: 'var(--bg-surface)',
@@ -150,7 +183,10 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
               <input
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setVisibleCount(PAGE_SIZE);
+                }}
                 placeholder={dict.tricks.searchPlaceholder}
                 className="w-full pl-7 pr-2 py-1 rounded-md text-xs border outline-none"
                 style={{
@@ -162,143 +198,206 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
             </div>
           </div>
         </div>
+
+        {/* Row 2: Difficulty / Tier Quick Filter Pills (Highlights 9+ VDC!) */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+          {([
+            ['all', locale === 'vi' ? `Mọi cấp độ (${CALCULATOR_TRICKS.length})` : `All Tiers (${CALCULATOR_TRICKS.length})`],
+            ['vdc', locale === 'vi' ? `VDC 9+ (${vdcCount})` : `9+ VDC (${vdcCount})`],
+            ['clutch', locale === 'vi' ? `Vận dụng 8+ (${clutchCount})` : `Exam 8+ (${clutchCount})`],
+            ['fast', locale === 'vi' ? `Nhanh 5–10s (${fastCount})` : `Fast 5–10s (${fastCount})`],
+            ['uni', locale === 'vi' ? `Đại học (${uniCount})` : `University (${uniCount})`],
+          ] as const).map(([key, lbl]) => {
+            const active = tier === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setTier(key);
+                  setVisibleCount(PAGE_SIZE);
+                }}
+                className="px-2.5 py-1 rounded-md border font-mono-tech text-[10.5px] font-semibold cursor-pointer transition"
+                style={
+                  active
+                    ? { borderColor: 'var(--accent)', backgroundColor: 'var(--accent-soft)', color: 'var(--accent)' }
+                    : { borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-secondary)' }
+                }
+              >
+                {lbl}
+              </button>
+            );
+          })}
+          <span className="ml-auto font-mono-tech text-[10.5px]" style={{ color: 'var(--text-muted)' }}>
+            {locale === 'vi'
+              ? `Hiển thị ${displayed.length} / ${filtered.length} trick`
+              : `Showing ${displayed.length} / ${filtered.length} tricks`}
+          </span>
+        </div>
       </header>
 
-      {/* Editorial Playbook List (Flat Swiss Hairlines — Zero Card-in-Card) */}
+      {/* Editorial Playbook List */}
       {filtered.length === 0 ? (
         <div className="py-12 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
           {dict.tricks.emptyState}
         </div>
       ) : (
-        <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
-          {filtered.map((tr) => (
-            <article
-              key={tr.id}
-              className="py-5 first:pt-1 space-y-3"
-              style={{ borderColor: 'var(--border-hairline)' }}
-            >
-              {/* Meta row */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 font-mono-tech text-[10.5px] uppercase tracking-[0.1em]">
-                  <span style={{ color: 'var(--accent)' }} className="font-bold">
-                    #{tr.code}
-                  </span>
-                  <span className="opacity-30">·</span>
-                  <span className="font-bold" style={{ color: 'var(--text-primary)' }}>
-                    {tr.modeFocus}
-                  </span>
-                  <span className="opacity-30">·</span>
-                  <span style={{ color: 'var(--text-muted)' }}>{tr.category[locale]}</span>
-                </div>
-                {renderSpeedBadge(tr.speedTag)}
-              </div>
-
-              {/* Title */}
-              <h2 className="font-display text-lg sm:text-[19.5px] font-semibold leading-snug">
-                <MixedLatexText text={tr.title[locale]} />
-              </h2>
-
-              {/* Trigger + Magic probe numbers */}
-              <div className="pl-3.5 border-l-2 space-y-1.5 text-[13.5px] leading-relaxed" style={{ borderColor: 'var(--accent)' }}>
-                <div style={{ color: 'var(--text-secondary)' }}>
-                  <span className="font-mono-tech text-[10px] uppercase tracking-wider font-bold mr-2" style={{ color: 'var(--text-muted)' }}>
-                    {dict.tricks.whenToUse}:
-                  </span>
-                  <MixedLatexText text={tr.trigger[locale]} />
-                </div>
-                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                  <span className="font-mono-tech text-[10px] uppercase tracking-wider font-bold" style={{ color: 'var(--text-muted)' }}>
-                    {dict.tricks.magicProbes}:
-                  </span>
-                  {tr.magicNumbers.map((num) => (
-                    <code
-                      key={num}
-                      className="px-1.5 py-0.5 rounded-[4px] border font-mono-tech text-[10.5px] font-semibold"
-                      style={{
-                        borderColor: 'var(--accent-border)',
-                        backgroundColor: 'var(--accent-soft)',
-                        color: 'var(--accent)',
-                      }}
-                    >
-                      {num}
-                    </code>
-                  ))}
-                </div>
-              </div>
-
-              {/* Hardware Keystroke Strip */}
-              <div className="flex flex-wrap items-center gap-1">
-                {tr.keySequence.map((kId, idx) => {
-                  const tone = getChipTone(kId);
-                  return (
-                    <span
-                      key={`${tr.id}-${kId}-${idx}`}
-                      className={`px-1.5 py-0.5 rounded-[4px] font-mono-tech text-[10.5px] font-semibold border ${tone}`}
-                      style={
-                        !tone
-                          ? { borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-surface)' }
-                          : undefined
-                      }
-                    >
-                      {KEY_LABELS[kId]}
-                    </span>
-                  );
-                })}
-              </div>
-
-              {/* Step-by-step recipe */}
-              <p className="text-[13.5px] leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-                <MixedLatexText text={tr.procedure[locale]} />
-              </p>
-
-              {/* Trap Warning */}
-              <div
-                className="flex items-start gap-2 px-3 py-2 rounded-md border text-[12.5px] leading-relaxed"
-                style={{
-                  borderColor: 'var(--border-hairline)',
-                  backgroundColor: 'var(--bg-surface)',
-                  color: 'var(--text-secondary)',
-                }}
+        <>
+          <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
+            {displayed.map((tr) => (
+              <article
+                key={tr.id}
+                className="py-5 first:pt-1 space-y-3"
+                style={{ borderColor: 'var(--border-hairline)' }}
               >
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
-                <div>
-                  <strong className="font-mono-tech text-[10.5px] uppercase tracking-wider text-amber-500 mr-1.5">
-                    {dict.tricks.trapLabel}:
-                  </strong>
-                  <MixedLatexText text={tr.trapWarning[locale]} />
+                {/* Meta row */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-mono-tech text-[10.5px] uppercase tracking-[0.1em]">
+                    <span style={{ color: 'var(--accent)' }} className="font-bold">
+                      #{tr.code}
+                    </span>
+                    <span className="opacity-30">·</span>
+                    <span className="font-bold" style={{ color: 'var(--text-primary)' }}>
+                      {tr.modeFocus}
+                    </span>
+                    <span className="opacity-30">·</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{tr.category[locale]}</span>
+                  </div>
+                  {renderSpeedBadge(tr.speedTag)}
                 </div>
-              </div>
 
-              {/* Interactive Action Row */}
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                {tr.linkedProblemId && (
-                  <button
-                    type="button"
-                    onClick={() => onPracticeProblem(tr.linkedProblemId!)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-white text-xs font-semibold cursor-pointer transition hover:brightness-110"
-                    style={{ backgroundColor: 'var(--accent)' }}
-                  >
-                    {dict.tricks.practiceBtn}
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setCalcMode(tr.modeFocus)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer transition hover:opacity-80"
+                {/* Title */}
+                <h2 className="font-display text-lg sm:text-[19.5px] font-semibold leading-snug">
+                  <MixedLatexText text={tr.title[locale]} />
+                </h2>
+
+                {/* Trigger + Magic probe numbers */}
+                <div className="pl-3.5 border-l-2 space-y-1.5 text-[13.5px] leading-relaxed" style={{ borderColor: 'var(--accent)' }}>
+                  <div style={{ color: 'var(--text-secondary)' }}>
+                    <span className="font-mono-tech text-[10px] uppercase tracking-wider font-bold mr-2" style={{ color: 'var(--text-muted)' }}>
+                      {dict.tricks.whenToUse}:
+                    </span>
+                    <MixedLatexText text={tr.trigger[locale]} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                    <span className="font-mono-tech text-[10px] uppercase tracking-wider font-bold" style={{ color: 'var(--text-muted)' }}>
+                      {dict.tricks.magicProbes}:
+                    </span>
+                    {tr.magicNumbers.map((num) => (
+                      <code
+                        key={num}
+                        className="px-1.5 py-0.5 rounded-[4px] border font-mono-tech text-[10.5px] font-semibold"
+                        style={{
+                          borderColor: 'var(--accent-border)',
+                          backgroundColor: 'var(--accent-soft)',
+                          color: 'var(--accent)',
+                        }}
+                      >
+                        {num}
+                      </code>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Hardware Keystroke Strip */}
+                <div className="flex flex-wrap items-center gap-1">
+                  {tr.keySequence.map((kId, idx) => {
+                    const tone = getChipTone(kId);
+                    return (
+                      <span
+                        key={`${tr.id}-${kId}-${idx}`}
+                        className={`px-1.5 py-0.5 rounded-[4px] font-mono-tech text-[10.5px] font-semibold border ${tone}`}
+                        style={
+                          !tone
+                            ? { borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-surface)' }
+                            : undefined
+                        }
+                      >
+                        {KEY_LABELS[kId]}
+                      </span>
+                    );
+                  })}
+                </div>
+
+                {/* Step-by-step recipe */}
+                <p className="text-[13.5px] leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+                  <MixedLatexText text={tr.procedure[locale]} />
+                </p>
+
+                {/* Trap Warning */}
+                <div
+                  className="flex items-start gap-2 px-3 py-2 rounded-md border text-[12.5px] leading-relaxed"
                   style={{
-                    borderColor: 'var(--border-strong)',
+                    borderColor: 'var(--border-hairline)',
                     backgroundColor: 'var(--bg-surface)',
-                    color: 'var(--text-primary)',
+                    color: 'var(--text-secondary)',
                   }}
                 >
-                  <CalcIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                  {dict.tricks.openModeBtn} {tr.modeFocus}
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
+                  <div>
+                    <strong className="font-mono-tech text-[10.5px] uppercase tracking-wider text-amber-500 mr-1.5">
+                      {dict.tricks.trapLabel}:
+                    </strong>
+                    <MixedLatexText text={tr.trapWarning[locale]} />
+                  </div>
+                </div>
+
+                {/* Interactive Action Row */}
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  {tr.linkedProblemId && (
+                    <button
+                      type="button"
+                      onClick={() => onPracticeProblem(tr.linkedProblemId!)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-white text-xs font-semibold cursor-pointer transition hover:brightness-110"
+                      style={{ backgroundColor: 'var(--accent)' }}
+                    >
+                      {dict.tricks.practiceBtn}
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setCalcMode(tr.modeFocus)}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer transition hover:opacity-80"
+                    style={{
+                      borderColor: 'var(--border-strong)',
+                      backgroundColor: 'var(--bg-surface)',
+                      color: 'var(--text-primary)',
+                    }}
+                  >
+                    <CalcIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                    {dict.tricks.openModeBtn} {tr.modeFocus}
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Load More / Show All Pagination Bar */}
+          {remaining > 0 && (
+            <div className="pt-4 border-t flex flex-wrap items-center justify-center gap-2.5" style={{ borderColor: 'var(--border-hairline)' }}>
+              <button
+                type="button"
+                onClick={() => setVisibleCount((n) => n + 20)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-white text-xs font-semibold cursor-pointer transition hover:brightness-110"
+                style={{ backgroundColor: 'var(--accent)' }}
+              >
+                <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                {locale === 'vi'
+                  ? `Xem thêm +${Math.min(20, remaining)} trick (còn ${remaining})`
+                  : `Load +${Math.min(20, remaining)} more (${remaining} left)`}
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleCount(filtered.length)}
+                className="px-3.5 py-2 rounded-md border text-xs font-medium cursor-pointer transition hover:opacity-80"
+                style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-surface)' }}
+              >
+                {locale === 'vi' ? `Hiện toàn bộ ${filtered.length} trick` : `Show all ${filtered.length}`}
+              </button>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

@@ -26,7 +26,7 @@
 - **Tương tác 2 chiều, Kho Trick Lỏ & Bấm mẫu tự động (Auto-Play):**
   - Tự động phát sáng phím kế tiếp (**Pulse Highlight**) theo `keyId` và chuyển sang phím tiếp theo khi người dùng bấm đúng.
   - Chế độ **Xem máy tự bấm** với 4 mức tốc độ (`0.25×`, `0.5×`, `1×`, `1.5×`) + nút **Đồng bộ về đầu bước** + **Chế độ tự do (Free Sandbox)**.
-  - Tab **Kho Tài Liệu Trick Lỏ (24 công thức thực chiến)** đặt cạnh máy tính trực tiếp: dấu hiệu nhận diện, số thử đặc biệt (`10⁶`, `10⁻⁵`, `1.2`, `100`), chuỗi phím, cảnh báo bẫy đề thi và nút nhảy 1-click vào bài thực hành.
+  - Tab **Kho Tài Liệu Trick Lỏ (108 công thức thực chiến — từ cơ bản 5–10s đến 45+ trick VDC 9+ & Đại học STEM)** đặt cạnh máy tính trực tiếp: bộ lọc theo cấp độ (`VDC 9+`, `Vận dụng 8+`, `Nhanh 5–10s`, `Đại học`), dấu hiệu nhận diện, số thử đặc biệt (`10⁶`, `10⁻⁵`, `1.2`, `100`, `e^A+FACT`, `z = z₀+R∠θ`), chuỗi phím, cảnh báo bẫy đề thi và nút nhảy 1-click vào bài thực hành.
   - Hỗ trợ gõ trực tiếp từ bàn phím vật lý (`0-9`, `+-*/`, `Enter`, `Backspace`, `Esc`, mũi tên).
 - **Song ngữ VI / EN & Thiết kế Editorial + Công nghiệp Sạch:**
   - Chuyển đổi tức thì **Tiếng Việt / English**, và chuyển đổi giao diện **Dark Industrial** ↔ **Light Braun**.
@@ -46,7 +46,7 @@ npm run dev
 ### Chạy kiểm thử tự động & Build / Testing & Build
 
 ```bash
-# Chạy toàn bộ 44 bài kiểm thử (13 chế độ + auto-replay kiểm định chuỗi phím & KaTeX cho cả 26 đề JSON + 24 Trick)
+# Chạy toàn bộ 44 bài kiểm thử (13 chế độ + auto-replay kiểm định chuỗi phím & KaTeX cho cả 26 đề JSON + 108 Trick)
 npm test
 
 # Kiểm tra TypeScript và build bản tĩnh cho GitHub Pages

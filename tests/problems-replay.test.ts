@@ -37,21 +37,33 @@ function getComparableOutput(): string {
   }
 }
 
-describe('Automated Keystroke Replay Verification for All 26 JSON Problems & 24 Trick Vault Entries', () => {
+describe('Automated Keystroke Replay Verification for All 26 JSON Problems & 108 Trick Vault Entries', () => {
   beforeEach(() => {
     useCalculatorStore.getState().resetAll();
   });
 
-  it('contains at least 26 valid bilingual High School & University problems and 24 linked Trick Vault recipes', () => {
+  it('contains at least 26 valid bilingual High School & University problems and 100+ verified Trick Vault recipes with zero KaTeX errors', () => {
     expect(PROBLEMS.length).toBeGreaterThanOrEqual(26);
     const hsCount = PROBLEMS.filter((p) => p.level === 'high_school').length;
     const uniCount = PROBLEMS.filter((p) => p.level === 'university').length;
     expect(hsCount).toBeGreaterThanOrEqual(16);
     expect(uniCount).toBeGreaterThanOrEqual(10);
 
-    expect(CALCULATOR_TRICKS.length).toBeGreaterThanOrEqual(24);
+    expect(CALCULATOR_TRICKS.length).toBeGreaterThanOrEqual(100);
+    const vdcCount = CALCULATOR_TRICKS.filter((t) => t.speedTag === 'vdc').length;
+    expect(vdcCount).toBeGreaterThanOrEqual(40);
+
     const problemIds = new Set(PROBLEMS.map((p) => p.id));
+    const seenIds = new Set<string>();
+    const seenCodes = new Set<string>();
+    const mathRegex = /\$([^$]+)\$/g;
+
     for (const tr of CALCULATOR_TRICKS) {
+      expect(seenIds.has(tr.id), `Duplicate trick id: ${tr.id}`).toBe(false);
+      expect(seenCodes.has(tr.code), `Duplicate trick code: ${tr.code}`).toBe(false);
+      seenIds.add(tr.id);
+      seenCodes.add(tr.code);
+
       expect(tr.title.vi.trim().length).toBeGreaterThan(0);
       expect(tr.title.en.trim().length).toBeGreaterThan(0);
       for (const kId of tr.keySequence) {
@@ -59,6 +71,25 @@ describe('Automated Keystroke Replay Verification for All 26 JSON Problems & 24 
       }
       if (tr.linkedProblemId) {
         expect(problemIds.has(tr.linkedProblemId), `Missing linked problem ${tr.linkedProblemId}`).toBe(true);
+      }
+
+      // Strictly compile EVERY inline $...$ KaTeX formula in VI & EN across all 108 tricks!
+      const texts = [
+        tr.title.vi, tr.title.en,
+        tr.trigger.vi, tr.trigger.en,
+        tr.procedure.vi, tr.procedure.en,
+        tr.trapWarning.vi, tr.trapWarning.en,
+      ];
+      for (const txt of texts) {
+        let m: RegExpExecArray | null;
+        mathRegex.lastIndex = 0;
+        while ((m = mathRegex.exec(txt)) !== null) {
+          const formula = m[1];
+          expect(
+            () => katex.renderToString(formula, { throwOnError: true, strict: false }),
+            `KaTeX error in trick ${tr.id}: "${formula}"`
+          ).not.toThrow();
+        }
       }
     }
 
