@@ -73,7 +73,7 @@ export const Calculator: React.FC<CalculatorProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  const activeRegs: Array<['A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'M' | 'X' | 'Ans', number]> = [
+  const activeRegs: Array<['A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'M' | 'X' | 'Y' | 'Ans', number]> = [
     ['A', variables.A],
     ['B', variables.B],
     ['C', variables.C],
@@ -82,6 +82,7 @@ export const Calculator: React.FC<CalculatorProps> = ({
     ['F', variables.F],
     ['M', variables.M],
     ['X', variables.X],
+    ['Y', variables.Y],
     ['Ans', variables.Ans],
   ];
 
@@ -177,9 +178,7 @@ export const Calculator: React.FC<CalculatorProps> = ({
             return (
               <div
                 key={name}
-                className={`px-1.5 py-0.5 rounded text-center font-mono-tech text-[9.5px] border truncate ${
-                  isAns ? 'col-span-2' : ''
-                }`}
+                className="px-1 py-0.5 rounded text-center font-mono-tech text-[9.5px] border truncate"
                 style={{
                   borderColor: nonZero ? 'var(--accent-border)' : 'var(--border-hairline)',
                   backgroundColor: nonZero ? 'var(--accent-soft)' : 'transparent',

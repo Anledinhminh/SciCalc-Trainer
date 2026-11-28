@@ -86,10 +86,10 @@ function lcmFn(a: number, b: number): number {
 }
 
 const KNOWN_FUNCS = [
-  'logBase', 'nthRoot', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh',
+  'logBase', 'nthRoot', 'RanInt', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh',
   'sin', 'cos', 'tan', 'sqrt', 'cbrt', 'abs', 'ln', 'log', 'exp',
   'nPr', 'nCr', 'gcd', 'lcm', 'frac', 'int', 'diff', 'sum', 'prod',
-  'conj', 'arg', 'ReP', 'ImP', 'Pol', 'Rec', 'Ans', 'pi',
+  'conj', 'arg', 'ReP', 'ImP', 'Pol', 'Rec', 'Rnd', 'Ran', 'Ans', 'pi',
 ];
 
 /**
@@ -109,6 +109,23 @@ export function preprocessExpression(raw: string): string {
   const closes = (expr.match(/\)/g) || []).length;
   if (opens > closes) {
     expr += ')'.repeat(opens - closes);
+  }
+
+  // Convert postfix factorial: 5! -> fact(5), (2+3)! -> fact((2+3)), Ans! -> fact(Ans)
+  for (let pass = 0; pass < 4; pass++) {
+    const prev = expr;
+    expr = expr.replace(/(\([^()]+\)|\d+(?:\.\d+)?|Ans|[A-FMXY])!/g, 'fact($1)');
+    if (expr === prev) break;
+  }
+
+  // Convert infix nPr (𝐏 or digit P digit) and nCr (𝐂 or digit C digit)
+  for (let pass = 0; pass < 4; pass++) {
+    const prev = expr;
+    expr = expr.replace(/(\([^()]+\)|\d+(?:\.\d+)?|Ans|[A-FMXY])\s*𝐏\s*(\([^()]+\)|\d+(?:\.\d+)?|Ans|[A-FMXY])/g, 'nPr($1,$2)');
+    expr = expr.replace(/(\([^()]+\)|\d+(?:\.\d+)?|Ans|[A-FMXY])\s*𝐂\s*(\([^()]+\)|\d+(?:\.\d+)?|Ans|[A-FMXY])/g, 'nCr($1,$2)');
+    expr = expr.replace(/(\d+)\s*P\s*(\d+)/g, 'nPr($1,$2)');
+    expr = expr.replace(/(\d+)\s*C\s*(\d+)/g, 'nCr($1,$2)');
+    if (expr === prev) break;
   }
 
   // Insert * between number and variable/paren/function: e.g. 2X -> 2*X, 2(3) -> 2*(3), 2sin(x) -> 2*sin(x)
@@ -282,6 +299,14 @@ function buildScope(variables: VariableScope, angleUnit: AngleUnit): Record<stri
     nCr: nCrFn,
     gcd: gcdFn,
     lcm: lcmFn,
+    Rnd: (v: number) => Number(v.toPrecision(10)),
+    Ran: () => Math.floor(Math.random() * 1000) / 1000,
+    RanInt: (a: number, b: number) => {
+      const lo = Math.ceil(Math.min(a, b));
+      const hi = Math.floor(Math.max(a, b));
+      if (lo > hi) throw new Error('Math ERROR');
+      return Math.floor(Math.random() * (hi - lo + 1)) + lo;
+    },
   };
 }
 
@@ -310,6 +335,34 @@ export function evaluateComp(
   preferExact = true
 ): CalcResult {
   try {
+    // Handle Pol(x, y) and Rec(r, theta) directly just like real 580 (stores X, Y!)
+    const trimmed = rawExpr.trim();
+    const polMatch = trimmed.match(/^Pol\(([^,]+),([^)]+)\)?$/);
+    if (polMatch) {
+      const x = evaluateNumeric(polMatch[1], variables, angleUnit);
+      const y = evaluateNumeric(polMatch[2], variables, angleUnit);
+      const { r, theta } = convertPol(x, y, angleUnit);
+      const unitSym = angleUnit === 'DEG' ? '^\\circ' : angleUnit === 'GRAD' ? '^g' : '\\text{ rad}';
+      return {
+        raw: r,
+        decimal: `r=${formatNumber(r)}, θ=${formatNumber(theta)}`,
+        displayLatex: `\\begin{aligned} r &= ${formatNumberLatex(r)} \\\\ \\theta &= ${formatNumberLatex(theta)}${unitSym} \\end{aligned}`,
+        extraVars: { X: r, Y: theta },
+      };
+    }
+    const recMatch = trimmed.match(/^Rec\(([^,]+),([^)]+)\)?$/);
+    if (recMatch) {
+      const r = evaluateNumeric(recMatch[1], variables, angleUnit);
+      const th = evaluateNumeric(recMatch[2], variables, angleUnit);
+      const { x, y } = convertRec(r, th, angleUnit);
+      return {
+        raw: x,
+        decimal: `x=${formatNumber(x)}, y=${formatNumber(y)}`,
+        displayLatex: `\\begin{aligned} x &= ${formatNumberLatex(x)} \\\\ y &= ${formatNumberLatex(y)} \\end{aligned}`,
+        extraVars: { X: x, Y: y },
+      };
+    }
+
     const val = evaluateNumeric(rawExpr, variables, angleUnit);
     const decimal = formatNumber(val);
     const exactLatex = toExactLatex(val) ?? undefined;

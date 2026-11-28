@@ -64,6 +64,7 @@ import {
   formatNumber,
   formatNumberLatex,
   toExactLatex,
+  toMixedFractionLatex,
 } from '../engine';
 
 export type PromptMode = 'NONE' | 'CALC_X' | 'CALC_Y' | 'SOLVE_X0';
@@ -75,6 +76,7 @@ export type MatrixStage = 'DEFINE' | 'ROWS' | 'COLS' | 'EDIT' | 'CALC';
 export type VectorStage = 'DEFINE' | 'DIM' | 'EDIT' | 'CALC';
 export type StatStage = 'SELECT' | 'DATA' | 'RESULT';
 export type DistStage = 'SELECT' | 'INPUT' | 'RESULT';
+export type RatioStage = 'SELECT' | 'INPUT' | 'RESULT';
 export type OptnTab = 'mode' | 'const' | 'units' | 'func' | 'hist';
 
 export const MENU_MODE_ORDER: CalculatorMode[] = [
@@ -108,6 +110,8 @@ export interface CalculatorState {
   menuOpen: boolean;
   menuCursor: number;
   setupOpen: boolean;
+  clrOpen: boolean;
+  rclOpen: boolean;
   optnOpen: boolean;
   optnTab: OptnTab;
   optnPage: 0 | 1;
@@ -117,6 +121,7 @@ export interface CalculatorState {
   angleUnit: AngleUnit;
   preferExact: boolean;
   dmsDisplay: boolean;
+  mixedFracDisplay: boolean;
   complexPolarDisplay: boolean;
   soundEnabled: boolean;
   justEvaluated: boolean;
@@ -214,6 +219,8 @@ export interface CalculatorState {
   sheetSelectedCell: string;
 
   // RATIO
+  ratioStage: RatioStage;
+  ratioActiveIdx: number;
   ratioUnknown: 'C' | 'X';
   ratioA: string;
   ratioB: string;
@@ -235,6 +242,8 @@ export interface CalculatorState {
   toggleSound: () => void;
   setMenuOpen: (open: boolean) => void;
   setSetupOpen: (open: boolean) => void;
+  setClrOpen: (open: boolean) => void;
+  setRclOpen: (open: boolean) => void;
   setOptnOpen: (open: boolean, tab?: OptnTab) => void;
   setOptnTab: (tab: OptnTab) => void;
   insertSnippet: (snippet: string) => void;
@@ -278,7 +287,7 @@ export interface CalculatorState {
 }
 
 const MULTI_ARG_ARITY: Record<string, number> = {
-  int: 3, sum: 3, prod: 3, diff: 2, logBase: 2, frac: 2, gcd: 2, lcm: 2, nPr: 2, nCr: 2,
+  int: 3, sum: 3, prod: 3, diff: 2, logBase: 2, frac: 2, gcd: 2, lcm: 2, nPr: 2, nCr: 2, Pol: 2, Rec: 2, RanInt: 2,
 };
 
 function smartAdvanceExpression(expr: string): string {
@@ -387,10 +396,13 @@ function keyToExpressionToken(
       case 'KEY_POW': return '^(-1)';
       case 'KEY_SIGMA': return 'prod(';
       case 'KEY_I': return '∠';
-      case 'KEY_LPAREN': return 'fact(';
+      case 'KEY_LPAREN': return '!';
       case 'KEY_RPAREN': return ',';
-      case 'KEY_DIV': return 'nCr(';
-      case 'KEY_MUL': return 'nPr(';
+      case 'KEY_DIV': return '𝐂';
+      case 'KEY_MUL': return '𝐏';
+      case 'KEY_ADD': return 'Pol(';
+      case 'KEY_SUB': return 'Rec(';
+      case 'KEY_0': return 'Rnd(';
       case 'KEY_PI': return 'e';
       case 'KEY_DOT': return ',';
       case 'KEY_EXP': return 'pi';
@@ -481,6 +493,8 @@ export function createInitialCalculatorSlice() {
     menuOpen: false,
     menuCursor: 0,
     setupOpen: false,
+    clrOpen: false,
+    rclOpen: false,
     optnOpen: false,
     optnTab: 'const' as OptnTab,
     optnPage: 0 as 0 | 1,
@@ -490,6 +504,7 @@ export function createInitialCalculatorSlice() {
     angleUnit: 'RAD' as AngleUnit,
     preferExact: true,
     dmsDisplay: false,
+    mixedFracDisplay: false,
     complexPolarDisplay: false,
     soundEnabled: true,
     justEvaluated: false,
@@ -586,6 +601,8 @@ export function createInitialCalculatorSlice() {
     sheetEvaluated: evaluateSpreadsheet(INITIAL_SHEET_CELLS),
     sheetSelectedCell: 'A1',
 
+    ratioStage: 'SELECT' as RatioStage,
+    ratioActiveIdx: 0,
     ratioUnknown: 'X' as 'C' | 'X',
     ratioA: '3',
     ratioB: '4',
@@ -613,7 +630,9 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       setupOpen: false,
     })),
 
-  setSetupOpen: (open) => set({ setupOpen: open, menuOpen: false, optnOpen: false }),
+  setSetupOpen: (open) => set({ setupOpen: open, menuOpen: false, optnOpen: false, clrOpen: false, rclOpen: false }),
+  setClrOpen: (open) => set({ clrOpen: open, menuOpen: false, setupOpen: false, optnOpen: false, rclOpen: false }),
+  setRclOpen: (open) => set({ rclOpen: open, menuOpen: false, setupOpen: false, optnOpen: false, clrOpen: false }),
 
   setOptnOpen: (open, tab) =>
     set((s) => ({
@@ -634,6 +653,8 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       mode,
       menuOpen: false,
       setupOpen: false,
+      clrOpen: false,
+      rclOpen: false,
       optnOpen: false,
       optnPage: 0,
       shiftActive: false,
@@ -650,6 +671,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       ...(mode === 'VECTOR' ? { vectorStage: 'DEFINE' as VectorStage } : {}),
       ...(mode === 'STAT' ? { statStage: 'SELECT' as StatStage } : {}),
       ...(mode === 'DIST' ? { distStage: 'SELECT' as DistStage, distPage: 0 as 0 | 1 } : {}),
+      ...(mode === 'RATIO' ? { ratioStage: 'SELECT' as RatioStage, ratioActiveIdx: 0 } : {}),
     }),
 
   insertSnippet: (snippet) =>
@@ -1000,9 +1022,9 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     const s = get();
     try {
       const res = solveRatio(s.ratioUnknown, parseFloat(s.ratioA), parseFloat(s.ratioB), parseFloat(s.ratioCOrD));
-      set({ ratioResultLatex: `X = ${res.exactLatex}`, variables: { ...s.variables, Ans: res.value } });
+      set({ ratioStage: 'RESULT', ratioResultLatex: `X = ${res.exactLatex}`, variables: { ...s.variables, Ans: res.value } });
     } catch (err) {
-      set({ ratioResultLatex: `\\text{${err instanceof Error ? err.message : 'Math ERROR'}}` });
+      set({ ratioStage: 'RESULT', ratioResultLatex: `\\text{${err instanceof Error ? err.message : 'Math ERROR'}}` });
     }
   },
 
@@ -1041,10 +1063,10 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
 
     if (keyId === 'KEY_ON') {
       set({
-        mode: 'COMP', menuOpen: false, setupOpen: false, optnOpen: false,
+        mode: 'COMP', menuOpen: false, setupOpen: false, clrOpen: false, rclOpen: false, optnOpen: false,
         shiftActive: false, alphaActive: false, stoPending: false,
         promptMode: 'NONE', promptInput: '', expression: '', result: null,
-        justEvaluated: false, dmsDisplay: false,
+        justEvaluated: false, dmsDisplay: false, mixedFracDisplay: false,
       });
       return;
     }
@@ -1053,20 +1075,79 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     if (keyId === 'KEY_ALPHA') { set({ alphaActive: !s.alphaActive, shiftActive: false, stoPending: false }); return; }
 
     if (keyId === 'KEY_MODE' && s.shiftActive) {
-      set({ setupOpen: !s.setupOpen, menuOpen: false, optnOpen: false, shiftActive: false });
+      set({ setupOpen: !s.setupOpen, menuOpen: false, optnOpen: false, clrOpen: false, rclOpen: false, shiftActive: false });
       return;
     }
 
     if (s.shiftActive && keyId === 'KEY_7') {
-      set({ optnOpen: true, optnTab: 'const', menuOpen: false, setupOpen: false, shiftActive: false });
+      set({ optnOpen: true, optnTab: 'const', menuOpen: false, setupOpen: false, clrOpen: false, rclOpen: false, shiftActive: false });
       return;
     }
     if (s.shiftActive && keyId === 'KEY_8') {
-      set({ optnOpen: true, optnTab: 'units', menuOpen: false, setupOpen: false, shiftActive: false });
+      set({ optnOpen: true, optnTab: 'units', menuOpen: false, setupOpen: false, clrOpen: false, rclOpen: false, shiftActive: false });
       return;
+    }
+    if (s.shiftActive && keyId === 'KEY_9') {
+      set({ clrOpen: !s.clrOpen, menuOpen: false, setupOpen: false, optnOpen: false, rclOpen: false, shiftActive: false });
+      return;
+    }
+    if (s.shiftActive && keyId === 'KEY_STO') {
+      set({ rclOpen: !s.rclOpen, menuOpen: false, setupOpen: false, optnOpen: false, clrOpen: false, stoPending: false, shiftActive: false });
+      return;
+    }
+    if (s.shiftActive && keyId === 'KEY_AC') {
+      set({
+        expression: '', result: null, menuOpen: false, setupOpen: false, clrOpen: false, rclOpen: false,
+        optnOpen: false, shiftActive: false, alphaActive: false, stoPending: false, statusMessage: 'OFF — Press ON',
+      });
+      return;
+    }
+    if (s.shiftActive && keyId === 'KEY_FRAC') {
+      if (s.result && typeof s.result.raw === 'number' && !s.result.error) {
+        const nextMixed = !s.mixedFracDisplay;
+        const mixed = nextMixed ? toMixedFractionLatex(s.result.raw) : null;
+        const displayLatex = mixed ?? (s.result.exactLatex ?? formatNumberLatex(s.result.raw));
+        set({ mixedFracDisplay: Boolean(mixed), dmsDisplay: false, shiftActive: false, result: { ...s.result, displayLatex } });
+        return;
+      }
     }
     if (s.shiftActive && keyId === 'KEY_ABS') {
       s.runPrimeFactorize();
+      return;
+    }
+
+    // Handle SHIFT + 9 (CLR / Reset menu)
+    if (s.clrOpen) {
+      if (keyId === 'KEY_1') {
+        set({ angleUnit: 'RAD', preferExact: true, dmsDisplay: false, mixedFracDisplay: false, clrOpen: false, statusMessage: 'Setup Initialized' });
+      } else if (keyId === 'KEY_2') {
+        set({ variables: { ...DEFAULT_VARIABLES }, clrOpen: false, statusMessage: 'Memory Cleared' });
+      } else if (keyId === 'KEY_3') {
+        s.resetAll();
+        set({ statusMessage: 'Initialized All' });
+      } else if (keyId === 'KEY_AC') {
+        set({ clrOpen: false });
+      }
+      return;
+    }
+
+    // Handle SHIFT + STO (RCL variable recall screen)
+    if (s.rclOpen) {
+      if (keyId === 'KEY_AC') { set({ rclOpen: false }); return; }
+      const regMap: Partial<Record<KeyId, VariableName>> = {
+        KEY_A: 'A', KEY_NEG: 'A', KEY_B: 'B', KEY_ABS: 'B', KEY_C: 'C', KEY_LOG: 'C',
+        KEY_D: 'D', KEY_SIN: 'D', KEY_E: 'E', KEY_COS: 'E', KEY_F: 'F', KEY_TAN: 'F',
+        KEY_X: 'X', KEY_RPAREN: 'X', KEY_Y: 'Y', KEY_SD: 'Y', KEY_MPLUS: 'M',
+      };
+      const reg = regMap[keyId];
+      if (reg) {
+        const v = s.variables[reg];
+        set({
+          rclOpen: false,
+          result: { raw: v, decimal: formatNumber(v), exactLatex: toExactLatex(v) ?? undefined, displayLatex: `${reg} = ${toExactLatex(v) ?? formatNumberLatex(v)}` },
+          statusMessage: `RCL ${reg}`,
+        });
+      }
       return;
     }
 
@@ -1091,20 +1172,39 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
 
     // CONTEXT-SENSITIVE OPTN KEY HANDLING (EXACT 580-CLASS BEHAVIOR!)
     if (keyId === 'KEY_OPTN') {
-      const isContextMode = s.mode === 'MATRIX' || s.mode === 'VECTOR' || s.mode === 'CMPLX' || s.mode === 'STAT';
+      const isContextMode =
+        s.mode === 'MATRIX' ||
+        s.mode === 'VECTOR' ||
+        s.mode === 'CMPLX' ||
+        s.mode === 'STAT' ||
+        s.mode === 'BASE_N' ||
+        s.mode === 'VERIFY' ||
+        s.mode === 'SPREADSHEET';
       set({
         optnOpen: !s.optnOpen,
         optnTab: isContextMode ? 'mode' : s.optnTab === 'mode' ? 'const' : s.optnTab,
         optnPage: 0,
         menuOpen: false,
         setupOpen: false,
+        clrOpen: false,
+        rclOpen: false,
         shiftActive: false,
       });
       return;
     }
 
-    // Handle active Context-Sensitive OPTN menus for MATRIX, VECTOR, CMPLX, STAT
-    if (s.optnOpen && s.optnTab === 'mode' && (s.mode === 'MATRIX' || s.mode === 'VECTOR' || s.mode === 'CMPLX' || s.mode === 'STAT')) {
+    // Handle active Context-Sensitive OPTN menus for MATRIX, VECTOR, CMPLX, STAT, BASE_N, VERIFY, SPREADSHEET
+    if (
+      s.optnOpen &&
+      s.optnTab === 'mode' &&
+      (s.mode === 'MATRIX' ||
+        s.mode === 'VECTOR' ||
+        s.mode === 'CMPLX' ||
+        s.mode === 'STAT' ||
+        s.mode === 'BASE_N' ||
+        s.mode === 'VERIFY' ||
+        s.mode === 'SPREADSHEET')
+    ) {
       if (keyId === 'KEY_AC') { set({ optnOpen: false }); return; }
       if (keyId === 'KEY_DOWN' || keyId === 'KEY_UP') {
         set({ optnPage: s.optnPage === 0 ? 1 : 0 });
@@ -1176,6 +1276,41 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
         if (keyId === 'KEY_3') { set({ statStage: 'DATA', optnOpen: false }); return; }
         return;
       }
+
+      if (s.mode === 'BASE_N') {
+        if (keyId === 'KEY_1') { s.insertSnippet(' AND '); return; }
+        if (keyId === 'KEY_2') { s.insertSnippet(' OR '); return; }
+        if (keyId === 'KEY_3') { s.insertSnippet(' XOR '); return; }
+        if (keyId === 'KEY_4') { s.insertSnippet(' NOT '); return; }
+        return;
+      }
+
+      if (s.mode === 'VERIFY') {
+        const vOpMap: Partial<Record<KeyId, '=' | '!=' | '>' | '<' | '>=' | '<='>> = {
+          KEY_1: '=', KEY_2: '!=', KEY_3: '>', KEY_4: '<', KEY_5: '>=', KEY_6: '<=',
+        };
+        if (vOpMap[keyId]) { set({ verifyOp: vOpMap[keyId]!, optnOpen: false }); }
+        return;
+      }
+
+      if (s.mode === 'SPREADSHEET') {
+        if (keyId === 'KEY_1') {
+          s.fillSheetFormula('A', 2, 5, '=2*A1+1');
+          set({ optnOpen: false, statusMessage: 'Fill Formula A2:A5' });
+          return;
+        }
+        if (keyId === 'KEY_2') {
+          set({ sheetCells: {}, sheetEvaluated: {}, optnOpen: false, statusMessage: 'Sheet Cleared' });
+          return;
+        }
+        return;
+      }
+    }
+
+    // Allow AC to close general OPTN overlay cleanly (just like real 580)
+    if (s.optnOpen && keyId === 'KEY_AC') {
+      set({ optnOpen: false });
+      return;
     }
 
     // Icon-grid MENU navigation
@@ -1537,15 +1672,19 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       return;
     }
 
-    // 8. BASE-N MODE
+    // 8. BASE-N MODE (with real hardware base keys: x²=DEC, x^□=HEX, log=BIN, ln=OCT)
     if (s.mode === 'BASE_N') {
+      if (keyId === 'KEY_SQR') { s.setBaseN('DEC'); return; }
+      if (keyId === 'KEY_POW') { s.setBaseN('HEX'); return; }
+      if (keyId === 'KEY_LOG') { s.setBaseN('BIN'); return; }
+      if (keyId === 'KEY_LN') { s.setBaseN('OCT'); return; }
       if (keyId === 'KEY_AC') { set({ baseNExpr: '', baseNResult: formatBaseN(0) }); return; }
       if (keyId === 'KEY_DEL') { set({ baseNExpr: s.baseNExpr.slice(0, -1) }); return; }
       if (keyId === 'KEY_EXE') { set({ baseNResult: evaluateBaseN(s.baseNExpr, s.baseN) }); return; }
       const bMap: Partial<Record<KeyId, string>> = {
         KEY_0: '0', KEY_1: '1', KEY_2: '2', KEY_3: '3', KEY_4: '4',
         KEY_5: '5', KEY_6: '6', KEY_7: '7', KEY_8: '8', KEY_9: '9',
-        KEY_A: 'A', KEY_NEG: 'A', KEY_B: 'B', KEY_ABS: 'B', KEY_C: 'C', KEY_LOG: 'C',
+        KEY_A: 'A', KEY_NEG: 'A', KEY_B: 'B', KEY_ABS: 'B', KEY_C: 'C', KEY_LOGBASE: 'C',
         KEY_D: 'D', KEY_SIN: 'D', KEY_E: 'E', KEY_COS: 'E', KEY_F: 'F', KEY_TAN: 'F',
         KEY_ADD: '+', KEY_SUB: '-', KEY_MUL: '*', KEY_DIV: '/', KEY_LPAREN: '(', KEY_RPAREN: ')',
       };
@@ -1553,7 +1692,47 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       return;
     }
 
-    if (s.mode === 'RATIO' && keyId === 'KEY_EXE') { s.solveRatioNow(); return; }
+    // 9. SPREADSHEET MODE (D-pad navigation across A1:E10)
+    if (s.mode === 'SPREADSHEET') {
+      const cols = ['A', 'B', 'C', 'D', 'E'] as const;
+      const m = s.sheetSelectedCell.match(/^([A-E])(\d+)$/);
+      const colIdx = m ? cols.indexOf(m[1] as typeof cols[number]) : 0;
+      const rowNum = m ? parseInt(m[2], 10) : 1;
+      if (keyId === 'KEY_RIGHT') { set({ sheetSelectedCell: `${cols[Math.min(4, colIdx + 1)]}${rowNum}` }); return; }
+      if (keyId === 'KEY_LEFT') { set({ sheetSelectedCell: `${cols[Math.max(0, colIdx - 1)]}${rowNum}` }); return; }
+      if (keyId === 'KEY_DOWN') { set({ sheetSelectedCell: `${cols[colIdx]}${Math.min(10, rowNum + 1)}` }); return; }
+      if (keyId === 'KEY_UP') { set({ sheetSelectedCell: `${cols[colIdx]}${Math.max(1, rowNum - 1)}` }); return; }
+      if (keyId === 'KEY_DEL') { s.setSheetCell(s.sheetSelectedCell, ''); return; }
+      return;
+    }
+
+    // 10. RATIO MODE (Authentic 1: A:B = X:D | 2: A:B = C:X -> keypad input -> result)
+    if (s.mode === 'RATIO') {
+      if (keyId === 'KEY_AC') { set({ ratioStage: 'SELECT', ratioResultLatex: '' }); return; }
+      if (s.ratioStage === 'SELECT') {
+        if (keyId === 'KEY_1') set({ ratioUnknown: 'C', ratioStage: 'INPUT', ratioActiveIdx: 0, ratioA: '', ratioB: '', ratioCOrD: '', ratioResultLatex: '' });
+        else if (keyId === 'KEY_2') set({ ratioUnknown: 'X', ratioStage: 'INPUT', ratioActiveIdx: 0, ratioA: '', ratioB: '', ratioCOrD: '', ratioResultLatex: '' });
+        return;
+      }
+      if (s.ratioStage === 'RESULT') {
+        if (keyId === 'KEY_EXE') set({ ratioStage: 'INPUT', ratioActiveIdx: 0 });
+        return;
+      }
+      const fieldKey = s.ratioActiveIdx === 0 ? 'ratioA' : s.ratioActiveIdx === 1 ? 'ratioB' : 'ratioCOrD';
+      const curVal = s[fieldKey];
+      if (keyId === 'KEY_DEL') { set({ [fieldKey]: curVal.slice(0, -1) } as Partial<CalculatorState>); return; }
+      if (keyId === 'KEY_LEFT') { set({ ratioActiveIdx: Math.max(0, s.ratioActiveIdx - 1) }); return; }
+      if (keyId === 'KEY_RIGHT') { set({ ratioActiveIdx: Math.min(2, s.ratioActiveIdx + 1) }); return; }
+      if (keyId === 'KEY_EXE') {
+        if (s.ratioActiveIdx < 2) set({ ratioActiveIdx: s.ratioActiveIdx + 1 });
+        else s.solveRatioNow();
+        return;
+      }
+      const ch = keyToChar(keyId);
+      if (ch) set({ [fieldKey]: curVal + ch } as Partial<CalculatorState>);
+      return;
+    }
+
     if (s.mode === 'VERIFY' && keyId === 'KEY_EXE') { s.runVerifyNow(); return; }
 
     // ===================== COMP & CMPLX MODES =====================
@@ -1716,13 +1895,14 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       };
       set({
         result: evalRes,
-        variables: { ...s.variables, Ans: nextAns },
+        variables: { ...s.variables, ...(evalRes.extraVars ?? {}), Ans: nextAns },
         history: [entry, ...s.history].slice(0, 30),
         shiftActive: false,
         alphaActive: false,
         justEvaluated: true,
         historyCursor: -1,
         dmsDisplay: false,
+        mixedFracDisplay: false,
       });
       return;
     }
@@ -1731,8 +1911,11 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     if (token !== null) {
       let baseExpr = s.expression;
       if (s.justEvaluated) {
-        if (CHAIN_OPERATORS.has(keyId) && !s.shiftActive && !s.alphaActive) baseExpr = 'Ans';
-        else baseExpr = '';
+        if ((CHAIN_OPERATORS.has(keyId) && !s.shiftActive && !s.alphaActive) || token === '!' || token === '𝐏' || token === '𝐂') {
+          baseExpr = 'Ans';
+        } else {
+          baseExpr = '';
+        }
       }
       set({ expression: baseExpr + token, shiftActive: false, alphaActive: false, justEvaluated: false });
     }

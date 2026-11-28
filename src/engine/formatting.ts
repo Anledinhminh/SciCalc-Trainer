@@ -105,6 +105,21 @@ export function toExactLatex(val: number): string | null {
   return null;
 }
 
+/**
+ * Converts an improper fraction value (|val| > 1) into mixed fraction LaTeX (e.g., 7/2 -> 3\frac{1}{2}).
+ */
+export function toMixedFractionLatex(val: number): string | null {
+  if (!Number.isFinite(val)) return null;
+  const cleaned = cleanZero(val);
+  const rat = tryRational(cleaned, 10000, 1e-9);
+  if (!rat || rat.d === 1 || rat.n < rat.d) return null;
+  const whole = Math.floor(rat.n / rat.d);
+  const rem = rat.n % rat.d;
+  if (rem === 0) return null;
+  const sign = rat.s < 0 ? '-' : '';
+  return `${sign}${whole}\\frac{${rem}}{${rat.d}}`;
+}
+
 const CURSOR_MARKER = '§CUR§';
 
 /**
@@ -192,6 +207,8 @@ export function exprToLatex(expr: string, showCursor = false): string {
     .replace(/\*/g, ' \\times ')
     .replace(/÷/g, ' \\div ')
     .replace(/∠/g, '\\angle ')
+    .replace(/𝐏/g, '\\mathbf{P}')
+    .replace(/𝐂/g, '\\mathbf{C}')
     .replace(/\^(\([^)]+\)|[a-zA-Z0-9.-]+)/g, (_, exp: string) => {
       const clean = exp.startsWith('(') && exp.endsWith(')') ? exp.slice(1, -1) : exp;
       return `^{${clean}}`;

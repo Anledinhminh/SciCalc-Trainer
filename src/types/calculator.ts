@@ -29,6 +29,7 @@ export interface CalcResult {
   displayLatex: string;
   isComplex?: boolean;
   complexPolar?: string;
+  extraVars?: Partial<Record<VariableName, number>>;
   error?: string;
 }
 

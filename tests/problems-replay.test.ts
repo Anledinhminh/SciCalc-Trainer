@@ -189,4 +189,96 @@ describe('Automated Keystroke Replay Verification for All 12 JSON Problems', () 
     expect(useCalculatorStore.getState().result?.displayLatex).toContain('\\text{L}-\\text{R} &= 0');
     expect(Number(useCalculatorStore.getState().result?.raw)).toBeCloseTo(3, 8);
   });
+
+  it('verifies all remaining modes & printed SHIFT keys (Pol/Rec, d/c, RCL, CLR, BASE-N, INEQ, SPREADSHEET, RATIO, VERIFY)', () => {
+    const press = (k: Parameters<ReturnType<typeof useCalculatorStore.getState>['pressKey']>[0]) =>
+      useCalculatorStore.getState().pressKey(k);
+
+    useCalculatorStore.getState().resetAll();
+
+    // 1. Pol(3, 4) in DEG -> r = 5 -> X = 5, Y ≈ 53.13°
+    press('KEY_SHIFT'); press('KEY_MODE'); press('KEY_1'); // DEG
+    press('KEY_SHIFT'); press('KEY_ADD'); // Pol(
+    press('KEY_3'); press('KEY_SHIFT'); press('KEY_RPAREN'); // ,
+    press('KEY_4'); press('KEY_RPAREN'); press('KEY_EXE');
+    expect(useCalculatorStore.getState().variables.X).toBeCloseTo(5, 8);
+    expect(useCalculatorStore.getState().variables.Y).toBeCloseTo(53.1301, 3);
+
+    // 2. SHIFT + STO (RCL) -> KEY_RPAREN (X) recalls 5
+    press('KEY_SHIFT'); press('KEY_STO');
+    expect(useCalculatorStore.getState().rclOpen).toBe(true);
+    press('KEY_RPAREN');
+    expect(useCalculatorStore.getState().rclOpen).toBe(false);
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBeCloseTo(5, 8);
+
+    // 3. SHIFT + □/□ (d/c mixed fraction): 7 / 2 = -> 7/2 -> SHIFT + FRAC -> 3\frac{1}{2}
+    press('KEY_AC');
+    press('KEY_7'); press('KEY_DIV'); press('KEY_2'); press('KEY_EXE');
+    expect(useCalculatorStore.getState().result?.displayLatex).toBe('\\frac{7}{2}');
+    press('KEY_SHIFT'); press('KEY_FRAC');
+    expect(useCalculatorStore.getState().result?.displayLatex).toBe('3\\frac{1}{2}');
+
+    // 4. SHIFT + 9 (CLR) -> 2 clears memory (X resets to 0)
+    press('KEY_SHIFT'); press('KEY_9');
+    expect(useCalculatorStore.getState().clrOpen).toBe(true);
+    press('KEY_2');
+    expect(useCalculatorStore.getState().variables.X).toBe(0);
+
+    // 5. BASE-N (MENU -> 3) hardware base keys (x^□ = HEX, x² = DEC) + OPTN AND
+    press('KEY_MODE'); press('KEY_3');
+    press('KEY_POW'); // HEX
+    expect(useCalculatorStore.getState().baseN).toBe('HEX');
+    press('KEY_TAN'); press('KEY_TAN'); // FF
+    press('KEY_EXE');
+    expect(useCalculatorStore.getState().baseNResult.dec).toBe('255');
+    press('KEY_OPTN'); press('KEY_1'); // AND
+    expect(useCalculatorStore.getState().baseNExpr).toContain('AND');
+
+    // 6. INEQ (MENU -> A -> 2 -> 4 (<=)): x^2 - 5x + 6 <= 0 -> [2; 3]
+    press('KEY_MODE'); press('KEY_A');
+    press('KEY_2'); press('KEY_4');
+    press('KEY_1'); press('KEY_EXE');
+    press('KEY_NEG'); press('KEY_5'); press('KEY_EXE');
+    press('KEY_6'); press('KEY_EXE');
+    expect(useCalculatorStore.getState().ineqStage).toBe('RESULT');
+    expect(useCalculatorStore.getState().ineqResultText).toBe('[2; 3]');
+
+    // 7. SPREADSHEET (MENU -> B): D-pad navigation A1 -> B1 -> B2
+    press('KEY_MODE'); press('KEY_B');
+    press('KEY_RIGHT'); press('KEY_DOWN');
+    expect(useCalculatorStore.getState().sheetSelectedCell).toBe('B2');
+
+    // 8. RATIO (MENU -> C -> 2 (A:B = C:X)): 3 : 4 = 9 : X -> X = 12
+    press('KEY_MODE'); press('KEY_C');
+    expect(useCalculatorStore.getState().ratioStage).toBe('SELECT');
+    press('KEY_2');
+    press('KEY_3'); press('KEY_EXE');
+    press('KEY_4'); press('KEY_EXE');
+    press('KEY_9'); press('KEY_EXE');
+    expect(useCalculatorStore.getState().ratioStage).toBe('RESULT');
+    expect(useCalculatorStore.getState().ratioResultLatex).toBe('X = 12');
+
+    // 9. VERIFY (MENU -> D): OPTN -> 4 (<) + EXE -> TRUE (sqrt(2)+sqrt(3) < sqrt(10))
+    press('KEY_MODE'); press('KEY_D');
+    press('KEY_OPTN'); press('KEY_4');
+    expect(useCalculatorStore.getState().verifyOp).toBe('<');
+    press('KEY_EXE');
+    expect(useCalculatorStore.getState().verifyVerdict).toBe(true);
+
+    // 10. Authentic postfix x! (5! = 120), infix nPr (5P2 = 20), infix nCr (5C2 = 10) & AC closes COMP OPTN
+    press('KEY_ON');
+    press('KEY_5'); press('KEY_SHIFT'); press('KEY_LPAREN'); press('KEY_EXE');
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBe(120);
+
+    press('KEY_5'); press('KEY_SHIFT'); press('KEY_MUL'); press('KEY_2'); press('KEY_EXE');
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBe(20);
+
+    press('KEY_5'); press('KEY_SHIFT'); press('KEY_DIV'); press('KEY_2'); press('KEY_EXE');
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBe(10);
+
+    press('KEY_OPTN');
+    expect(useCalculatorStore.getState().optnOpen).toBe(true);
+    press('KEY_AC');
+    expect(useCalculatorStore.getState().optnOpen).toBe(false);
+  });
 });

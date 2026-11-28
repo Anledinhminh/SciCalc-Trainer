@@ -101,9 +101,16 @@ export const LcdScreen: React.FC = () => {
   const isContextOptn =
     s.optnOpen &&
     s.optnTab === 'mode' &&
-    (s.mode === 'MATRIX' || s.mode === 'VECTOR' || s.mode === 'CMPLX' || s.mode === 'STAT');
+    (s.mode === 'MATRIX' ||
+      s.mode === 'VECTOR' ||
+      s.mode === 'CMPLX' ||
+      s.mode === 'STAT' ||
+      s.mode === 'BASE_N' ||
+      s.mode === 'VERIFY' ||
+      s.mode === 'SPREADSHEET');
 
   const isGeneralOptn = s.optnOpen && !isContextOptn;
+  const anyOverlayOpen = s.setupOpen || s.clrOpen || s.rclOpen || s.menuOpen || s.optnOpen;
 
   const allEqnLines = [...s.eqnResults, ...s.eqnExtrema];
   const currentEqnLine = allEqnLines[s.eqnResultIdx] ?? allEqnLines[0] ?? '';
@@ -193,8 +200,60 @@ export const LcdScreen: React.FC = () => {
         </div>
       )}
 
+      {/* OVERLAY 0B: SHIFT + 9 (MONOCHROME CLR / RESET) */}
+      {!s.setupOpen && s.clrOpen && (
+        <div className="flex-1 flex flex-col justify-between text-[10px] font-mono-tech relative z-10">
+          <div className="lcd-inv px-1.5 py-0.5 flex items-center justify-between font-bold text-[9.5px]">
+            <span>{locale === 'vi' ? 'Xóa / Khởi tạo (RESET)' : 'Reset / Clear (CLR)'}</span>
+            <button type="button" aria-label={dict.legal.close} onClick={() => s.setClrOpen(false)} className="cursor-pointer">
+              [AC]
+            </button>
+          </div>
+          <div className="space-y-1 flex-1 flex flex-col justify-center">
+            <button type="button" onClick={() => s.pressKey('KEY_1')} className="w-full px-2 py-1 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">
+              1: {locale === 'vi' ? 'Dữ liệu cài đặt (Setup)' : 'Setup Data'}
+            </button>
+            <button type="button" onClick={() => s.pressKey('KEY_2')} className="w-full px-2 py-1 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">
+              2: {locale === 'vi' ? 'Bộ nhớ biến (A–F, X, Y, M)' : 'Memory (A–F, X, Y, M)'}
+            </button>
+            <button type="button" onClick={() => s.pressKey('KEY_3')} className="w-full px-2 py-1 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">
+              3: {locale === 'vi' ? 'Khởi tạo tất cả (Initialize All)' : 'Initialize All'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* OVERLAY 0C: SHIFT + STO (MONOCHROME RCL VARIABLE RECALL) */}
+      {!s.setupOpen && !s.clrOpen && s.rclOpen && (
+        <div className="flex-1 flex flex-col justify-between text-[9.5px] font-mono-tech relative z-10">
+          <div className="lcd-inv px-1.5 py-0.5 flex items-center justify-between font-bold text-[9px]">
+            <span>RECALL (RCL)</span>
+            <button type="button" aria-label={dict.legal.close} onClick={() => s.setRclOpen(false)} className="cursor-pointer">
+              [AC]
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-1 flex-1 content-center">
+            {([
+              ['A', 'KEY_NEG'], ['B', 'KEY_ABS'], ['C', 'KEY_LOG'],
+              ['D', 'KEY_SIN'], ['E', 'KEY_COS'], ['F', 'KEY_TAN'],
+              ['X', 'KEY_RPAREN'], ['Y', 'KEY_SD'], ['M', 'KEY_MPLUS'],
+            ] as const).map(([v, kid]) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => s.pressKey(kid)}
+                className="px-1 py-0.5 border border-[#131d16]/40 flex justify-between hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer"
+              >
+                <span className="font-bold">{v}=</span>
+                <span className="truncate">{formatNumber(s.variables[v], 4)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* OVERLAY 1: AUTHENTIC 192×63 MONOCHROME ICON-GRID MENU */}
-      {!s.setupOpen && s.menuOpen && (
+      {!s.setupOpen && !s.clrOpen && !s.rclOpen && s.menuOpen && (
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden relative z-10">
           <div className="lcd-inv px-1.5 py-0.5 mb-1 flex items-center justify-between text-[9.5px] font-mono-tech font-bold shrink-0">
             <span>
@@ -234,8 +293,8 @@ export const LcdScreen: React.FC = () => {
         </div>
       )}
 
-      {/* OVERLAY 2A: CONTEXT-SENSITIVE MONOCHROME OPTN (MATRIX / VECTOR / CMPLX / STAT) */}
-      {!s.setupOpen && !s.menuOpen && isContextOptn && (
+      {/* OVERLAY 2A: CONTEXT-SENSITIVE MONOCHROME OPTN (MATRIX / VECTOR / CMPLX / STAT / BASE_N / VERIFY / SPREADSHEET) */}
+      {!s.setupOpen && !s.clrOpen && !s.rclOpen && !s.menuOpen && isContextOptn && (
         <div className="flex-1 flex flex-col justify-between min-h-0 overflow-hidden relative z-10 font-mono-tech text-[9.5px]">
           <div className="lcd-inv px-1.5 py-0.5 flex items-center justify-between font-bold shrink-0">
             <span>
@@ -385,6 +444,59 @@ export const LcdScreen: React.FC = () => {
             </div>
           )}
 
+          {s.mode === 'BASE_N' && (
+            <div className="grid grid-cols-2 gap-1 flex-1 content-center">
+              {([
+                ['KEY_1', '1', 'AND (Bitwise)'],
+                ['KEY_2', '2', 'OR (Bitwise)'],
+                ['KEY_3', '3', 'XOR (Bitwise)'],
+                ['KEY_4', '4', 'NOT (Bitwise)'],
+              ] as const).map(([kid, num, lbl]) => (
+                <button
+                  key={kid}
+                  type="button"
+                  onClick={() => s.pressKey(kid)}
+                  className="px-1.5 py-1 border border-[#131d16]/40 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold"
+                >
+                  {num}: {lbl}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {s.mode === 'VERIFY' && (
+            <div className="grid grid-cols-3 gap-1 flex-1 content-center">
+              {([
+                ['KEY_1', '1', '='],
+                ['KEY_2', '2', '≠'],
+                ['KEY_3', '3', '>'],
+                ['KEY_4', '4', '<'],
+                ['KEY_5', '5', '≥'],
+                ['KEY_6', '6', '≤'],
+              ] as const).map(([kid, num, lbl]) => (
+                <button
+                  key={kid}
+                  type="button"
+                  onClick={() => s.pressKey(kid)}
+                  className="px-1.5 py-1 border border-[#131d16]/45 text-center hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold"
+                >
+                  {num}: {lbl}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {s.mode === 'SPREADSHEET' && (
+            <div className="flex flex-col gap-1 flex-1 justify-center">
+              <button type="button" onClick={() => s.pressKey('KEY_1')} className="px-1.5 py-1 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">
+                1: {locale === 'vi' ? 'Điền công thức mẫu (Fill A2:A5 = 2*A1+1)' : 'Fill Formula (A2:A5 = 2*A1+1)'}
+              </button>
+              <button type="button" onClick={() => s.pressKey('KEY_2')} className="px-1.5 py-1 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">
+                2: {locale === 'vi' ? 'Xóa toàn bộ bảng tính' : 'Clear All Cells'}
+              </button>
+            </div>
+          )}
+
           <div className="flex items-center justify-between text-[8px] opacity-70 pt-0.5 border-t border-[#131d16]/25 shrink-0">
             <span>
               {(s.mode === 'MATRIX' || s.mode === 'VECTOR')
@@ -403,7 +515,7 @@ export const LcdScreen: React.FC = () => {
       )}
 
       {/* OVERLAY 2B: GENERAL OPTN (47 Constants / 40 Units / Functions / History) */}
-      {!s.setupOpen && !s.menuOpen && isGeneralOptn && (
+      {!s.setupOpen && !s.clrOpen && !s.rclOpen && !s.menuOpen && isGeneralOptn && (
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden relative z-10 font-mono-tech">
           <div className="flex items-center justify-between gap-1 mb-1 shrink-0 text-[9px]">
             <div className="flex gap-0.5 flex-wrap">
@@ -514,7 +626,10 @@ export const LcdScreen: React.FC = () => {
               <button type="button" onClick={() => s.insertSnippet('nPr(')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">nPr(n,r)</button>
               <button type="button" onClick={() => s.insertSnippet('fact(')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">n! fact()</button>
               <button type="button" onClick={() => s.insertSnippet('conj(')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">Conjg(z)</button>
-              <button type="button" onClick={() => s.insertSnippet('arg(')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">Arg(z)</button>
+              <button type="button" onClick={() => s.insertSnippet('Pol(')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">Pol(x,y)</button>
+              <button type="button" onClick={() => s.insertSnippet('Rec(')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">Rec(r,θ)</button>
+              <button type="button" onClick={() => s.insertSnippet('RanInt(')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">RanInt(a,b)</button>
+              <button type="button" onClick={() => s.insertSnippet('Ran()')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">Ran#</button>
               <button type="button" onClick={() => s.insertSnippet('prod(')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">∏ Prod</button>
             </div>
           )}
@@ -548,7 +663,7 @@ export const LcdScreen: React.FC = () => {
       )}
 
       {/* MAIN MONOCHROME MODE VIEWS */}
-      {!s.setupOpen && !s.menuOpen && !s.optnOpen && (
+      {!anyOverlayOpen && (
         <div className="flex-1 flex flex-col justify-between min-h-0 overflow-hidden relative z-10">
           {/* 1. COMP & CMPLX — Authentic 2D Natural Textbook Display */}
           {(s.mode === 'COMP' || s.mode === 'CMPLX') && (
@@ -947,14 +1062,14 @@ export const LcdScreen: React.FC = () => {
                     <span>{formatInEquationPoly(s.ineqDegree, s.ineqOp)}</span>
                     <button type="button" onClick={s.solveIneqNow} className="px-1.5 py-0.5 lcd-inv cursor-pointer">{dict.calc.solveBtn}</button>
                   </div>
-                  <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${s.ineqCoeffs.length}, 1fr)` }}>
+                  <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${s.ineqCoeffs.length}, minmax(0, 1fr))` }}>
                     {s.ineqCoeffs.map((c, idx) => (
                       <input
                         key={idx}
                         value={c}
                         onChange={(e) => s.setIneqCoeff(idx, e.target.value)}
                         placeholder="0"
-                        className={`px-1 py-0.5 border text-center font-bold outline-none ${idx === s.ineqActiveIdx ? 'lcd-inv border-[#131d16]' : 'border-[#131d16]/45 bg-transparent'}`}
+                        className={`w-full min-w-0 px-1 py-0.5 border text-center font-bold outline-none ${idx === s.ineqActiveIdx ? 'lcd-inv border-[#131d16]' : 'border-[#131d16]/45 bg-transparent'}`}
                       />
                     ))}
                   </div>
@@ -1574,37 +1689,86 @@ export const LcdScreen: React.FC = () => {
             </div>
           )}
 
-          {/* 11. RATIO MODE */}
+          {/* 11. RATIO MODE — Authentic 1: A:B=X:D | 2: A:B=C:X -> Keypad Input -> Result */}
           {s.mode === 'RATIO' && (
-            <div className="flex-1 flex flex-col justify-between gap-1 text-[10.5px] font-mono-tech">
-              <div className="flex items-center justify-between text-[9.5px] font-bold">
-                <span>A : B = {s.ratioUnknown === 'C' ? 'X : D' : 'C : X'}</span>
-                <button type="button" onClick={() => s.setRatioFields({ unknown: s.ratioUnknown === 'X' ? 'C' : 'X' })} className="px-1 py-0.5 border border-[#131d16]/50 cursor-pointer">{dict.calc.swapX}</button>
-              </div>
-              <div className="grid grid-cols-3 gap-1">
-                <input value={s.ratioA} onChange={(e) => s.setRatioFields({ a: e.target.value })} placeholder="A" className="px-1.5 py-0.5 border border-[#131d16]/45 bg-transparent text-center font-bold" />
-                <input value={s.ratioB} onChange={(e) => s.setRatioFields({ b: e.target.value })} placeholder="B" className="px-1.5 py-0.5 border border-[#131d16]/45 bg-transparent text-center font-bold" />
-                <input value={s.ratioCOrD} onChange={(e) => s.setRatioFields({ cOrD: e.target.value })} placeholder={s.ratioUnknown === 'C' ? 'D' : 'C'} className="px-1.5 py-0.5 border border-[#131d16]/45 bg-transparent text-center font-bold" />
-              </div>
-              <div className="flex items-center justify-between pt-1 border-t border-[#131d16]/35">
-                <button type="button" onClick={s.solveRatioNow} className="px-1.5 py-0.5 lcd-inv text-[9.5px] font-bold cursor-pointer">{dict.calc.solveBtn} (=)</button>
-                <div className="text-sm font-bold"><KatexMath latex={s.ratioResultLatex || 'X = ?'} /></div>
-              </div>
+            <div className="flex-1 flex flex-col justify-between gap-1 text-[10px] font-mono-tech">
+              {s.ratioStage === 'SELECT' && (
+                <>
+                  <div className="lcd-inv px-1.5 py-0.5 text-[9px] font-bold">
+                    {locale === 'vi' ? 'Tỉ lệ thức (Ratio)' : 'Ratio'}
+                  </div>
+                  <div className="space-y-1 flex-1 flex flex-col justify-center">
+                    <button type="button" onClick={() => s.pressKey('KEY_1')} className="w-full px-2 py-1.5 border border-[#131d16]/50 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">
+                      1: A : B = X : D
+                    </button>
+                    <button type="button" onClick={() => s.pressKey('KEY_2')} className="w-full px-2 py-1.5 border border-[#131d16]/50 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">
+                      2: A : B = C : X
+                    </button>
+                  </div>
+                </>
+              )}
+              {s.ratioStage === 'INPUT' && (
+                <>
+                  <div className="flex items-center justify-between text-[9px] font-bold border-b border-[#131d16]/30 pb-0.5">
+                    <span>A : B = {s.ratioUnknown === 'C' ? 'X : D' : 'C : X'}</span>
+                    <button type="button" onClick={s.solveRatioNow} className="px-1.5 py-0.5 lcd-inv cursor-pointer">[=] {dict.calc.solveBtn}</button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1 flex-1 items-center">
+                    {([
+                      ['A', s.ratioA, 0, (v: string) => s.setRatioFields({ a: v })],
+                      ['B', s.ratioB, 1, (v: string) => s.setRatioFields({ b: v })],
+                      [s.ratioUnknown === 'C' ? 'D' : 'C', s.ratioCOrD, 2, (v: string) => s.setRatioFields({ cOrD: v })],
+                    ] as const).map(([lbl, val, idx, onCh]) => (
+                      <div key={lbl} onClick={() => useCalculatorStore.setState({ ratioActiveIdx: idx })} className="cursor-pointer">
+                        <div className="text-[8.5px] font-bold opacity-75">{lbl}</div>
+                        <input
+                          value={val}
+                          onChange={(e) => onCh(e.target.value)}
+                          placeholder="0"
+                          className={`w-full px-1 py-0.5 border text-center font-bold outline-none ${
+                            s.ratioActiveIdx === idx ? 'lcd-inv border-[#131d16]' : 'border-[#131d16]/45 bg-transparent'
+                          }`}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="text-[8.5px] opacity-75 text-right border-t border-[#131d16]/25 pt-0.5">
+                    {locale === 'vi' ? 'Nhập số rồi bấm [=]' : 'Enter values then [=]'}
+                  </div>
+                </>
+              )}
+              {s.ratioStage === 'RESULT' && (
+                <>
+                  <div className="text-[9px] font-bold opacity-75 border-b border-[#131d16]/30 pb-0.5">
+                    A : B = {s.ratioUnknown === 'C' ? 'X : D' : 'C : X'}
+                  </div>
+                  <div className="flex-1 flex items-center justify-end text-lg font-bold">
+                    <KatexMath latex={s.ratioResultLatex || 'X = ?'} />
+                  </div>
+                  <div className="text-[8.5px] opacity-75 text-right border-t border-[#131d16]/25 pt-0.5">
+                    [=] {locale === 'vi' ? 'Sửa số' : 'Edit'} · [AC] {locale === 'vi' ? 'Chọn dạng' : 'Type'}
+                  </div>
+                </>
+              )}
             </div>
           )}
 
-          {/* 12. VERIFY MODE */}
+          {/* 12. VERIFY MODE — Authentic OPTN relation picker */}
           {s.mode === 'VERIFY' && (
-            <div className="flex-1 flex flex-col justify-between gap-1 text-[10.5px] font-mono-tech">
+            <div className="flex-1 flex flex-col justify-between gap-1 text-[10px] font-mono-tech">
+              <div className="flex items-center justify-between text-[8.5px] font-bold border-b border-[#131d16]/30 pb-0.5">
+                <span>{locale === 'vi' ? 'Kiểm chứng (VERIFY)' : 'Verify'}</span>
+                <button type="button" onClick={() => s.pressKey('KEY_OPTN')} className="px-1.5 lcd-inv cursor-pointer">[OPTN] {s.verifyOp}</button>
+              </div>
               <div className="flex items-center gap-1">
                 <input value={s.verifyLeft} onChange={(e) => s.setVerifyFields({ left: e.target.value })} className="flex-1 px-1 py-0.5 border border-[#131d16]/45 bg-transparent min-w-0 font-bold" />
-                <select value={s.verifyOp} onChange={(e) => s.setVerifyFields({ op: e.target.value as '=' | '!=' | '>' | '<' | '>=' | '<=' })} className="px-1 py-0.5 border border-[#131d16]/45 bg-[#ced9c7] font-bold">
-                  {['=', '!=', '>', '<', '>=', '<='].map((op) => <option key={op} value={op}>{op}</option>)}
-                </select>
+                <button type="button" onClick={() => s.pressKey('KEY_OPTN')} className="px-1.5 py-0.5 lcd-inv font-bold cursor-pointer">
+                  {s.verifyOp === '!=' ? '≠' : s.verifyOp === '>=' ? '≥' : s.verifyOp === '<=' ? '≤' : s.verifyOp}
+                </button>
                 <input value={s.verifyRight} onChange={(e) => s.setVerifyFields({ right: e.target.value })} className="flex-1 px-1 py-0.5 border border-[#131d16]/45 bg-transparent min-w-0 font-bold" />
               </div>
               <div className="flex items-center justify-between pt-1 border-t border-[#131d16]/35">
-                <button type="button" onClick={s.runVerifyNow} className="px-1.5 py-0.5 lcd-inv text-[9.5px] font-bold cursor-pointer">{dict.calc.verifyBtn}</button>
+                <button type="button" onClick={s.runVerifyNow} className="px-1.5 py-0.5 lcd-inv text-[9.5px] font-bold cursor-pointer">[=] {dict.calc.verifyBtn}</button>
                 <div className="flex items-center gap-1.5">
                   <span className="text-[9px] opacity-80">{s.verifyDetail}</span>
                   {s.verifyVerdict !== null && (
