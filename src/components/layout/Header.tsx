@@ -2,10 +2,10 @@ import React from 'react';
 import { useTrainerStore } from '../../store/trainerStore';
 import { vi } from '../../i18n/vi';
 import { en } from '../../i18n/en';
-import { BookOpen, Calculator as CalcIcon, Moon, Sun } from 'lucide-react';
+import { BookOpen, Calculator as CalcIcon, Flame, Moon, Sun } from 'lucide-react';
 
 export const Header: React.FC = () => {
-  const { locale, setLocale, theme, toggleTheme, sandboxMode, setSandboxMode } = useTrainerStore();
+  const { locale, setLocale, theme, toggleTheme, activeView, setActiveView } = useTrainerStore();
   const dict = locale === 'vi' ? vi : en;
 
   return (
@@ -45,20 +45,20 @@ export const Header: React.FC = () => {
 
         {/* Clean Minimal Instrument Controls */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Guided vs Sandbox Segmented Control */}
+          {/* Guided vs Trick Vault vs Sandbox Segmented Control */}
           <div
             className="inline-flex border p-0.5 rounded-md text-[11.5px]"
             style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
           >
             <button
               type="button"
-              onClick={() => setSandboxMode(false)}
+              onClick={() => setActiveView('guided')}
               aria-label={dict.guidedMode}
-              aria-pressed={!sandboxMode}
+              aria-pressed={activeView === 'guided'}
               title={dict.guidedMode}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] font-medium transition cursor-pointer"
               style={
-                !sandboxMode
+                activeView === 'guided'
                   ? { backgroundColor: 'var(--text-primary)', color: 'var(--bg-app)' }
                   : { color: 'var(--text-secondary)' }
               }
@@ -68,13 +68,29 @@ export const Header: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setSandboxMode(true)}
+              onClick={() => setActiveView('tricks')}
+              aria-label={dict.trickVaultMode}
+              aria-pressed={activeView === 'tricks'}
+              title={dict.trickVaultMode}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] font-medium transition cursor-pointer"
+              style={
+                activeView === 'tricks'
+                  ? { backgroundColor: 'var(--text-primary)', color: 'var(--bg-app)' }
+                  : { color: 'var(--text-secondary)' }
+              }
+            >
+              <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">{dict.trickVaultMode}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveView('sandbox')}
               aria-label={dict.sandboxMode}
-              aria-pressed={sandboxMode}
+              aria-pressed={activeView === 'sandbox'}
               title={dict.sandboxMode}
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] font-medium transition cursor-pointer"
               style={
-                sandboxMode
+                activeView === 'sandbox'
                   ? { backgroundColor: 'var(--text-primary)', color: 'var(--bg-app)' }
                   : { color: 'var(--text-secondary)' }
               }

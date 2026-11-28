@@ -3,6 +3,7 @@ export const vi = {
   openSourceBadge: 'MÃ NGUỒN MỞ MIT',
   tagline: 'Mô phỏng Máy tính Khoa học 13 Chế độ & Luyện Trick Giải Toán THPT – Đại học',
   guidedMode: 'Luyện tập 2 chiều',
+  trickVaultMode: 'Kho Trick Lỏ',
   sandboxMode: 'Máy tính Tự do',
   switchToLight: 'Chuyển sang giao diện Sáng (Braun)',
   switchToDark: 'Chuyển sang giao diện Tối (Công nghiệp)',
@@ -91,7 +92,21 @@ export const vi = {
   },
   tabs: {
     problem: 'Đề & Hướng dẫn',
+    tricks: 'Kho Trick Lỏ',
     calculator: 'Máy tính',
+  },
+  tricks: {
+    kicker: 'CẨM NANG BẤM MÁY GIẢI NHANH THPT & ĐẠI HỌC',
+    heading: 'Kho Tài Liệu Trick Lỏ (18 Công Thức Thực Chiến)',
+    subtitle:
+      'Tổng hợp các mẹo thử số (10⁶, 10⁻⁵, 1.2), đạo hàm ngược, cô lập m, đọc cực trị, ma trận & phân phối phổ biến nhất. Chọn bất kỳ trick nào để bấm thử ngay trên máy tính bên phải hoặc nhảy thẳng vào bài tập tương tác.',
+    searchPlaceholder: 'Tìm trick, 10⁶, m...',
+    whenToUse: 'Khi nào dùng',
+    magicProbes: 'Số thử / Lệnh nhanh',
+    trapLabel: 'Lưu ý bẫy đề',
+    practiceBtn: 'Luyện bấm bài mẫu',
+    openModeBtn: 'Chuyển máy sang',
+    emptyState: 'Không tìm thấy trick nào khớp với bộ lọc hiện tại.',
   },
   legal: {
     footerDisclaimer:

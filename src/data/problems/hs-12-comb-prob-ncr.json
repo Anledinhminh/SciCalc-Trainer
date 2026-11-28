@@ -1,0 +1,59 @@
+{
+  "id": "hs-12-comb-prob-ncr",
+  "level": "high_school",
+  "topicKey": "probability",
+  "topic": { "vi": "Tổ hợp – Xác suất", "en": "Combinatorics & Probability" },
+  "modeFocus": "COMP",
+  "title": {
+    "vi": "Bấm 1 dòng Tổ hợp nCr (SHIFT + ÷) tính nhanh Xác suất cổ điển",
+    "en": "One-Line Classical Probability using Infix nCr (SHIFT + ÷)"
+  },
+  "sourceTag": {
+    "vi": "Dạng đề thi THPT QG",
+    "en": "National High School Exam Pattern"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Một hộp có $6$ viên bi đỏ và $4$ viên bi xanh. Lấy ngẫu nhiên đồng thời $3$ viên bi. Tính xác suất để lấy được đúng $2$ bi đỏ và $1$ bi xanh.",
+    "en": "A box contains $6$ red balls and $4$ blue balls. Three balls are drawn at random. Find the probability of getting exactly $2$ red and $1$ blue."
+  },
+  "options": [
+    { "label": "A", "latex": "\\frac{1}{2}" },
+    { "label": "B", "latex": "\\frac{3}{10}" },
+    { "label": "C", "latex": "\\frac{2}{5}" },
+    { "label": "D", "latex": "\\frac{1}{3}" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Đừng tính riêng $n(\\Omega)$ và $n(A)$ dễ nhầm. Bấm nguyên phân thức $\\dfrac{6\\mathbf{C}2 \\times 4\\mathbf{C}1}{10\\mathbf{C}3}$ trên 1 dòng bằng phím phân số □/□ và tổ hợp SHIFT + ÷ (nCr) để máy rút gọn ra phân số tối giản ngay lập tức.",
+    "en": "Enter the full probability fraction $\\dfrac{6\\mathbf{C}2 \\times 4\\mathbf{C}1}{10\\mathbf{C}3}$ in one line using □/□ and SHIFT + ÷ (nCr) to get the exact reduced fraction."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Nhập trực tiếp phân thức xác suất bằng phím □/□ và SHIFT + ÷ (nCr)",
+        "en": "Enter the probability fraction directly using □/□ and SHIFT + ÷ (nCr)"
+      },
+      "explanation": {
+        "vi": "Vào COMP (MENU → 1 → AC), bấm □/□, nhập tử $6\\mathbf{C}2 \\times 4\\mathbf{C}1$ (dùng SHIFT + ÷ để gõ $\\mathbf{C}$), bấm ► xuống mẫu nhập $10\\mathbf{C}3$ rồi nhấn '='. Máy trả về $\\frac{1}{2}$ (Đáp án A).",
+        "en": "In COMP (MENU → 1 → AC), press □/□, enter $6\\mathbf{C}2 \\times 4\\mathbf{C}1$ (SHIFT + ÷ types $\\mathbf{C}$), press ► for denominator $10\\mathbf{C}3$, and press '='. Exact result: $\\frac{1}{2}$ (Option A)."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_1", "KEY_AC",
+        "KEY_FRAC",
+        "KEY_6", "KEY_SHIFT", "KEY_DIV", "KEY_2",
+        "KEY_MUL",
+        "KEY_4", "KEY_SHIFT", "KEY_DIV", "KEY_1",
+        "KEY_RIGHT",
+        "KEY_1", "KEY_0", "KEY_SHIFT", "KEY_DIV", "KEY_3",
+        "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Kết quả phân số tối giản: 1/2 (Đáp án A)",
+        "en": "Exact reduced fraction: 1/2 (Option A)"
+      },
+      "verifyOutputContains": "\\frac{1}{2}"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "hs-11-eqn-cubic-extrema",
+  "level": "high_school",
+  "topicKey": "functions",
+  "topic": { "vi": "Hàm số", "en": "Functions" },
+  "modeFocus": "EQN",
+  "title": {
+    "vi": "Trick lỏ dùng EQN bậc 3 đọc thẳng tọa độ Cực đại – Cực tiểu",
+    "en": "Read Cubic Local Max & Min Directly in EQN Mode Without Derivatives"
+  },
+  "sourceTag": {
+    "vi": "Trick lỏ THPT QG",
+    "en": "Exam Fast-Solve Trick"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Cho hàm số $y = x^3 - 3x + 2$. Tọa độ điểm cực đại và cực tiểu của đồ thị hàm số lần lượt là:",
+    "en": "For $y = x^3 - 3x + 2$, find the coordinates of the local maximum and local minimum points:"
+  },
+  "options": [
+    { "label": "A", "latex": "(-1;\\; 4) \\text{ và } (1;\\; 0)" },
+    { "label": "B", "latex": "(1;\\; 0) \\text{ và } (-1;\\; 4)" },
+    { "label": "C", "latex": "(-1;\\; 0) \\text{ và } (1;\\; 4)" },
+    { "label": "D", "latex": "(0;\\; 2) \\text{ và } (1;\\; 0)" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Trên dòng máy 580, chế độ giải PT bậc 2 và bậc 3 (MENU → 9 → 2 → 3) không chỉ trả về nghiệm mà còn hiển thị sẵn tọa độ Cực đại (Local Max) và Cực tiểu (Local Min) ngay sau các nghiệm khi bấm '=' liên tiếp!",
+    "en": "Polynomial EQN mode (MENU → 9 → 2 → 3) automatically outputs both the roots and the exact Local Max / Local Min coordinates when stepping through results with '='."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Mở EQN → Phương trình bậc 3 (MENU → 9 → 2 → 3)",
+        "en": "Open EQN → Cubic Polynomial (MENU → 9 → 2 → 3)"
+      },
+      "explanation": {
+        "vi": "Bấm MENU → 9 (EQN) → 2 (Phương trình đa thức) → 3 (Bậc 3).",
+        "en": "Press MENU → 9 (EQN) → 2 (Polynomial) → 3 (Degree 3)."
+      },
+      "expectedKeys": ["KEY_MODE", "KEY_9", "KEY_2", "KEY_3"],
+      "expectedResultHint": {
+        "vi": "Hiển thị khung nhập ax³ + bx² + cx + d = 0",
+        "en": "Displays ax³ + bx² + cx + d = 0 coefficient template"
+      },
+      "verifyMode": "EQN"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Nhập hệ số (1, 0, -3, 2) và bấm '=' đọc thẳng Cực đại / Cực tiểu",
+        "en": "Enter (1, 0, -3, 2) and press '=' to step to Local Max / Local Min"
+      },
+      "explanation": {
+        "vi": "Nhập 1 (=), 0 (=), -3 (=), 2 (=) để giải nghiệm, sau đó bấm thêm '=' 3 lần để bước qua 3 nghiệm đến ngay dòng Local Max: (-1; 4) và bấm '=' tiếp ra Local Min: (1; 0) (Đáp án A).",
+        "en": "Enter 1 (=), 0 (=), -3 (=), 2 (=), then press '=' three times past the roots to view Local Max: (-1; 4) and Local Min: (1; 0) (Option A)."
+      },
+      "expectedKeys": [
+        "KEY_1", "KEY_EXE", "KEY_0", "KEY_EXE", "KEY_NEG", "KEY_3", "KEY_EXE", "KEY_2", "KEY_EXE",
+        "KEY_EXE", "KEY_EXE", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Local Max: (-1; 4), tiếp theo là Local Min: (1; 0) (Đáp án A)",
+        "en": "Local Max: (-1; 4), followed by Local Min: (1; 0) (Option A)"
+      },
+      "verifyOutputContains": "x_1 = 1"
+    }
+  ]
+}

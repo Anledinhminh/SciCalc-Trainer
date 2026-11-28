@@ -1,0 +1,72 @@
+{
+  "id": "uni-06-matrix-inverse",
+  "level": "university",
+  "topicKey": "linear_algebra",
+  "topic": { "vi": "Đại số tuyến tính – Ma trận", "en": "Linear Algebra – Matrices" },
+  "modeFocus": "MATRIX",
+  "title": {
+    "vi": "Tìm Ma trận nghịch đảo A⁻¹ bằng phím x⁻¹ (SHIFT + x^□) trong MATRIX",
+    "en": "Compute Matrix Inverse A⁻¹ using x⁻¹ (SHIFT + x^□) in MATRIX Mode"
+  },
+  "sourceTag": {
+    "vi": "Đại số tuyến tính – Đại học",
+    "en": "University Linear Algebra"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Cho ma trận $A = \\begin{pmatrix} 2 & 1 \\\\ 5 & 3 \\end{pmatrix}$. Tìm ma trận nghịch đảo $A^{-1}$ và tính tổng tất cả các phần tử của $A^{-1}$.",
+    "en": "Given $A = \\begin{pmatrix} 2 & 1 \\\\ 5 & 3 \\end{pmatrix}$, find $A^{-1}$ and compute the sum of all entries of $A^{-1}$."
+  },
+  "options": [
+    { "label": "A", "latex": "-1" },
+    { "label": "B", "latex": "1" },
+    { "label": "C", "latex": "3" },
+    { "label": "D", "latex": "-3" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Trong chế độ MATRIX (MENU → 4), sau khi lưu MatA và bấm AC sang màn hình Tính toán, chỉ cần gọi OPTN → 3 (MatA) rồi bấm SHIFT + x^□ để gắn mũ nghịch đảo $x^{-1}$ và nhấn '=' — tránh hoàn toàn sai sót khử Gauss-Jordan.",
+    "en": "In MATRIX mode (MENU → 4), save MatA, press AC for Matrix Calc, insert MatA via OPTN → 3, press SHIFT + x^□ for inverse exponent $^{-1}$, and hit '='."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Vào MATRIX, tạo MatA cấp 2×2 và nhập (2, 1, 5, 3)",
+        "en": "Open MATRIX, define 2×2 MatA and enter (2, 1, 5, 3)"
+      },
+      "explanation": {
+        "vi": "Bấm MENU → 4 → 1 (MatA) → 2 (dòng) → 2 (cột), rồi nhập từng phần tử: 2 (=), 1 (=), 5 (=), 3 (=).",
+        "en": "Press MENU → 4 → 1 (MatA) → 2 (rows) → 2 (cols), then enter 2 (=), 1 (=), 5 (=), 3 (=)."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_4", "KEY_1", "KEY_2", "KEY_2",
+        "KEY_2", "KEY_EXE", "KEY_1", "KEY_EXE", "KEY_5", "KEY_EXE", "KEY_3", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Đã lưu MatA 2×2 = [[2, 1], [5, 3]]",
+        "en": "Saved 2×2 MatA = [[2, 1], [5, 3]]"
+      },
+      "verifyMode": "MATRIX"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Bấm AC → OPTN → MatA → SHIFT + x^□ (x⁻¹) → '='",
+        "en": "Press AC → OPTN → MatA → SHIFT + x^□ (x⁻¹) → '='"
+      },
+      "explanation": {
+        "vi": "Bấm AC ra màn hình Tính toán Ma trận, bấm OPTN → 3 chèn MatA, bấm SHIFT + x^□ gắn mũ nghịch đảo $(-1)$ rồi nhấn '='. Được $A^{-1} = \\begin{pmatrix} 3 & -1 \\\\ -5 & 2 \\end{pmatrix}$ ⇒ tổng các phần tử $= 3 - 1 - 5 + 2 = -1$ (Đáp án A).",
+        "en": "Press AC for Matrix Calc, OPTN → 3 for MatA, SHIFT + x^□ for $^{-1}$, then '='. Result: $A^{-1} = \\begin{pmatrix} 3 & -1 \\\\ -5 & 2 \\end{pmatrix}$ ⇒ sum $= -1$ (Option A)."
+      },
+      "expectedKeys": [
+        "KEY_AC", "KEY_OPTN", "KEY_3", "KEY_SHIFT", "KEY_POW", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "A⁻¹ = [[3, -1], [-5, 2]] ⇒ Tổng = -1 (Đáp án A)",
+        "en": "A⁻¹ = [[3, -1], [-5, 2]] ⇒ Entry sum = -1 (Option A)"
+      },
+      "verifyOutputContains": "-5"
+    }
+  ]
+}

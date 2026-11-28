@@ -5,6 +5,7 @@ export const en: I18nDict = {
   openSourceBadge: 'MIT OPEN-SOURCE',
   tagline: '13-Mode Scientific Calculator Simulator & Interactive Math Trainer (High School & University)',
   guidedMode: 'Guided Trainer',
+  trickVaultMode: 'Trick Vault',
   sandboxMode: 'Free Sandbox',
   switchToLight: 'Switch to Light Braun Theme',
   switchToDark: 'Switch to Dark Industrial Theme',
@@ -93,7 +94,21 @@ export const en: I18nDict = {
   },
   tabs: {
     problem: 'Problem & Steps',
+    tricks: 'Trick Vault',
     calculator: 'Calculator',
+  },
+  tricks: {
+    kicker: 'HIGH SCHOOL & UNIVERSITY FAST-SOLVE COMPENDIUM',
+    heading: 'Calculator Trick Vault (18 Battle-Tested Recipes)',
+    subtitle:
+      'Curated numerical probe tricks (10⁶, 10⁻⁵, 1.2), reverse derivatives, parameter isolation, cubic extrema, matrix/vector & distribution shortcuts. Test any recipe live on the right or launch its linked guided problem.',
+    searchPlaceholder: 'Search tricks, 10^6, Det...',
+    whenToUse: 'When to use',
+    magicProbes: 'Key probes / Commands',
+    trapLabel: 'Exam trap',
+    practiceBtn: 'Practice guided problem',
+    openModeBtn: 'Switch calculator to',
+    emptyState: 'No tricks match the current filter.',
   },
   legal: {
     footerDisclaimer:

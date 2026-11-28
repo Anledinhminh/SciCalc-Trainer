@@ -7,11 +7,19 @@ import hs04 from './hs-04-solve-sto.json';
 import hs05 from './hs-05-integral-params.json';
 import hs06 from './hs-06-complex-modulus.json';
 import hs07 from './hs-07-vector-oxyz.json';
+import hs08 from './hs-08-antideriv-diff.json';
+import hs09 from './hs-09-asymptote-1000.json';
+import hs10 from './hs-10-isolate-m-table.json';
+import hs11 from './hs-11-eqn-cubic-extrema.json';
+import hs12 from './hs-12-comb-prob-ncr.json';
+import hs13 from './hs-13-ineq-poly.json';
 import uni01 from './uni-01-limit-calc.json';
 import uni02 from './uni-02-matrix-det.json';
 import uni03 from './uni-03-sigma-series.json';
 import uni04 from './uni-04-dist-normal.json';
 import uni05 from './uni-05-eqn-system.json';
+import uni06 from './uni-06-matrix-inverse.json';
+import uni07 from './uni-07-improper-int.json';
 
 export const PROBLEMS: MathProblem[] = [
   hs01 as MathProblem,
@@ -21,9 +29,17 @@ export const PROBLEMS: MathProblem[] = [
   hs05 as MathProblem,
   hs06 as MathProblem,
   hs07 as MathProblem,
+  hs08 as MathProblem,
+  hs09 as MathProblem,
+  hs10 as MathProblem,
+  hs11 as MathProblem,
+  hs12 as MathProblem,
+  hs13 as MathProblem,
   uni01 as MathProblem,
   uni02 as MathProblem,
   uni03 as MathProblem,
   uni04 as MathProblem,
   uni05 as MathProblem,
+  uni06 as MathProblem,
+  uni07 as MathProblem,
 ];

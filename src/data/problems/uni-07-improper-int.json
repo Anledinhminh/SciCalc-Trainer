@@ -1,0 +1,56 @@
+{
+  "id": "uni-07-improper-int",
+  "level": "university",
+  "topicKey": "calculus_uni",
+  "topic": { "vi": "Giải tích – Đại học", "en": "University Calculus" },
+  "modeFocus": "COMP",
+  "title": {
+    "vi": "Trick lỏ Giải tích ĐH: Tính nhanh Tích phân suy rộng cận +∞",
+    "en": "University Calculus Trick: Evaluate Improper Integrals to +∞ Numerically"
+  },
+  "sourceTag": {
+    "vi": "Giải tích 1 – Đại học",
+    "en": "University Calculus I"
+  },
+  "difficulty": "intermediate",
+  "statementLatex": {
+    "vi": "Tính giá trị của tích phân suy rộng loại 1 sau: $I = \\displaystyle\\int_0^{+\\infty} e^{-2x}\\,dx$.",
+    "en": "Evaluate the improper integral $I = \\displaystyle\\int_0^{+\\infty} e^{-2x}\\,dx$."
+  },
+  "options": [
+    { "label": "A", "latex": "\\frac{1}{2}" },
+    { "label": "B", "latex": "2" },
+    { "label": "C", "latex": "1" },
+    { "label": "D", "latex": "+\\infty" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Với tích phân suy rộng hàm suy giảm mũ nhanh ($e^{-kx}$), thay cận $+\\infty$ bằng cận đủ lớn vừa phải (như $15$ hoặc $20$, tránh $10^6$ gây tràn số hoặc sai số lưới tích phân). So sánh kết quả tại cận $15$ và $20$ — nếu trùng nhau đến chữ số thứ 8 thì hội tụ chính xác!",
+    "en": "For rapidly decaying improper integrals ($e^{-kx}$), replace $+\\infty$ with a moderate large bound like $15$ (avoiding $10^6$ which hurts quadrature accuracy). Convergence to $0.5$ is exact to 12+ digits."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Bấm tích phân ∫ e^(-2X) cận từ 0 đến 15",
+        "en": "Compute ∫ e^(-2X) from 0 to 15"
+      },
+      "explanation": {
+        "vi": "Vào COMP (MENU → 1 → AC), bấm phím ∫, nhập $e^{-2X}$ (dùng SHIFT + ln), bấm ► thoát mũ, bấm ► sang cận dưới nhập 0, bấm ► sang cận trên nhập 15 rồi nhấn '='. Máy ra ngay $\\frac{1}{2}$ (Đáp án A).",
+        "en": "In COMP (MENU → 1 → AC), press ∫, enter $e^{-2X}$ (SHIFT + ln), press ► to exit exponent, ► for lower bound 0, ► for upper bound 15, then '='. Result: $\\frac{1}{2}$ (Option A)."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_1", "KEY_AC",
+        "KEY_INT",
+        "KEY_SHIFT", "KEY_LN", "KEY_NEG", "KEY_2", "KEY_X", "KEY_RIGHT",
+        "KEY_RIGHT", "KEY_0", "KEY_RIGHT", "KEY_1", "KEY_5",
+        "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "I = 1/2 = 0.5 (Đáp án A)",
+        "en": "I = 1/2 = 0.5 (Option A)"
+      },
+      "verifyOutputContains": "0.5"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "hs-13-ineq-poly",
+  "level": "high_school",
+  "topicKey": "functions",
+  "topic": { "vi": "Hàm số", "en": "Functions" },
+  "modeFocus": "INEQ",
+  "title": {
+    "vi": "Dùng chế độ INEQ (MENU → A) giải nhanh Bất phương trình xét dấu đạo hàm",
+    "en": "Solve Derivative Sign Inequalities Directly in INEQ Mode (MENU → A)"
+  },
+  "sourceTag": {
+    "vi": "Dạng đề thi THPT QG",
+    "en": "National High School Exam Pattern"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Tìm tập nghiệm của bất phương trình $y' \\ge 0$ (tìm khoảng đồng biến) với $y = \\frac{1}{3}x^3 - 2x^2 + 3x - 1$, tức là $x^2 - 4x + 3 \\ge 0$.",
+    "en": "Find the monotonicity intervals where $y' = x^2 - 4x + 3 \\ge 0$ for $y = \\frac{1}{3}x^3 - 2x^2 + 3x - 1$."
+  },
+  "options": [
+    { "label": "A", "latex": "(-\\infty; 1] \\cup [3; +\\infty)" },
+    { "label": "B", "latex": "[1; 3]" },
+    { "label": "C", "latex": "(-\\infty; -3] \\cup [-1; +\\infty)" },
+    { "label": "D", "latex": "(1; 3)" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Chế độ INEQ (MENU → A, bấm phím (-) mang chữ A) giải trực tiếp bất phương trình đa thức bậc 2, 3, 4 và xuất luôn tập nghiệm khoảng/đoạn, tránh hoàn toàn sai sót khi lập bảng xét dấu bằng tay.",
+    "en": "INEQ mode (MENU → A via the (-) key) solves polynomial inequalities up to degree 4 and prints exact interval notation without manual sign charts."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Mở INEQ → Bậc 2 → chọn dạng ax² + bx + c ≥ 0",
+        "en": "Open INEQ → Degree 2 → select ax² + bx + c ≥ 0"
+      },
+      "explanation": {
+        "vi": "Bấm MENU rồi phím (-) (chữ A) để vào INEQ → bấm 2 (Bậc 2) → bấm 3 (dạng $\\ge 0$).",
+        "en": "Press MENU then (-) (letter A) for INEQ → press 2 (Degree 2) → press 3 (for $\\ge 0$)."
+      },
+      "expectedKeys": ["KEY_MODE", "KEY_NEG", "KEY_2", "KEY_3"],
+      "expectedResultHint": {
+        "vi": "Hiển thị khung nhập hệ số ax² + bx + c ≥ 0",
+        "en": "Displays ax² + bx + c ≥ 0 coefficient input"
+      },
+      "verifyMode": "INEQ"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Nhập hệ số (1, -4, 3) và xem tập nghiệm khoảng",
+        "en": "Enter coefficients (1, -4, 3) to get interval solution"
+      },
+      "explanation": {
+        "vi": "Nhập lần lượt 1 (=), -4 (=), 3 (=). Máy trả về $x \\in (-\\infty; 1] \\cup [3; +\\infty)$ (Đáp án A).",
+        "en": "Enter 1 (=), -4 (=), 3 (=). LCD displays $x \\in (-\\infty; 1] \\cup [3; +\\infty)$ (Option A)."
+      },
+      "expectedKeys": [
+        "KEY_1", "KEY_EXE", "KEY_NEG", "KEY_4", "KEY_EXE", "KEY_3", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "x ∈ (-∞; 1] ∪ [3; +∞) (Đáp án A)",
+        "en": "x ∈ (-∞; 1] ∪ [3; +∞) (Option A)"
+      },
+      "verifyOutputContains": "(-∞; 1] ∪ [3; +∞)"
+    }
+  ]
+}

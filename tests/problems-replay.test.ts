@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { PROBLEMS } from '../src/data/problems';
+import { CALCULATOR_TRICKS } from '../src/data/tricks';
 import { ALL_KEY_IDS } from '../src/types/keyIds';
 import { useCalculatorStore } from '../src/store/calculatorStore';
 
@@ -30,17 +31,30 @@ function getComparableOutput(): string {
   }
 }
 
-describe('Automated Keystroke Replay Verification for All 12 JSON Problems', () => {
+describe('Automated Keystroke Replay Verification for All 20 JSON Problems & 18 Trick Vault Entries', () => {
   beforeEach(() => {
     useCalculatorStore.getState().resetAll();
   });
 
-  it('contains at least 12 valid bilingual High School & University problems', () => {
-    expect(PROBLEMS.length).toBeGreaterThanOrEqual(12);
+  it('contains at least 20 valid bilingual High School & University problems and 18 linked Trick Vault recipes', () => {
+    expect(PROBLEMS.length).toBeGreaterThanOrEqual(20);
     const hsCount = PROBLEMS.filter((p) => p.level === 'high_school').length;
     const uniCount = PROBLEMS.filter((p) => p.level === 'university').length;
-    expect(hsCount).toBeGreaterThanOrEqual(6);
-    expect(uniCount).toBeGreaterThanOrEqual(5);
+    expect(hsCount).toBeGreaterThanOrEqual(13);
+    expect(uniCount).toBeGreaterThanOrEqual(7);
+
+    expect(CALCULATOR_TRICKS.length).toBeGreaterThanOrEqual(18);
+    const problemIds = new Set(PROBLEMS.map((p) => p.id));
+    for (const tr of CALCULATOR_TRICKS) {
+      expect(tr.title.vi.trim().length).toBeGreaterThan(0);
+      expect(tr.title.en.trim().length).toBeGreaterThan(0);
+      for (const kId of tr.keySequence) {
+        expect(VALID_KEY_SET.has(kId), `Invalid keyId "${kId}" in trick ${tr.id}`).toBe(true);
+      }
+      if (tr.linkedProblemId) {
+        expect(problemIds.has(tr.linkedProblemId), `Missing linked problem ${tr.linkedProblemId}`).toBe(true);
+      }
+    }
   });
 
   for (const problem of PROBLEMS) {

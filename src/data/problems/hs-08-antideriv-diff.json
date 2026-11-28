@@ -1,0 +1,79 @@
+{
+  "id": "hs-08-antideriv-diff",
+  "level": "high_school",
+  "topicKey": "integrals",
+  "topic": { "vi": "Nguyên hàm – Tích phân", "en": "Antiderivatives & Integrals" },
+  "modeFocus": "COMP",
+  "title": {
+    "vi": "Trick lỏ dò Nguyên hàm bằng đạo hàm ngược d/dx(Đáp án) − f(x)",
+    "en": "Reverse-Derivative Antiderivative Check via d/dx(Option) − f(x)"
+  },
+  "sourceTag": {
+    "vi": "Trick lỏ THPT QG",
+    "en": "Exam Fast-Solve Trick"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Họ tất cả các nguyên hàm của hàm số $f(x) = 3x^2 e^{x^3}$ là:",
+    "en": "Find the family of antiderivatives of $f(x) = 3x^2 e^{x^3}$:"
+  },
+  "options": [
+    { "label": "A", "latex": "e^{x^3} + C" },
+    { "label": "B", "latex": "3e^{x^3} + C" },
+    { "label": "C", "latex": "x^3 e^{x^3} + C" },
+    { "label": "D", "latex": "\\frac{1}{3}e^{x^3} + C" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Bản chất $F(x)$ là nguyên hàm của $f(x) \\iff F'(x) - f(x) = 0$. Thay vì đổi biến, dùng phím $d/dx$ tính đạo hàm đáp án tại một số lẻ tránh trùng ngẫu nhiên (như $x = 1.2$), lưu vào $A$ rồi trừ $f(1.2)$: đáp án nào ra $0$ là đúng tuyệt đối.",
+    "en": "Since $F'(x) = f(x)$, evaluate $d/dx(\\text{Option})$ at a non-integer probe point like $x = 1.2$, store in $A$, and subtract $f(1.2)$. The option yielding $0$ is guaranteed correct."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Bấm đạo hàm đáp án A tại x = 1.2 và lưu vào biến A",
+        "en": "Evaluate d/dx of Option A at x = 1.2 and store in A"
+      },
+      "explanation": {
+        "vi": "Vào COMP (MENU → 1), bấm SHIFT + ∫ để gọi $\\frac{d}{dx}$, nhập $e^{x^3}$ (thoát mũ bằng ► rồi bấm ► chuyển sang ô $x=$), nhập $1.2$, nhấn '=' rồi lưu bằng STO → (-) [A].",
+        "en": "In COMP (MENU → 1), press SHIFT + ∫ for $d/dx$, enter $e^{x^3}$ (► exits exponent, ► moves to $x=$), enter $1.2$, press '=', and store with STO → (-) [A]."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_1", "KEY_AC",
+        "KEY_SHIFT", "KEY_INT",
+        "KEY_SHIFT", "KEY_LN", "KEY_X", "KEY_SHIFT", "KEY_SQR", "KEY_RIGHT", "KEY_RIGHT",
+        "KEY_1", "KEY_DOT", "KEY_2", "KEY_EXE",
+        "KEY_STO", "KEY_NEG"
+      ],
+      "expectedResultHint": {
+        "vi": "A ≈ 24.318938... đã lưu vào bộ nhớ A",
+        "en": "A ≈ 24.318938... stored in variable A"
+      },
+      "verifyOutputContains": "24.3189"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Tính f(1.2) − A để kiểm chứng kết quả bằng 0",
+        "en": "Compute f(1.2) − A to verify zero difference"
+      },
+      "explanation": {
+        "vi": "Xóa màn hình bằng AC, nhập đề bài $3X^2 e^{X^3}$ rồi bấm CALC gán $X = 1.2$, sau đó trừ đi biến A (ALPHA → (-)). Kết quả bằng $0$ ⇒ Đáp án A chính xác 100%.",
+        "en": "Clear with AC, enter $3X^2 e^{X^3}$, press CALC with $X = 1.2$, then subtract A (ALPHA → (-)). Result is $0$ ⇒ Option A is exact."
+      },
+      "expectedKeys": [
+        "KEY_AC",
+        "KEY_3", "KEY_X", "KEY_SQR",
+        "KEY_SHIFT", "KEY_LN", "KEY_X", "KEY_SHIFT", "KEY_SQR", "KEY_RIGHT",
+        "KEY_CALC", "KEY_1", "KEY_DOT", "KEY_2", "KEY_EXE",
+        "KEY_SUB", "KEY_ALPHA", "KEY_NEG", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Kết quả: 0 ⇒ Chọn ngay Đáp án A",
+        "en": "Result: 0 ⇒ Option A confirmed"
+      },
+      "verifyOutputContains": "0"
+    }
+  ]
+}

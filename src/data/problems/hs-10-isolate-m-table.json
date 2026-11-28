@@ -1,0 +1,76 @@
+{
+  "id": "hs-10-isolate-m-table",
+  "level": "high_school",
+  "topicKey": "functions",
+  "topic": { "vi": "Hàm số", "en": "Functions" },
+  "modeFocus": "TABLE",
+  "title": {
+    "vi": "Trick lỏ \"Cô lập m\" kết hợp TABLE tìm tham số m để PT có nghiệm",
+    "en": "Isolate Parameter m + TABLE Scan for Root Existence on [0; 2]"
+  },
+  "sourceTag": {
+    "vi": "Trick lỏ THPT QG",
+    "en": "Exam Fast-Solve Trick"
+  },
+  "difficulty": "intermediate",
+  "statementLatex": {
+    "vi": "Tìm tất cả các giá trị thực của tham số $m$ để phương trình $x^3 - 3x^2 + 4 = m$ có nghiệm thuộc đoạn $[0; 2]$.",
+    "en": "Find all real values of $m$ such that $x^3 - 3x^2 + 4 = m$ has at least one solution in $[0; 2]$."
+  },
+  "options": [
+    { "label": "A", "latex": "m \\in [0; 4]" },
+    { "label": "B", "latex": "m \\in [2; 4]" },
+    { "label": "C", "latex": "m \\in [-2; 4]" },
+    { "label": "D", "latex": "m \\in (0; 4)" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Khi đề đã (hoặc dễ) cô lập được $m = f(x)$ trên đoạn $[a; b]$, phương trình có nghiệm $\\iff \\min_{[a;b]} f(x) \\le m \\le \\max_{[a;b]} f(x)$. Vào TABLE (MENU → 8) quét $f(x)$ trên $[a; b]$ để đọc ngay đoạn $[\\min; \\max]$ trong 10 giây.",
+    "en": "Once written as $m = f(x)$ on $[a; b]$, a root exists iff $m \\in [\\min f, \\max f]$. Scan $f(x)$ in TABLE mode (MENU → 8) to read the exact interval instantly."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Mở TABLE và nhập vế trái f(x) = X³ − 3X² + 4",
+        "en": "Open TABLE and input f(x) = X³ − 3X² + 4"
+      },
+      "explanation": {
+        "vi": "Bấm MENU → 8 → AC, nhập $X^3 - 3X^2 + 4$, nhấn '=' rồi nhấn '=' thêm lần nữa để bỏ qua $g(x)$.",
+        "en": "Press MENU → 8 → AC, enter $X^3 - 3X^2 + 4$, press '=', then press '=' again to skip $g(x)$."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_8", "KEY_AC",
+        "KEY_X", "KEY_SHIFT", "KEY_SQR",
+        "KEY_SUB", "KEY_3", "KEY_X", "KEY_SQR",
+        "KEY_ADD", "KEY_4", "KEY_EXE", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Chuyển sang Phạm vi bảng (Start / End / Step)",
+        "en": "Advances to Table Range (Start / End / Step)"
+      },
+      "verifyMode": "TABLE"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Quét [0; 2] với Step = 0.5 để đọc [Min; Max] của m",
+        "en": "Scan [0; 2] with Step = 0.5 to read [Min; Max] for m"
+      },
+      "explanation": {
+        "vi": "Nhập Start = 0 (=), End = 2 (=), Step = 0.5 (=). Bảng báo MAX = 4 (tại $x=0$) và MIN = 0 (tại $x=2$) ⇒ $m \\in [0; 4]$ (Đáp án A).",
+        "en": "Enter Start = 0 (=), End = 2 (=), Step = 0.5 (=). The table reports MAX = 4 and MIN = 0 ⇒ $m \\in [0; 4]$ (Option A)."
+      },
+      "expectedKeys": [
+        "KEY_0", "KEY_EXE",
+        "KEY_2", "KEY_EXE",
+        "KEY_0", "KEY_DOT", "KEY_5", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "MAX = 4, MIN = 0 ⇒ m ∈ [0; 4] (Đáp án A)",
+        "en": "MAX = 4, MIN = 0 ⇒ m ∈ [0; 4] (Option A)"
+      },
+      "verifyOutputContains": "MAX:4|MIN:0"
+    }
+  ]
+}

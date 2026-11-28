@@ -3,6 +3,7 @@ import type { EducationLevel, Locale } from '../types/problem';
 
 export type ThemeMode = 'dark' | 'light';
 export type AutoPlaySpeed = 0.25 | 0.5 | 1 | 1.5;
+export type AppViewMode = 'guided' | 'tricks' | 'sandbox';
 
 interface PersistedData {
   locale: Locale;
@@ -45,6 +46,7 @@ function savePersisted(data: PersistedData) {
 export interface TrainerState {
   locale: Locale;
   theme: ThemeMode;
+  activeView: AppViewMode;
   sandboxMode: boolean;
   legalModalOpen: boolean;
 
@@ -70,6 +72,7 @@ export interface TrainerState {
   // Actions
   setLocale: (locale: Locale) => void;
   toggleTheme: () => void;
+  setActiveView: (view: AppViewMode) => void;
   setSandboxMode: (sandbox: boolean) => void;
   setLegalModalOpen: (open: boolean) => void;
   setLevelFilter: (level: 'all' | EducationLevel) => void;
@@ -89,6 +92,7 @@ const initial = loadPersisted();
 export const useTrainerStore = create<TrainerState>((set, get) => ({
   locale: initial.locale,
   theme: initial.theme,
+  activeView: 'guided',
   sandboxMode: false,
   legalModalOpen: false,
 
@@ -130,7 +134,8 @@ export const useTrainerStore = create<TrainerState>((set, get) => ({
     set({ theme: nextTheme });
   },
 
-  setSandboxMode: (sandbox) => set({ sandboxMode: sandbox, isAutoPlaying: false }),
+  setActiveView: (view) => set({ activeView: view, sandboxMode: view === 'sandbox', isAutoPlaying: false }),
+  setSandboxMode: (sandbox) => set({ sandboxMode: sandbox, activeView: sandbox ? 'sandbox' : 'guided', isAutoPlaying: false }),
   setLegalModalOpen: (open) => set({ legalModalOpen: open }),
   setLevelFilter: (level) => set({ levelFilter: level, topicFilter: 'all' }),
   setTopicFilter: (topic) => set({ topicFilter: topic }),

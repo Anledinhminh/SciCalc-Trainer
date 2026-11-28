@@ -9,6 +9,7 @@ import { Header } from './components/layout/Header';
 import { LegalFooter } from './components/layout/LegalFooter';
 import { Calculator } from './components/calculator/Calculator';
 import { WalkthroughPanel } from './components/walkthrough/WalkthroughPanel';
+import { TrickVault } from './components/tricks/TrickVault';
 import { KEY_LABELS } from './components/walkthrough/keyLabels';
 
 export function App() {
@@ -25,7 +26,7 @@ export function App() {
   const activeStep = problem.steps[trainer.activeStepIndex] ?? problem.steps[0];
 
   const highlightedKeyId: KeyId | null =
-    !trainer.sandboxMode && trainer.currentKeyIndex < activeStep.expectedKeys.length
+    trainer.activeView === 'guided' && trainer.currentKeyIndex < activeStep.expectedKeys.length
       ? activeStep.expectedKeys[trainer.currentKeyIndex]
       : null;
 
@@ -68,7 +69,7 @@ export function App() {
 
   const handleUserKeyPress = useCallback((keyId: KeyId) => {
     const t = useTrainerStore.getState();
-    if (t.sandboxMode) return;
+    if (t.activeView !== 'guided') return;
     const prob = PROBLEMS.find((p) => p.id === t.activeProblemId) ?? PROBLEMS[0];
     const step = prob.steps[t.activeStepIndex];
     if (!step) return;
@@ -135,6 +136,16 @@ export function App() {
     autoTimerRef.current = window.setTimeout(tick, 350);
   }, [stopAutoPlay, syncToStepStart]);
 
+  const handlePracticeFromTrick = useCallback(
+    (problemId: string) => {
+      useTrainerStore.getState().selectProblem(problemId);
+      useTrainerStore.getState().setActiveView('guided');
+      syncToStepStart(0);
+      setMobileTab('problem');
+    },
+    [syncToStepStart]
+  );
+
   useEffect(
     () => () => {
       stopAutoPlay();
@@ -147,8 +158,8 @@ export function App() {
     <div className="min-h-screen flex flex-col">
       <Header />
 
-      {/* Mobile Tab Switcher (only in Guided Mode) */}
-      {!trainer.sandboxMode && (
+      {/* Mobile Tab Switcher (in Guided & Trick Vault views) */}
+      {trainer.activeView !== 'sandbox' && (
         <div
           className="lg:hidden sticky top-13 z-20 px-4 py-2 border-b"
           style={{ backgroundColor: 'var(--bg-app)', borderColor: 'var(--border-hairline)' }}
@@ -167,7 +178,7 @@ export function App() {
                   : { color: 'var(--text-secondary)' }
               }
             >
-              {dict.tabs.problem}
+              {trainer.activeView === 'tricks' ? dict.tabs.tricks : dict.tabs.problem}
             </button>
             <button
               type="button"
@@ -186,26 +197,30 @@ export function App() {
       )}
 
       <main className="flex-1 max-w-[1360px] w-full mx-auto px-5">
-        {trainer.sandboxMode ? (
+        {trainer.activeView === 'sandbox' ? (
           <div className="drafting-stage py-8 min-h-[calc(100vh-8rem)] flex items-center justify-center rounded-xl my-4 border" style={{ borderColor: 'var(--border-hairline)' }}>
             <Calculator />
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            {/* Left Column: Open Swiss Editorial Exam Monograph */}
+            {/* Left Column: Open Swiss Editorial Exam Monograph or Trick Vault */}
             <div
               className={`lg:col-span-7 py-5 lg:pr-9 lg:border-r ${
                 mobileTab === 'calculator' ? 'hidden lg:block' : 'block'
               }`}
               style={{ borderColor: 'var(--border-hairline)' }}
             >
-              <WalkthroughPanel
-                onSyncToStepStart={syncToStepStart}
-                onReplayStep={handleReplayStep}
-                onStartAutoPlay={startAutoPlay}
-                onStopAutoPlay={stopAutoPlay}
-                wrongKeyNotice={wrongKeyNotice}
-              />
+              {trainer.activeView === 'tricks' ? (
+                <TrickVault onPracticeProblem={handlePracticeFromTrick} />
+              ) : (
+                <WalkthroughPanel
+                  onSyncToStepStart={syncToStepStart}
+                  onReplayStep={handleReplayStep}
+                  onStartAutoPlay={startAutoPlay}
+                  onStopAutoPlay={stopAutoPlay}
+                  wrongKeyNotice={wrongKeyNotice}
+                />
+              )}
             </div>
 
             {/* Right Column: Architectural Drafting Stage with Sticky Handheld SC-X1 */}

@@ -1,0 +1,74 @@
+{
+  "id": "hs-09-asymptote-1000",
+  "level": "high_school",
+  "topicKey": "functions",
+  "topic": { "vi": "Hàm số", "en": "Functions" },
+  "modeFocus": "COMP",
+  "title": {
+    "vi": "Trick lỏ CALC 10^6 và x₀ + 10⁻⁵ tìm nhanh Tiệm cận ngang & đứng",
+    "en": "5-Second Horizontal & Vertical Asymptotes via CALC 10^6 and x₀ + 10⁻⁵"
+  },
+  "sourceTag": {
+    "vi": "Trick lỏ THPT QG",
+    "en": "Exam Fast-Solve Trick"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Đồ thị hàm số $y = \\dfrac{2x - 1}{x - 3}$ có đường tiệm cận ngang và tiệm cận đứng lần lượt là:",
+    "en": "Find the horizontal and vertical asymptotes of $y = \\dfrac{2x - 1}{x - 3}$:"
+  },
+  "options": [
+    { "label": "A", "latex": "y = 2 \\text{ và } x = 3" },
+    { "label": "B", "latex": "y = 3 \\text{ và } x = 2" },
+    { "label": "C", "latex": "y = -2 \\text{ và } x = 3" },
+    { "label": "D", "latex": "y = 2 \\text{ và } x = -3" }
+  ],
+  "correctOption": "A",
+  "trickSummary": {
+    "vi": "Tìm tiệm cận ngang: nhập hàm rồi CALC $X = 10^6$ (hoặc $-10^6$), máy hội tụ về hằng số $y_0$ nào thì $y = y_0$ là TCN. Tìm tiệm cận đứng tại nghiệm mẫu $x_0$: CALC $X = x_0 + 0.00001$, nếu ra số cực lớn ($\\pm\\infty$) thì $x = x_0$ là TCĐ.",
+    "en": "Horizontal asymptote: CALC at $X = 10^6$ (or $-10^6$) to read the finite limit $y_0$. Vertical asymptote at denominator root $x_0$: CALC at $x_0 + 10^{-5}$ to confirm blow-up to $\\pm\\infty$."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Nhập hàm phân thức và CALC X = 10^6 tìm Tiệm cận ngang",
+        "en": "Enter rational function and CALC X = 10^6 for horizontal asymptote"
+      },
+      "explanation": {
+        "vi": "Vào COMP (MENU → 1), bấm phân số □/□ nhập tử $2X - 1$, bấm ► xuống mẫu nhập $X - 3$, rồi bấm CALC nhập $1000000$ và nhấn '='.",
+        "en": "In COMP (MENU → 1), press □/□, enter $2X - 1$, press ► for denominator $X - 3$, then press CALC, enter $1000000$, and press '='."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_1", "KEY_AC",
+        "KEY_FRAC", "KEY_2", "KEY_X", "KEY_SUB", "KEY_1",
+        "KEY_RIGHT", "KEY_X", "KEY_SUB", "KEY_3", "KEY_RIGHT",
+        "KEY_CALC", "KEY_1", "KEY_0", "KEY_0", "KEY_0", "KEY_0", "KEY_0", "KEY_0", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Kết quả: 2.000005 ≈ 2 ⇒ Tiệm cận ngang y = 2",
+        "en": "Result: 2.000005 ≈ 2 ⇒ Horizontal asymptote y = 2"
+      },
+      "verifyOutputContains": "2.00000"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Bấm CALC X = 3.00001 kiểm chứng Tiệm cận đứng x = 3",
+        "en": "Press CALC X = 3.00001 to verify vertical asymptote x = 3"
+      },
+      "explanation": {
+        "vi": "Nhấn tiếp CALC (không cần nhập lại hàm), gõ $3.00001$ rồi nhấn '='. Giá trị vọt lên $500002$ ($\\to +\\infty$) khẳng định $x = 3$ là tiệm cận đứng (Đáp án A).",
+        "en": "Press CALC again (expression stays intact), type $3.00001$ and '='. Output jumps to $500002$ ($\\to +\\infty$), confirming vertical asymptote $x = 3$ (Option A)."
+      },
+      "expectedKeys": [
+        "KEY_CALC", "KEY_3", "KEY_DOT", "KEY_0", "KEY_0", "KEY_0", "KEY_0", "KEY_1", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Kết quả: 500002 (→ +∞) ⇒ TCĐ x = 3 (Đáp án A)",
+        "en": "Result: 500002 (→ +∞) ⇒ Vertical asymptote x = 3 (Option A)"
+      },
+      "verifyOutputContains": "500002"
+    }
+  ]
+}
