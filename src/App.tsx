@@ -115,15 +115,24 @@ export function App() {
       useCalculatorStore.getState().pressKey(nextKey);
       state.advanceKey(st.expectedKeys.length, p.steps.length);
 
+      const pressDuration =
+        state.autoPlaySpeed === 0.25 ? 320 : state.autoPlaySpeed === 0.5 ? 240 : state.autoPlaySpeed === 1 ? 200 : 160;
       window.setTimeout(() => {
         setAutoPressedKey((prev) => (prev === nextKey ? null : prev));
-      }, 150);
+      }, pressDuration);
 
-      const delay = state.autoPlaySpeed === 0.5 ? 700 : state.autoPlaySpeed === 1.5 ? 280 : 450;
+      const delay =
+        state.autoPlaySpeed === 0.25
+          ? 1800
+          : state.autoPlaySpeed === 0.5
+          ? 1150
+          : state.autoPlaySpeed === 1.5
+          ? 480
+          : 750;
       autoTimerRef.current = window.setTimeout(tick, delay);
     };
 
-    autoTimerRef.current = window.setTimeout(tick, 240);
+    autoTimerRef.current = window.setTimeout(tick, 350);
   }, [stopAutoPlay, syncToStepStart]);
 
   useEffect(

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { EducationLevel, Locale } from '../types/problem';
 
 export type ThemeMode = 'dark' | 'light';
-export type AutoPlaySpeed = 0.5 | 1 | 1.5;
+export type AutoPlaySpeed = 0.25 | 0.5 | 1 | 1.5;
 
 interface PersistedData {
   locale: Locale;

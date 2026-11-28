@@ -353,7 +353,7 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
             className="inline-flex items-center border rounded-md p-0.5 font-mono-tech text-[10px]"
             style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
           >
-            {([0.5, 1, 1.5] as AutoPlaySpeed[]).map((sp) => (
+            {([0.25, 0.5, 1, 1.5] as AutoPlaySpeed[]).map((sp) => (
               <button
                 key={sp}
                 type="button"
