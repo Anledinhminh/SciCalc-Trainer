@@ -1,73 +1,145 @@
-# SciCalc-Trainer
+<p align="center">
+  <img src="./docs/logo-banner.svg" alt="SciCalc-Trainer — SC-X1 13-Mode Scientific Calculator Simulator & 108 Trick Vault" width="100%" />
+</p>
 
-> **Tiếng Việt:** Dự án giáo dục mã nguồn mở độc lập (**MIT License**), chạy tĩnh 100% phía trình duyệt, giúp học sinh THPT và sinh viên Đại học luyện tập kỹ năng giải nhanh toán trắc nghiệm bằng máy tính khoa học theo cơ chế **tương tác 2 chiều**.
+<p align="center">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Stack-React%2019%20%C2%B7%20TypeScript%20%C2%B7%20Vite%20%C2%B7%20KaTeX-181c22?style=flat-square" alt="Tech Stack" />
+  <img src="https://img.shields.io/badge/Calculator-13%20Modes%20Clean--Room-e85d2a?style=flat-square" alt="13 Modes" />
+  <img src="https://img.shields.io/badge/Guided%20Problems-26%20(VI%2FEN)-2563eb?style=flat-square" alt="26 Guided Problems" />
+  <img src="https://img.shields.io/badge/Trick%20Vault-108%20(49%20VDC%209%2B)-dc2626?style=flat-square" alt="108 Tricks" />
+  <img src="https://img.shields.io/badge/Vitest-44%2F44%20Passing-16a34a?style=flat-square" alt="44/44 Tests Passing" />
+</p>
+
+<br />
+
+> **Tiếng Việt:** **SciCalc-Trainer** là ứng dụng web mã nguồn mở **100% clean-room (MIT)**, chạy tĩnh hoàn toàn trên trình duyệt (không cần backend), kết hợp **máy tính khoa học mô phỏng 13 chế độ (`SC-X1`)**, **hệ thống luyện bấm tương tác 2 chiều (26 bài mẫu + Auto-Play 4 tốc độ)** và **Kho Tài Liệu Trick Lỏ (108 công thức thực chiến từ cơ bản đến VDC 9+ & Đại học STEM)**.
 >
-> **English:** An independent, 100% clean-room open-source (**MIT License**) static web application providing a full **13-mode scientific calculator simulator** synchronized two-way with bilingual (**VI / EN**) step-by-step High School & University math walkthroughs.
+> **English:** An independent, 100% clean-room open-source (**MIT**) static web app combining a **13-mode scientific calculator simulator (`SC-X1`)**, **two-way synchronized step-by-step math walkthroughs (26 bilingual problems + 4-speed Auto-Play)**, and a **108-recipe Calculator Trick Vault** covering High School (up to 9+ Advanced) and University STEM exams.
 
-> **Miễn trừ pháp lý / Legal Disclaimer:** Dự án giáo dục mã nguồn mở độc lập, **không liên kết hay đại diện cho CASIO Computer Co., Ltd.** hay bất kỳ nhà sản xuất thiết bị tính toán vật lý nào. Xem chi tiết tại [LEGAL.md](./LEGAL.md).
-
----
-
-## Tính năng nổi bật / Key Features
-
-- **13 chế độ máy tính khoa học hoạt động thật (Clean-Room TypeScript Engine):**
-  1. `COMP`: Biểu thức tự nhiên (KaTeX), `S⇔D` (phân số/căn/$\pi$), biến nhớ `A–F, X, Y, Ans`, **`CALC`**, **`SOLVE`** (Newton-Raphson + fallback), **$\frac{d}{dx}$**, **$\int_a^b$** (Adaptive Gauss-Legendre), **$\sum$**, **$\prod$**, `FACT`, `GCD/LCM`, `nCr/nPr`, **47 hằng số vật lý** & **40 đổi đơn vị**.
-  2. `CMPLX`: Số phức đầy đủ ($a+bi \leftrightarrow r\angle\theta$, `Abs`, `Arg`, `Conjg`, `ReP`, `ImP`).
-  3. `BASE_N`: Tính toán & chuyển đổi đồng thời `DEC / HEX / BIN / OCT` + phép toán bit (`AND, OR, XOR, XNOR, NOT, NEG`).
-  4. `MATRIX`: Ma trận tới **4×4** (`Det`, `Inv`, `A×B`, `A±B`, `Trn`, `Rank`).
-  5. `VECTOR`: Véc-tơ 2D/3D Oxyz (Tích có hướng `Cross`, tích vô hướng `Dot`, `Angle`, `Abs`, `UnitV`).
-  6. `STAT`: Thống kê 1 biến, **mẫu số liệu ghép nhóm** ($Q_1, M_e, Q_3, \bar{x}, \sigma, s$), và hồi quy 2 biến (Tuyến tính, Bậc 2, Mũ, Logarit).
-  7. `DIST`: Phân phối xác suất chuẩn (`Normal PD/CD/Inv`), Nhị thức (`Binomial`), Poisson, Student-$t$ (dùng `jstat`).
-  8. `TABLE`: Bảng giá trị $f(x), g(x)$ tự động đánh dấu **MAX / MIN** và đếm **số lần đổi dấu (nghiệm)**.
-  9. `EQN`: Hệ phương trình tuyến tính 2–4 ẩn & Phương trình đa thức bậc 2, 3, 4 (kể cả nghiệm phức và tọa độ cực trị).
-  10. `INEQ`: Bất phương trình đa thức bậc 2, 3, 4 biểu diễn khoảng nghiệm KaTeX.
-  11. `SPREADSHEET`: Bảng tính mini 5 cột × 45 dòng hỗ trợ công thức truy hồi (`=2*A1+1`, `=SUM(A1:A5)`).
-  12. `RATIO` & `VERIFY`: Giải tỉ lệ thức & kiểm chứng Đúng/Sai đẳng thức/bất đẳng thức.
-- **Tương tác 2 chiều, Kho Trick Lỏ & Bấm mẫu tự động (Auto-Play):**
-  - Tự động phát sáng phím kế tiếp (**Pulse Highlight**) theo `keyId` và chuyển sang phím tiếp theo khi người dùng bấm đúng.
-  - Chế độ **Xem máy tự bấm** với 4 mức tốc độ (`0.25×`, `0.5×`, `1×`, `1.5×`) + nút **Đồng bộ về đầu bước** + **Chế độ tự do (Free Sandbox)**.
-  - Tab **Kho Tài Liệu Trick Lỏ (108 công thức thực chiến — từ cơ bản 5–10s đến 45+ trick VDC 9+ & Đại học STEM)** đặt cạnh máy tính trực tiếp: bộ lọc theo cấp độ (`VDC 9+`, `Vận dụng 8+`, `Nhanh 5–10s`, `Đại học`), dấu hiệu nhận diện, số thử đặc biệt (`10⁶`, `10⁻⁵`, `1.2`, `100`, `e^A+FACT`, `z = z₀+R∠θ`), chuỗi phím, cảnh báo bẫy đề thi và nút nhảy 1-click vào bài thực hành.
-  - Hỗ trợ gõ trực tiếp từ bàn phím vật lý (`0-9`, `+-*/`, `Enter`, `Backspace`, `Esc`, mũi tên).
-- **Song ngữ VI / EN & Thiết kế Editorial + Công nghiệp Sạch:**
-  - Chuyển đổi tức thì **Tiếng Việt / English**, và chuyển đổi giao diện **Dark Industrial** ↔ **Light Braun**.
-  - Kho **26 bài toán mẫu song ngữ sạch** phủ cả **THPT** (16 bài) và **Đại học** (10 bài) trên đủ các chế độ cốt lõi.
+> [!IMPORTANT]
+> **Tuyên bố Độc lập & Miễn trừ Pháp lý / Legal Disclaimer:**
+> Dự án giáo dục mã nguồn mở độc lập, **không liên kết, không được tài trợ hay đại diện cho CASIO Computer Co., Ltd.** hay bất kỳ nhà sản xuất thiết bị phần cứng nào. Toàn bộ lõi tính toán, đồ họa SVG và giao diện được tự viết clean-room — tuyệt đối không chứa ROM, firmware, font chữ hay hình ảnh độc quyền. Xem đầy đủ tại [LEGAL.md](./LEGAL.md).
 
 ---
 
-## Cài đặt & Chạy Local / Local Development
+## 1. Điểm nổi bật cốt lõi / Core Highlights
 
+### A. Máy tính khoa học 13 chế độ hoạt động thật (`SC-X1` Clean-Room Engine)
+Toàn bộ các chế độ, phím bổ trợ (`SHIFT`, `ALPHA`, `OPTN` ngữ cảnh động, `STO`, `RCL`, `CLR`, `S⇔D`, `d/c`, `DMS`, `M+/M-`, `▲▼ Replay`) đều chạy thực tế trên lõi TypeScript tự xây dựng — hỗ trợ cả **click chuột** lẫn **bàn phím vật lý** (`0-9`, `+-*/`, `Enter`, `Backspace`, `Esc`, phím mũi tên) và âm phím Web Audio tùy chọn.
+
+| Mã `MENU` | Chế độ | Tính năng cốt lõi đã triển khai & kiểm thử |
+| :---: | :--- | :--- |
+| **`1`** | `COMP` | Hiển thị 2D Natural Textbook (KaTeX), `CALC` 1–2 biến, `SOLVE` (`x = ...` / `L-R = 0`), $\frac{d}{dx}$, $\int_a^b$ (Gauss-Legendre), $\sum$, $\prod$, hậu tố `x!`, trung tố `nPr`/`nCr`, `Pol`/`Rec` (tự lưu `X, Y`), `FACT`, `GCD/LCM`, `Rnd`, `Ran#`, `RanInt`, `S⇔D`, `d/c`, `DMS`, **47 hằng số CODATA** (`SHIFT+7`) & **40 đổi đơn vị** (`SHIFT+8`) |
+| **`2`** | `CMPLX` | Số phức $a+bi \leftrightarrow r\angle\theta$, `ENG` gõ $i$, `OPTN` ngữ cảnh (`1:Arg`, `2:Conjg`, `3:ReP`, `4:ImP`, `5:▶r∠θ`, `6:▶a+bi`), `Abs` |
+| **`3`** | `BASE-N` | Phím cứng đổi nhanh `x²` (`DEC`), `x^□` (`HEX`), `log` (`BIN`), `ln` (`OCT`) + `OPTN` toán tử bit (`AND`, `OR`, `XOR`, `NOT`) |
+| **`4`** | `MATRIX` | Luồng `Tạo (MatA–D)` → `Dòng (1~4)` → `Cột (1~4)` → lưới ngoặc vuông → `AC` Tính toán → `OPTN` 2 trang (`Det`, `Trn`, `Identity`, `Rank`, `MatAns`), nghịch đảo `MatA^(-1)`, nhân/cộng/trừ |
+| **`5`** | `VECTOR` | Luồng `Tạo (VctA–D)` → `2D/3D` → véc-tơ cột dọc → `AC` Tính toán → `OPTN` 2 trang (`VctA×VctB`, `· Dot`, `Angle`, `UnitV`, `Abs`, `VctAns`) |
+| **`6`** | `STAT` | Menu đơn sắc 6 loại: 1 biến thô, **1 biến ghép nhóm `[a; b)` (Toán 12 CT 2018)**, hồi quy 2 biến (tuyến tính, bậc 2, log, mũ) → `OPTN → 2` xuất $\bar{x}, \sigma_x, s_x, Q_1, M_e, Q_3, a, b, r$ |
+| **`7`** | `DIST` | Menu phân trang `▼/▲` (8 phân phối: `Normal PD/CD`, `Inverse Normal`, `Binomial PD/CD`, `Poisson PD/CD`, `Student-t CD`) dùng `jstat` |
+| **`8`** | `TABLE` | Luồng `f(x)` → `g(x)` (`=` bỏ qua hoặc quét 2 hàm song song) → `Phạm vi bảng (Start/End/Step)` → tự đánh dấu `MAX / MIN` & đếm số lần đổi dấu |
+| **`9`** | `EQN` | `1: Hệ PT (2~4 ẩn)` / `2: PT đa thức (bậc 2~4)` → khung phương trình thật → duyệt từng nghiệm bằng `=`/`▼`/`▲` + tự in tọa độ **Cực đại / Cực tiểu** bậc 2–3 |
+| **`A`** | `INEQ` | Bất phương trình đa thức bậc 2, 3, 4 (`>`, `<`, `≥`, `≤`) xuất tập nghiệm khoảng KaTeX |
+| **`B`** | `SPREADSHEET` | Bảng tính 5 cột × 45 dòng, công thức truy hồi (`=2*A1+1`, `=SUM(A1:A5)`), điều hướng D-pad + `OPTN` |
+| **`C`** | `RATIO` | Chọn dạng `1: A:B = X:D` / `2: A:B = C:X`, nhập phím số trực tiếp giải tỉ lệ thức |
+| **`D`** | `VERIFY` | Chọn dấu quan hệ `=, ≠, >, <, ≥, ≤` bằng `OPTN`, kiểm chứng `TRUE / FALSE` |
+
+---
+
+### B. Luyện tập tương tác 2 chiều & Bấm mẫu tự động (26 Bài mẫu Song ngữ)
+- **Đồng bộ 2 chiều (Pulse Highlight):** Chọn bước giải bên trái → phím tiếp theo trong `expectedKeys` tự động phát sáng trên máy tính bên phải; bấm đúng sẽ tự chuyển sang phím kế tiếp.
+- **Bấm mẫu tự động (Auto-Play):** Hỗ trợ **4 tốc độ** **`0.25×`** *(1.8s/phím — siêu chậm cho người mới)*, **`0.5×`**, **`1×`** và **`1.5×`**, kèm nút **Bấm lại bước** và **Đồng bộ về đầu bước**.
+- **26 bài tập nguyên bản (16 THPT + 10 Đại học):** Phủ đủ Hàm số, Mũ–Logarit, Nguyên hàm–Tích phân, Số phức, Oxyz, Tổ hợp–Xác suất, Thống kê ghép nhóm CT 2018, Giới hạn, Tích phân suy rộng, Ma trận (`Det`/`A⁻¹`), Hệ 3 ẩn, Phân phối chuẩn, Hệ cơ số `BASE-N`, `Pol/Rec` và Tỉ lệ thức.
+
+---
+
+### C. Kho Tài Liệu Trick Lỏ — 108 Công Thức Thực Chiến (Song ngữ VI / EN)
+Đặt ngay tại tab **`Kho Trick Lỏ`** song song với máy tính `SC-X1` cố định bên phải để đọc mẹo và bấm thử tức thì:
+
+| Cấp độ lọc | Số lượng | Tiêu biểu |
+| :--- | :---: | :--- |
+| **`VDC 9+`** *(Vận dụng cao)* | **49** | Hàm đặc trưng gán `Y = 100` dịch số, chia nghiệm `f(x)/(X-A)`, đếm cặp nguyên `(x; y)`, phá tích phân 3 tham số `e^A + FACT`, chọn hàm tích phân hàm ẩn, PTVP tuyến tính thừa số tích phân, cực trị số phức lượng giác hóa đường tròn/elip, tọa độ hóa Oxyz, mặt cầu ngoại tiếp hệ 4 ẩn, phân tích đa thức bậc 4 vô nghiệm thực... |
+| **`Vận dụng 8+`** | **12** | Cô lập tham số `m`, lãi suất kép gửi đều `∑`, Nhị thức Newton 2 hàm `TABLE`, Bayes CT 2018, hình chiếu & điểm đối xứng Oxyz, đếm nghiệm lượng giác `DEG Step 15°`... |
+| **`Nhanh 5–10s`** | **31** | Đạo hàm ngược dò nguyên hàm, quét tiệm cận `±10⁶ / x₀±10⁻⁵`, đọc cực trị bậc 3, tổ hợp 1 dòng, thống kê ghép nhóm `STAT`, nhận diện đồ thị 3 điểm... |
+| **`Đại học STEM`** | **16** | Giá trị riêng (Eigenvalues) ma trận 2×2 & 3×3, `AXB = C`, giới hạn 2 biến theo 2 đường, đạo hàm riêng/Gradient, tích phân suy rộng loại 1–2, Taylor/Maclaurin tại `0.1`, D'Alembert, CI 95%/99% & $Z/t$-test, hồi quy OLS, RLC phức, `BASE-N` Bitwise, hệ 4 ẩn Hóa học + 47 hằng số CODATA |
+
+---
+
+## 2. Cấu trúc dự án / Project Architecture
+
+```text
+SciCalc-Trainer/
+├── public/
+│   ├── favicon.svg              # Clean-room SVG favicon
+│   └── logo.svg                 # 128×128 clean-room brand emblem
+├── docs/
+│   ├── logo-banner.svg          # README hero banner
+│   ├── RESEARCH.md              # Architecture & open-source stack research
+│   └── DESIGN.md                # Visual & interaction design spec
+├── src/
+│   ├── engine/                  # 13-mode clean-room math engine (mathjs + fraction.js + jstat)
+│   ├── store/                   # Zustand state machines (calculatorStore.ts, trainerStore.ts)
+│   ├── components/
+│   │   ├── calculator/          # SC-X1 chassis, monochrome LcdScreen, Keypad, LcdIcons
+│   │   ├── walkthrough/         # Split-screen guided problem panel & keycap chip map
+│   │   ├── tricks/              # 108-recipe interactive TrickVault
+│   │   ├── layout/              # Header (with logo & theme/locale toggles), LegalFooter
+│   │   └── common/              # KatexMath & MixedLatexText ($...$, **bold**, `code`)
+│   ├── data/
+│   │   ├── problems/            # 26 static bilingual JSON problems (16 HS + 10 Uni)
+│   │   └── tricks/              # 7 modular trick packs totaling 108 recipes
+│   ├── i18n/                    # Vietnamese (vi.ts) & English (en.ts) dictionaries
+│   └── types/                   # Strict TypeScript schemas (keyIds, calculator, problem)
+├── tests/
+│   ├── engine.test.ts           # Unit tests for all 13 math engine modules
+│   └── problems-replay.test.ts  # Auto-replays all 26 JSON problems + strict KaTeX validation on all 108 tricks
+└── .github/workflows/deploy.yml # Static GitHub Pages CI/CD pipeline
+```
+
+---
+
+## 3. Cài đặt, Kiểm thử & Triển khai / Quickstart & Deployment
+
+### Chạy Local (Development)
 ```bash
 git clone https://github.com/Anledinhminh/SciCalc-Trainer.git
 cd SciCalc-Trainer
 npm install
 npm run dev
 ```
+Mở trình duyệt tại `http://localhost:5173/`.
 
-### Chạy kiểm thử tự động & Build / Testing & Build
-
+### Kiểm thử tự động & Build Production
 ```bash
-# Chạy toàn bộ 44 bài kiểm thử (13 chế độ + auto-replay kiểm định chuỗi phím & KaTeX cho cả 26 đề JSON + 108 Trick)
+# Chạy toàn bộ 44 bài test:
+# - 14 suite lõi toán học 13 chế độ
+# - Tự động bấm lại 100% chuỗi phím của cả 26 bài JSON + kiểm định KaTeX trên mọi phím trung gian
+# - Kiểm định trùng lặp, keyId & biên dịch KaTeX nghiêm ngặt cho toàn bộ 108 Trick (VI + EN)
 npm test
 
-# Kiểm tra TypeScript và build bản tĩnh cho GitHub Pages
+# Kiểm tra TypeScript (strict) & build bản tĩnh tối ưu vào dist/
 npm run build
 ```
 
----
-
-## Đóng góp thêm bài tập bằng file JSON / Contributing Problems
-
-Kho bài tập nằm hoàn toàn ở dạng file JSON tĩnh trong `src/data/problems/`.
-1. Đọc kỹ nguyên tắc nguồn đề sạch trong [CONTRIBUTING.md](./CONTRIBUTING.md).
-2. Tạo file JSON mới theo schema `src/types/problem.ts` (đầy đủ `vi` và `en`).
-3. Đăng ký bài vào `src/data/problems/index.ts`.
-4. Chạy `npm test` — bộ test `tests/problems-replay.test.ts` sẽ tự động bấm lại toàn bộ chuỗi `expectedKeys` của bạn trên lõi máy tính thật để kiểm chứng độ chính xác 100%!
+### Triển khai miễn phí lên GitHub Pages
+Dự án đã cấu hình sẵn [.github/workflows/deploy.yml](./.github/workflows/deploy.yml) và `base: './'` trong [vite.config.ts](./vite.config.ts):
+1. Vào **Repository Settings → Pages**.
+2. Tại **Build and deployment → Source**, chọn **GitHub Actions**.
+3. Mỗi lần push lên nhánh `main`, GitHub Actions sẽ tự động chạy `npm ci` → `npm test` → `npm run build` và deploy bản tĩnh miễn phí.
 
 ---
 
-## Tài liệu Kiến trúc & Pháp lý / Architecture & Legal
+## 4. Đóng góp Đề bài & Trick Lỏ / Contributing
 
-- [docs/RESEARCH.md](./docs/RESEARCH.md) — Nghiên cứu tính năng, thư viện mã nguồn mở tái sử dụng và thiết kế UI công nghiệp.
-- [LICENSE](./LICENSE) — MIT License.
-- [LEGAL.md](./LEGAL.md) — Tuyên bố pháp lý, Trade Dress và miễn trừ trách nhiệm.
-- [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) — Danh sách thư viện mã nguồn mở sử dụng.
+Kho đề bài (`src/data/problems/`) và Kho Trick (`src/data/tricks/`) được tách hoàn toàn thành dữ liệu tĩnh có kiểu TypeScript rõ ràng:
+1. Đọc quy tắc nguồn đề sạch (nguyên bản, không sao chép tài liệu thương mại) tại [CONTRIBUTING.md](./CONTRIBUTING.md).
+2. Thêm bài JSON mới vào `src/data/problems/` (đầy đủ `vi` và `en`) rồi đăng ký vào `src/data/problems/index.ts`, hoặc thêm trick mới vào module tương ứng trong `src/data/tricks/`.
+3. Chạy `npm test` — hệ thống sẽ tự động replay toàn bộ `expectedKeys` của bạn trên lõi máy tính thật và kiểm tra mọi công thức KaTeX trước khi bạn mở Pull Request!
+
+---
+
+## 5. Giấy phép & Tài liệu Pháp lý / License & Legal
+
+- [LICENSE](./LICENSE) — **MIT License** (phần mềm được cung cấp nguyên trạng *"AS IS"* cho mục đích giáo dục).
+- [LEGAL.md](./LEGAL.md) — Tuyên bố không liên kết nhãn hiệu, Trade Dress độc lập và miễn trừ trách nhiệm.
+- [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) — Ghi công các thư viện mã nguồn mở (React, Vite, Tailwind CSS, KaTeX, mathjs, fraction.js, jStat, Zustand, Lucide).

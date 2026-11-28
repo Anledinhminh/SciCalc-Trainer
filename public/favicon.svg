@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="chassis" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#272d36" />
+      <stop offset="100%" stop-color="#14181e" />
+    </linearGradient>
+    <linearGradient id="lcd" x1="14" y1="12" x2="50" y2="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d7e2d1" />
+      <stop offset="100%" stop-color="#bfd0b7" />
+    </linearGradient>
+  </defs>
+  <!-- Clean-Room Industrial Chassis -->
+  <rect x="4" y="4" width="56" height="56" rx="13" fill="url(#chassis)" stroke="#38414e" stroke-width="2" />
+  <!-- Recessed Pale-Sage Dot-Matrix LCD -->
+  <rect x="12" y="12" width="40" height="15" rx="3.5" fill="url(#lcd)" stroke="#0d1116" stroke-width="1.5" />
+  <!-- Minimal Mathematical Vector Trace Inside LCD -->
+  <path d="M17 22.5 C21 15.5, 25 15.5, 29 22.5" stroke="#131d16" stroke-width="2.1" stroke-linecap="round" />
+  <rect x="35" y="17.5" width="12" height="2.4" rx="1" fill="#131d16" />
+  <rect x="39" y="21.5" width="8" height="2" rx="1" fill="#131d16" opacity="0.6" />
+  <!-- Sculpted Precision Keypad Cluster (3 Pearl Keys + 1 Industrial Orange Accent) -->
+  <rect x="12" y="33" width="11" height="9" rx="2.5" fill="#eceee9" />
+  <rect x="26.5" y="33" width="11" height="9" rx="2.5" fill="#eceee9" />
+  <rect x="41" y="33" width="11" height="9" rx="2.5" fill="#e85d2a" />
+  <rect x="12" y="45" width="11" height="8" rx="2.5" fill="#eceee9" />
+  <rect x="26.5" y="45" width="11" height="8" rx="2.5" fill="#eceee9" />
+  <rect x="41" y="45" width="11" height="8" rx="2.5" fill="#c6ccd4" />
+</svg>

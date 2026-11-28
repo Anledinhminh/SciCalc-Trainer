@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" width="960" height="240" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#13161b" />
+      <stop offset="100%" stop-color="#1b2028" />
+    </linearGradient>
+    <linearGradient id="iconBody" x1="56" y1="48" x2="188" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c333e" />
+      <stop offset="100%" stop-color="#14181f" />
+    </linearGradient>
+    <linearGradient id="iconLcd" x1="74" y1="68" x2="170" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d8e3d2" />
+      <stop offset="100%" stop-color="#bdceb5" />
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <!-- Drafting Stage Background -->
+  <rect width="960" height="240" rx="18" fill="url(#bg)" />
+  <rect width="960" height="240" rx="18" fill="url(#grid)" />
+  <rect x="1" y="1" width="958" height="238" rx="17" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1.5" />
+
+  <!-- Subtle Corner Registration Crosshairs -->
+  <path d="M24 20 V28 M20 24 H28" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.2" />
+  <path d="M936 20 V28 M932 24 H940" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.2" />
+  <path d="M24 212 V220 M20 216 H28" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.2" />
+  <path d="M936 212 V220 M932 216 H940" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.2" />
+
+  <!-- Left Brand Emblem (SC-X1 Clean-Room Instrument Mark) -->
+  <g transform="translate(56, 48)">
+    <rect x="0" y="0" width="144" height="144" rx="30" fill="url(#iconBody)" stroke="#3e4756" stroke-width="2.5" />
+    <rect x="16" y="16" width="112" height="46" rx="10" fill="#0d1015" stroke="#2c333e" stroke-width="1.5" />
+    <rect x="22" y="22" width="100" height="34" rx="6" fill="url(#iconLcd)" />
+    <path d="M34 46 C44 29, 54 29, 64 46" stroke="#131d16" stroke-width="3.8" stroke-linecap="round" />
+    <line x1="30" y1="46" x2="68" y2="46" stroke="#131d16" stroke-width="1.5" opacity="0.35" />
+    <rect x="78" y="33" width="32" height="4.8" rx="2" fill="#131d16" />
+    <rect x="88" y="42" width="22" height="3.6" rx="1.5" fill="#131d16" opacity="0.6" />
+
+    <rect x="22" y="74" width="28" height="21" rx="5.5" fill="#f0f2ee" />
+    <rect x="58" y="74" width="28" height="21" rx="5.5" fill="#f0f2ee" />
+    <rect x="94" y="74" width="28" height="21" rx="5.5" fill="#e85d2a" />
+
+    <rect x="22" y="103" width="28" height="21" rx="5.5" fill="#f0f2ee" />
+    <rect x="58" y="103" width="28" height="21" rx="5.5" fill="#f0f2ee" />
+    <rect x="94" y="103" width="28" height="21" rx="5.5" fill="#c7cdd6" />
+  </g>
+
+  <!-- Right Editorial Wordmark & Specs -->
+  <g transform="translate(236, 62)">
+    <text x="0" y="14" fill="#e85d2a" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="2.4">
+      SC-X1 · OPEN-SOURCE CLEAN-ROOM EDTECH INSTRUMENT
+    </text>
+    <text x="0" y="64" fill="#f5f3ed" font-family="Georgia, 'Times New Roman', serif" font-size="48" font-weight="700" letter-spacing="-0.8">
+      SciCalc<tspan fill="#e85d2a" font-style="italic">—Trainer</tspan>
+    </text>
+    <text x="0" y="96" fill="#a7b0be" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="400">
+      Mô phỏng Máy tính Khoa học 13 Chế độ &amp; Kho 108 Trick Lỏ Giải Toán THPT – Đại học
+    </text>
+
+    <!-- Metric Pills -->
+    <g transform="translate(0, 118)">
+      <rect x="0" y="0" width="118" height="28" rx="6" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14" />
+      <text x="59" y="18" text-anchor="middle" fill="#e4e7ec" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">13 MODES</text>
+
+      <rect x="128" y="0" width="154" height="28" rx="6" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.14" />
+      <text x="205" y="18" text-anchor="middle" fill="#e4e7ec" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">26 GUIDED PROBLEMS</text>
+
+      <rect x="292" y="0" width="192" height="28" rx="6" fill="#e85d2a" fill-opacity="0.16" stroke="#e85d2a" stroke-opacity="0.55" />
+      <text x="388" y="18" text-anchor="middle" fill="#ff8457" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">108 TRICKS · 49 VDC 9+</text>
+
+      <rect x="494" y="0" width="128" height="28" rx="6" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.45" />
+      <text x="558" y="18" text-anchor="middle" fill="#34d399" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700">MIT · VI / EN</text>
+    </g>
+  </g>
+</svg>

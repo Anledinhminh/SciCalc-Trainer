@@ -17,8 +17,25 @@ export const Header: React.FC = () => {
       }}
     >
       <div className="max-w-[1360px] mx-auto px-5 h-13 flex items-center justify-between gap-4">
-        {/* Swiss Editorial Wordmark */}
-        <div className="flex items-center gap-3 min-w-0">
+        {/* Swiss Editorial Wordmark + Clean-Room Instrument Logo */}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 64 64"
+            className="w-6 h-6 shrink-0 rounded-[5px] shadow-xs"
+            aria-hidden="true"
+          >
+            <rect x="2" y="2" width="60" height="60" rx="13" fill="#1b2028" stroke="#3b4452" strokeWidth="2.5" />
+            <rect x="11" y="11" width="42" height="16" rx="3.5" fill="#ced9c7" />
+            <path d="M16 22 C20 15, 25 15, 29 22" stroke="#131d16" strokeWidth="2.4" strokeLinecap="round" fill="none" />
+            <rect x="35" y="17" width="13" height="2.6" rx="1" fill="#131d16" />
+            <rect x="11" y="33" width="11.5" height="9" rx="2.5" fill="#eceee9" />
+            <rect x="26.25" y="33" width="11.5" height="9" rx="2.5" fill="#eceee9" />
+            <rect x="41.5" y="33" width="11.5" height="9" rx="2.5" fill="#e85d2a" />
+            <rect x="11" y="45" width="11.5" height="8" rx="2.5" fill="#eceee9" />
+            <rect x="26.25" y="45" width="11.5" height="8" rx="2.5" fill="#eceee9" />
+            <rect x="41.5" y="45" width="11.5" height="8" rx="2.5" fill="#c6ccd4" />
+          </svg>
           <div className="flex items-baseline gap-0.5 select-none">
             <span className="font-display text-[20px] font-semibold tracking-tight leading-none">
               SciCalc
