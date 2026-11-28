@@ -2,7 +2,7 @@ import React from 'react';
 import { useTrainerStore } from '../../store/trainerStore';
 import { vi } from '../../i18n/vi';
 import { en } from '../../i18n/en';
-import { BookOpen, Calculator as CalcIcon, Moon, Sun, Languages } from 'lucide-react';
+import { BookOpen, Calculator as CalcIcon, Moon, Sun } from 'lucide-react';
 
 export const Header: React.FC = () => {
   const { locale, setLocale, theme, toggleTheme, sandboxMode, setSandboxMode } = useTrainerStore();
@@ -12,50 +12,43 @@ export const Header: React.FC = () => {
     <header
       className="sticky top-0 z-30 border-b backdrop-blur-md"
       style={{
-        backgroundColor: theme === 'dark' ? 'rgba(13,14,16,0.92)' : 'rgba(238,236,230,0.94)',
-        borderColor: 'var(--border-subtle)',
+        backgroundColor: theme === 'dark' ? 'rgba(13, 15, 18, 0.92)' : 'rgba(245, 242, 234, 0.92)',
+        borderColor: 'var(--border-hairline)',
       }}
     >
-      <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-        {/* Neutral Clean-Room Geometric Brand Logo */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 28 28"
-            fill="none"
-            className="shrink-0"
-            aria-hidden="true"
-          >
-            <rect width="28" height="28" rx="6" fill="#F97316" />
-            <rect x="5" y="5" width="18" height="6" rx="1.5" fill="#111214" />
-            <circle cx="8" cy="16" r="2" fill="#111214" />
-            <circle cx="14" cy="16" r="2" fill="#111214" />
-            <circle cx="20" cy="16" r="2" fill="#111214" />
-            <circle cx="8" cy="22" r="2" fill="#111214" />
-            <circle cx="14" cy="22" r="2" fill="#111214" />
-            <rect x="18" y="20" width="4" height="4" rx="1" fill="#FFFFFF" />
-          </svg>
-          <div className="min-w-0">
-            <div className="font-mono-tech font-bold text-sm tracking-tight flex items-center gap-1.5">
-              <span>{dict.appName}</span>
-              <span
-                className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] border opacity-75"
-                style={{ borderColor: 'var(--border-strong)' }}
-              >
-                {dict.openSourceBadge}
-              </span>
-            </div>
-            <p className="text-[11px] opacity-65 truncate hidden md:block">{dict.tagline}</p>
+      <div className="max-w-[1360px] mx-auto px-5 h-13 flex items-center justify-between gap-4">
+        {/* Swiss Editorial Wordmark */}
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-baseline gap-0.5 select-none">
+            <span className="font-display text-[20px] font-semibold tracking-tight leading-none">
+              SciCalc
+            </span>
+            <span
+              className="font-display italic text-[20px] font-medium leading-none"
+              style={{ color: 'var(--accent)' }}
+            >
+              —Trainer
+            </span>
           </div>
+          <span
+            className="hidden md:inline-block h-4 w-px"
+            style={{ backgroundColor: 'var(--border-strong)' }}
+            aria-hidden="true"
+          />
+          <span
+            className="hidden md:inline-block font-mono-tech text-[10.5px] tracking-[0.12em] uppercase truncate"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            SC-X1 · {locale === 'vi' ? '13 CHẾ ĐỘ · THPT & ĐẠI HỌC' : '13 MODES · HS & UNIVERSITY'}
+          </span>
         </div>
 
-        {/* Controls */}
+        {/* Clean Minimal Instrument Controls */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Guided vs Sandbox Switch */}
+          {/* Guided vs Sandbox Segmented Control */}
           <div
-            className="inline-flex rounded-lg border p-0.5 text-xs"
-            style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
+            className="inline-flex border p-0.5 rounded-md text-[11.5px]"
+            style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
           >
             <button
               type="button"
@@ -63,9 +56,12 @@ export const Header: React.FC = () => {
               aria-label={dict.guidedMode}
               aria-pressed={!sandboxMode}
               title={dict.guidedMode}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
-                !sandboxMode ? 'bg-orange-500 text-white' : 'opacity-70 hover:opacity-100'
-              }`}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] font-medium transition cursor-pointer"
+              style={
+                !sandboxMode
+                  ? { backgroundColor: 'var(--text-primary)', color: 'var(--bg-app)' }
+                  : { color: 'var(--text-secondary)' }
+              }
             >
               <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{dict.guidedMode}</span>
@@ -76,41 +72,53 @@ export const Header: React.FC = () => {
               aria-label={dict.sandboxMode}
               aria-pressed={sandboxMode}
               title={dict.sandboxMode}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
-                sandboxMode ? 'bg-orange-500 text-white' : 'opacity-70 hover:opacity-100'
-              }`}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] font-medium transition cursor-pointer"
+              style={
+                sandboxMode
+                  ? { backgroundColor: 'var(--text-primary)', color: 'var(--bg-app)' }
+                  : { color: 'var(--text-secondary)' }
+              }
             >
               <CalcIcon className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{dict.sandboxMode}</span>
             </button>
           </div>
 
-          {/* VI / EN Toggle */}
+          {/* Language Toggle */}
           <button
             type="button"
             onClick={() => setLocale(locale === 'vi' ? 'en' : 'vi')}
             aria-label={dict.switchLanguage}
             title={dict.switchLanguage}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-mono-tech font-bold cursor-pointer hover:border-orange-500/60"
-            style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
+            className="px-2.5 py-1.5 rounded-md border font-mono-tech text-[11px] font-semibold tracking-wider cursor-pointer transition hover:opacity-80"
+            style={{
+              borderColor: 'var(--border-hairline)',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+            }}
           >
-            <Languages className="w-3.5 h-3.5 text-orange-500" aria-hidden="true" />
-            {locale.toUpperCase()}
+            <span style={{ color: locale === 'vi' ? 'var(--accent)' : 'var(--text-muted)' }}>VI</span>
+            <span className="mx-1 opacity-35">/</span>
+            <span style={{ color: locale === 'en' ? 'var(--accent)' : 'var(--text-muted)' }}>EN</span>
           </button>
 
-          {/* Dark Industrial / Light Braun Toggle */}
+          {/* Theme Toggle */}
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? dict.switchToLight : dict.switchToDark}
             title={theme === 'dark' ? dict.switchToLight : dict.switchToDark}
-            className="p-1.5 rounded-lg border cursor-pointer hover:border-orange-500/60"
-            style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
+            className="p-1.5 rounded-md border cursor-pointer transition hover:opacity-80"
+            style={{
+              borderColor: 'var(--border-hairline)',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+            }}
           >
             {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
+              <Sun className="w-4 h-4" aria-hidden="true" />
             ) : (
-              <Moon className="w-4 h-4 text-zinc-700" aria-hidden="true" />
+              <Moon className="w-4 h-4" aria-hidden="true" />
             )}
           </button>
         </div>

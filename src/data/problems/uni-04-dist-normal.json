@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "uni-04-dist-normal",
   "level": "university",
   "topicKey": "probability_stats",
@@ -25,8 +25,8 @@
   ],
   "correctOption": "C",
   "trickSummary": {
-    "vi": "Không cần tra bảng Laplace giấy! Vào chế độ DIST (MODE → 7) → chọn Normal CD (phím 2), nhập Lower, Upper, σ, μ để máy tính trực tiếp xác suất tích lũy $P(a \\le X \\le b)$.",
-    "en": "Skip paper Z-tables! Open DIST mode (MODE → 7) → select Normal CD (key 2), enter Lower, Upper, σ, μ to compute cumulative probability $P(a \\le X \\le b)$ directly."
+    "vi": "Không cần tra bảng Laplace giấy! Vào chế độ DIST (MENU → 7) → chọn Normal CD (phím 2), nhập Lower, Upper, σ, μ để máy tính trực tiếp xác suất tích lũy $P(a \\le X \\le b)$.",
+    "en": "Skip paper Z-tables! Open DIST mode (MENU → 7) → select Normal CD (key 2), enter Lower, Upper, σ, μ to compute cumulative probability $P(a \\le X \\le b)$ directly."
   },
   "steps": [
     {
@@ -36,8 +36,8 @@
         "en": "Open DIST mode and choose Normal CD (key 2)"
       },
       "explanation": {
-        "vi": "Bấm MODE → 7 để mở ứng dụng Phân phối xác suất, sau đó bấm 2 để chọn Normal CD (Phân phối chuẩn tích lũy).",
-        "en": "Press MODE → 7 to open Distribution mode, then press 2 for Normal CD (Cumulative Normal Distribution)."
+        "vi": "Bấm MENU → 7 để mở ứng dụng Phân phối xác suất, sau đó bấm 2 để chọn Normal CD (Phân phối chuẩn tích lũy).",
+        "en": "Press MENU → 7 to open Distribution mode, then press 2 for Normal CD (Cumulative Normal Distribution)."
       },
       "expectedKeys": ["KEY_MODE", "KEY_7", "KEY_2"],
       "expectedResultHint": {

@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "hs-03-table-roots",
   "level": "high_school",
   "topicKey": "functions",
@@ -36,8 +36,8 @@
         "en": "Open TABLE and input f(x) = X³ - 3X + 1"
       },
       "explanation": {
-        "vi": "Bấm MODE → 8, xóa cũ bằng AC, nhập $X^3 - 3X + 1$ rồi bấm EXE.",
-        "en": "Press MODE → 8, clear with AC, input $X^3 - 3X + 1$, and press EXE."
+        "vi": "Bấm MENU → 8, xóa cũ bằng AC, nhập $X^3 - 3X + 1$ rồi bấm EXE.",
+        "en": "Press MENU → 8, clear with AC, input $X^3 - 3X + 1$, and press EXE."
       },
       "expectedKeys": [
         "KEY_MODE", "KEY_8", "KEY_AC",

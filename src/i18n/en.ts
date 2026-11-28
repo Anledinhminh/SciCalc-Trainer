@@ -13,7 +13,7 @@ export const en: I18nDict = {
   levelHS: 'High School',
   levelUni: 'University',
   topicAll: 'All Topics',
-  searchPlaceholder: 'Search problems, topics, modes...',
+  searchPlaceholder: 'Search problems...',
   trickBoxTitle: 'Quick Recognition Trick',
   stepsTitle: 'Interactive Step-by-Step Keystroke Guide',
   stepLabel: 'Step',

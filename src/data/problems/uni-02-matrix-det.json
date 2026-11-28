@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "uni-02-matrix-det",
   "level": "university",
   "topicKey": "linear_algebra",
@@ -25,8 +25,8 @@
   ],
   "correctOption": "B",
   "trickSummary": {
-    "vi": "Vào chế độ MATRIX (MODE → 4), nhập các phần tử vào MatA theo từng hàng rồi gọi lệnh Det(MatA) (phím 3) để tránh hoàn toàn sai sót khi khai triển định thức cấp 3–4 bằng tay.",
-    "en": "Open MATRIX mode (MODE → 4), enter elements row-by-row into MatA, and invoke Det(MatA) (key 3) to avoid cofactor sign mistakes."
+    "vi": "Vào chế độ MATRIX (MENU → 4), nhập các phần tử vào MatA theo từng hàng rồi gọi lệnh Det(MatA) (phím 3) để tránh hoàn toàn sai sót khi khai triển định thức cấp 3–4 bằng tay.",
+    "en": "Open MATRIX mode (MENU → 4), enter elements row-by-row into MatA, and invoke Det(MatA) (key 3) to avoid cofactor sign mistakes."
   },
   "steps": [
     {
@@ -36,8 +36,8 @@
         "en": "Open MATRIX and enter all 9 entries of 3×3 MatA"
       },
       "explanation": {
-        "vi": "Bấm MODE → 4 để vào MATRIX, nhấn 1 để sửa MatA (mặc định 3×3), sau đó nhập từng hàng: (1, 2, 3), (0, 1, 4), (5, 6, 0) — bấm EXE sau mỗi số.",
-        "en": "Press MODE → 4 for MATRIX, press 1 to edit MatA (default 3×3), then type each row: (1, 2, 3), (0, 1, 4), (5, 6, 0) with EXE after every number."
+        "vi": "Bấm MENU → 4 để vào MATRIX, nhấn 1 để sửa MatA (mặc định 3×3), sau đó nhập từng hàng: (1, 2, 3), (0, 1, 4), (5, 6, 0) — bấm EXE sau mỗi số.",
+        "en": "Press MENU → 4 for MATRIX, press 1 to edit MatA (default 3×3), then type each row: (1, 2, 3), (0, 1, 4), (5, 6, 0) with EXE after every number."
       },
       "expectedKeys": [
         "KEY_MODE", "KEY_4", "KEY_1",

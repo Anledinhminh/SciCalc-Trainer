@@ -3,18 +3,19 @@ import { PROBLEMS } from '../../data/problems';
 import { useTrainerStore, type AutoPlaySpeed } from '../../store/trainerStore';
 import { vi } from '../../i18n/vi';
 import { en } from '../../i18n/en';
+import type { KeyId } from '../../types/keyIds';
 import { KatexMath, MixedLatexText } from '../common/KatexMath';
 import { KEY_LABELS } from './keyLabels';
 import {
-  CheckCircle2,
-  Lightbulb,
   Play,
   Pause,
   RotateCcw,
   RefreshCw,
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Search,
-  Sparkles,
+  Check,
 } from 'lucide-react';
 
 interface WalkthroughPanelProps {
@@ -23,6 +24,19 @@ interface WalkthroughPanelProps {
   onStartAutoPlay: () => void;
   onStopAutoPlay: () => void;
   wrongKeyNotice?: string | null;
+}
+
+function getHardwareChipClass(kId: KeyId, pressed: boolean, current: boolean): string {
+  if (pressed) {
+    return 'bg-emerald-500/15 border-emerald-500/50 text-emerald-500';
+  }
+  if (current) {
+    return 'bg-[#e85d2a] text-white border-[#e85d2a] shadow-[0_0_0_2px_rgba(232,93,42,0.3)]';
+  }
+  if (kId === 'KEY_SHIFT') return 'border-amber-500/50 text-amber-500 bg-amber-500/10';
+  if (kId === 'KEY_ALPHA') return 'border-rose-400/50 text-rose-400 bg-rose-500/10';
+  if (kId === 'KEY_AC' || kId === 'KEY_DEL') return 'border-[#e85d2a]/45 text-[#e85d2a] bg-[#e85d2a]/8';
+  return 'opacity-80';
 }
 
 export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
@@ -57,228 +71,299 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
     return Array.from(map.entries());
   }, [t.levelFilter, t.locale]);
 
+  const hsCount = PROBLEMS.filter((p) => p.level === 'high_school').length;
+  const uniCount = PROBLEMS.filter((p) => p.level === 'university').length;
+
   const problem = PROBLEMS.find((p) => p.id === t.activeProblemId) ?? PROBLEMS[0];
+  const problemGlobalIdx = PROBLEMS.findIndex((p) => p.id === problem.id);
+  const currentFilteredIdx = filteredProblems.findIndex((p) => p.id === problem.id);
   const activeStep = problem.steps[t.activeStepIndex] ?? problem.steps[0];
   const isStepDone =
     t.completedSteps.includes(t.activeStepIndex) ||
     t.currentKeyIndex >= activeStep.expectedKeys.length;
   const chosenOpt = t.solvedOptions[problem.id];
 
+  const handleSelectProblem = (id: string) => {
+    t.selectProblem(id);
+    onSyncToStepStart(0);
+  };
+
+  const goRelativeProblem = (delta: number) => {
+    const list = filteredProblems.length > 0 ? filteredProblems : PROBLEMS;
+    const idx = list.findIndex((p) => p.id === problem.id);
+    const nextIdx = (idx + delta + list.length) % list.length;
+    handleSelectProblem(list[nextIdx].id);
+  };
+
   return (
-    <div className="space-y-4">
-      {/* Filter & Problem Selector Card */}
-      <div
-        className="rounded-2xl border p-4 space-y-3"
-        style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          {(['all', 'high_school', 'university'] as const).map((lvl) => {
-            const active = t.levelFilter === lvl;
-            const label =
-              lvl === 'all' ? dict.levelAll : lvl === 'high_school' ? dict.levelHS : dict.levelUni;
-            return (
-              <button
-                key={lvl}
-                type="button"
-                onClick={() => t.setLevelFilter(lvl)}
-                className="px-3 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer"
-                style={{
-                  borderColor: active ? 'var(--accent-orange)' : 'var(--border-subtle)',
-                  backgroundColor: active ? 'var(--accent-orange)' : 'var(--bg-panel-elevated)',
-                  color: active ? '#ffffff' : 'var(--text-secondary)',
-                }}
-              >
-                {label}
-              </button>
-            );
-          })}
+    <div className="space-y-6">
+      {/* 1. EDITORIAL INDEX & FILTER STRIP (Flat Swiss Hairlines — Zero Card-in-Card) */}
+      <section className="space-y-3 pb-4 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {/* Underline Level Tabs */}
+          <div className="flex items-center gap-4 text-xs font-medium">
+            {([
+              ['all', `${dict.levelAll} (${PROBLEMS.length})`],
+              ['high_school', `${dict.levelHS} (${hsCount})`],
+              ['university', `${dict.levelUni} (${uniCount})`],
+            ] as const).map(([lvl, label]) => {
+              const active = t.levelFilter === lvl;
+              return (
+                <button
+                  key={lvl}
+                  type="button"
+                  onClick={() => t.setLevelFilter(lvl)}
+                  className="pb-1.5 border-b-2 transition cursor-pointer"
+                  style={{
+                    borderColor: active ? 'var(--accent)' : 'transparent',
+                    color: active ? 'var(--text-primary)' : 'var(--text-muted)',
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
 
-          <select
-            value={t.topicFilter}
-            onChange={(e) => t.setTopicFilter(e.target.value)}
-            className="px-2.5 py-1 rounded-lg text-xs border outline-none cursor-pointer"
-            style={{
-              backgroundColor: 'var(--bg-panel-elevated)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            <option value="all">{dict.topicAll}</option>
-            {topics.map(([k, lbl]) => (
-              <option key={k} value={k}>
-                {lbl}
-              </option>
-            ))}
-          </select>
-
-          <div className="relative flex-1 min-w-[160px]">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 opacity-50" />
-            <input
-              type="text"
-              value={t.searchQuery}
-              onChange={(e) => t.setSearchQuery(e.target.value)}
-              placeholder={dict.searchPlaceholder}
-              className="w-full pl-8 pr-3 py-1 rounded-lg text-xs border outline-none"
+          {/* Inline Topic Select + Hairline Search */}
+          <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+            <select
+              aria-label={dict.topicAll}
+              value={t.topicFilter}
+              onChange={(e) => t.setTopicFilter(e.target.value)}
+              className="px-2 py-1 rounded-md text-xs border outline-none cursor-pointer"
               style={{
-                backgroundColor: 'var(--bg-panel-elevated)',
-                borderColor: 'var(--border-subtle)',
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-hairline)',
                 color: 'var(--text-primary)',
               }}
-            />
+            >
+              <option value="all">{dict.topicAll}</option>
+              {topics.map(([k, lbl]) => (
+                <option key={k} value={k}>
+                  {lbl}
+                </option>
+              ))}
+            </select>
+
+            <div className="relative w-36 sm:w-44">
+              <Search className="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 opacity-45" />
+              <input
+                type="text"
+                value={t.searchQuery}
+                onChange={(e) => t.setSearchQuery(e.target.value)}
+                placeholder={dict.searchPlaceholder}
+                className="w-full pl-7 pr-2 py-1 rounded-md text-xs border outline-none"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-hairline)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+            </div>
           </div>
         </div>
 
-        {/* Problem List */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[168px] overflow-y-auto pr-1">
-          {filteredProblems.map((p) => {
-            const selected = p.id === problem.id;
-            const done = t.completedProblemIds.includes(p.id);
-            return (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => {
-                  t.selectProblem(p.id);
-                  onSyncToStepStart(0);
-                }}
-                className="flex items-start justify-between gap-2 px-3 py-2 rounded-xl border text-left transition cursor-pointer"
-                style={{
-                  borderColor: selected ? 'var(--accent-orange)' : 'var(--border-subtle)',
-                  backgroundColor: selected ? 'rgba(249,115,22,0.12)' : 'var(--bg-panel-elevated)',
-                }}
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 mb-0.5">
-                    <span className="px-1.5 py-0.2 rounded text-[9px] font-mono-tech font-bold uppercase bg-orange-500/15 text-orange-400">
-                      {p.modeFocus}
-                    </span>
-                    <span className="text-[10px] opacity-65 font-mono-tech">
-                      {p.level === 'high_school' ? dict.levelHS : dict.levelUni}
-                    </span>
-                  </div>
-                  <div className="text-xs font-medium truncate">{p.title[t.locale]}</div>
-                </div>
-                {done && <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+        {/* Crisp Numbered Problem Index Strip (01 .. 12) with Pinned Prev/Next Controls */}
+        <div className="flex items-center gap-2">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto flex-1 min-w-0">
+            {filteredProblems.map((p) => {
+              const gIdx = PROBLEMS.findIndex((item) => item.id === p.id) + 1;
+              const selected = p.id === problem.id;
+              const done = t.completedProblemIds.includes(p.id);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => handleSelectProblem(p.id)}
+                  title={`${String(gIdx).padStart(2, '0')} · ${p.title[t.locale]}`}
+                  className="group flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-left transition cursor-pointer shrink-0"
+                  style={{
+                    borderColor: selected ? 'var(--accent)' : 'var(--border-hairline)',
+                    backgroundColor: selected ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                  }}
+                >
+                  <span
+                    className="font-mono-tech text-[11px] font-bold"
+                    style={{ color: selected ? 'var(--accent)' : 'var(--text-primary)' }}
+                  >
+                    {String(gIdx).padStart(2, '0')}
+                  </span>
+                  <span
+                    className="font-mono-tech text-[9.5px] uppercase tracking-wider"
+                    style={{ color: 'var(--text-muted)' }}
+                  >
+                    {p.modeFocus}
+                  </span>
+                  {done && (
+                    <span
+                      className="w-1.5 h-1.5 rounded-full shrink-0"
+                      style={{ backgroundColor: 'var(--success)' }}
+                      aria-label={dict.completedBadge}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-      {/* Active Problem Card */}
-      <div
-        className="rounded-2xl border p-5 space-y-4"
-        style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
+          {filteredProblems.length > 1 && (
+            <div className="flex items-center gap-1 shrink-0 pl-1 border-l" style={{ borderColor: 'var(--border-hairline)' }}>
+              <button
+                type="button"
+                aria-label={t.locale === 'vi' ? 'Bài trước' : 'Previous problem'}
+                title={t.locale === 'vi' ? 'Bài trước' : 'Previous problem'}
+                onClick={() => goRelativeProblem(-1)}
+                className="p-1.5 rounded-md border cursor-pointer hover:opacity-80"
+                style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label={t.locale === 'vi' ? 'Bài tiếp theo' : 'Next problem'}
+                title={t.locale === 'vi' ? 'Bài tiếp theo' : 'Next problem'}
+                onClick={() => goRelativeProblem(1)}
+                className="p-1.5 rounded-md border cursor-pointer hover:opacity-80"
+                style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 2. EDITORIAL EXAM MONOGRAPH SHEET */}
+      <article className="space-y-5">
+        {/* Monospace Metadata Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[10.5px] uppercase tracking-[0.1em]">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="px-2 py-0.5 rounded-md text-[10px] font-mono-tech font-bold uppercase bg-orange-500 text-white">
+            <span style={{ color: 'var(--accent)' }} className="font-bold">
+              {String(problemGlobalIdx + 1).padStart(2, '0')} / {String(PROBLEMS.length).padStart(2, '0')}
+            </span>
+            <span className="opacity-30">·</span>
+            <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
               {problem.modeFocus}
             </span>
-            <span
-              className="px-2 py-0.5 rounded-md text-[10px] font-medium border"
-              style={{ borderColor: 'var(--border-strong)', color: 'var(--text-secondary)' }}
-            >
-              {problem.topic[t.locale]}
+            <span className="opacity-30">·</span>
+            <span style={{ color: 'var(--text-secondary)' }}>{problem.topic[t.locale]}</span>
+            <span className="opacity-30 hidden sm:inline">·</span>
+            <span className="hidden sm:inline" style={{ color: 'var(--text-muted)' }}>
+              {problem.sourceTag[t.locale]}
             </span>
-            <span className="text-[11px] opacity-65">{problem.sourceTag[t.locale]}</span>
           </div>
-          <span className="text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded border opacity-75" style={{ borderColor: 'var(--border-subtle)' }}>
-            {dict.difficulty[problem.difficulty]}
+          <span style={{ color: 'var(--text-muted)' }}>
+            {currentFilteredIdx >= 0 ? dict.difficulty[problem.difficulty] : dict.difficulty[problem.difficulty]}
           </span>
         </div>
 
-        <h2 className="text-base sm:text-lg font-bold leading-snug">{problem.title[t.locale]}</h2>
+        {/* High-Craft Editorial Serif Headline */}
+        <h1 className="font-display text-2xl sm:text-[27px] font-semibold leading-[1.2] tracking-[-0.015em]">
+          {problem.title[t.locale]}
+        </h1>
 
+        {/* Open Statement Block with Crisp Architectural Accent Rule (No Nested Gray Box!) */}
         <div
-          className="p-4 rounded-xl border text-sm sm:text-base leading-relaxed"
-          style={{ backgroundColor: 'var(--bg-panel-elevated)', borderColor: 'var(--border-subtle)' }}
+          className="pl-4 py-1 border-l-2 text-[15px] sm:text-base leading-[1.75]"
+          style={{ borderColor: 'var(--accent)', color: 'var(--text-primary)' }}
         >
           <MixedLatexText text={problem.statementLatex[t.locale]} />
         </div>
 
-        {/* 4 Interactive Answer Choices */}
-        <div className="space-y-2">
-          <div className="text-xs font-medium opacity-75">{dict.chooseAnswerPrompt}</div>
-          <div className="grid grid-cols-2 gap-2">
+        {/* Clean 2×2 Swiss Multiple-Choice Grid */}
+        <div className="space-y-2.5 pt-1">
+          <div className="font-mono-tech text-[10px] uppercase tracking-[0.14em]" style={{ color: 'var(--text-muted)' }}>
+            {dict.chooseAnswerPrompt}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {problem.options.map((opt) => {
               const isChosen = chosenOpt === opt.label;
               const isRight = opt.label === problem.correctOption;
-              let border = 'var(--border-subtle)';
-              let bg = 'var(--bg-panel-elevated)';
+              let border = 'var(--border-hairline)';
+              let bg = 'var(--bg-surface)';
               if (isChosen) {
-                border = isRight ? '#10b981' : '#ef4444';
-                bg = isRight ? 'rgba(16,185,129,0.14)' : 'rgba(239,68,68,0.14)';
+                border = isRight ? 'var(--success)' : '#ef4444';
+                bg = isRight ? 'var(--success-soft)' : 'rgba(239, 68, 68, 0.1)';
               }
               return (
                 <button
                   key={opt.label}
                   type="button"
                   onClick={() => t.chooseOption(problem.id, opt.label, isRight)}
-                  className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border text-left transition cursor-pointer hover:border-orange-500/60"
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-md border text-left transition cursor-pointer hover:border-[var(--accent)]"
                   style={{ borderColor: border, backgroundColor: bg }}
                 >
-                  <span className="w-6 h-6 rounded-md font-mono-tech text-xs font-bold flex items-center justify-center border shrink-0" style={{ borderColor: 'var(--border-strong)' }}>
+                  <span
+                    className="font-mono-tech text-xs font-bold w-6 h-6 rounded-[4px] flex items-center justify-center border shrink-0"
+                    style={{
+                      borderColor: isChosen && isRight ? 'var(--success)' : 'var(--border-strong)',
+                      color: isChosen && isRight ? 'var(--success)' : 'var(--text-secondary)',
+                    }}
+                  >
                     {opt.label}
                   </span>
-                  <span className="text-sm overflow-x-auto">
+                  <span className="text-[14.5px] overflow-x-auto">
                     <KatexMath latex={opt.latex} />
                   </span>
                 </button>
               );
             })}
           </div>
+
           {chosenOpt && (
             <div
-              className={`text-xs font-medium px-3 py-2 rounded-lg ${
-                chosenOpt === problem.correctOption
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                  : 'bg-red-500/15 text-red-400 border border-red-500/30'
-              }`}
+              className="text-xs font-medium pt-1 flex items-center gap-2"
+              style={{ color: chosenOpt === problem.correctOption ? 'var(--success)' : '#ef4444' }}
             >
-              {chosenOpt === problem.correctOption ? dict.correctAnswer : dict.wrongAnswer}
+              <span className="font-mono-tech font-bold">
+                {chosenOpt === problem.correctOption ? '✓' : '×'}
+              </span>
+              <span>
+                {chosenOpt === problem.correctOption ? dict.correctAnswer : dict.wrongAnswer}
+              </span>
             </div>
           )}
         </div>
 
-        {/* Trick Summary Callout */}
+        {/* Editorial Marginalia Callout (Top & Bottom Hairline — Zero Glowing SaaS Alert Box) */}
         <div
-          className="rounded-xl border-l-4 border-l-orange-500 border p-3.5 text-xs sm:text-sm leading-relaxed"
-          style={{
-            backgroundColor: 'rgba(249,115,22,0.06)',
-            borderColor: 'var(--border-subtle)',
-            borderLeftColor: 'var(--accent-orange)',
-          }}
+          className="py-3.5 border-y space-y-1 text-[13.5px] leading-relaxed"
+          style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-secondary)' }}
         >
-          <div className="flex items-center gap-1.5 font-bold text-orange-400 mb-1 text-xs uppercase tracking-wider">
-            <Lightbulb className="w-4 h-4" />
-            {dict.trickBoxTitle}
+          <div
+            className="font-mono-tech text-[10px] font-bold uppercase tracking-[0.16em]"
+            style={{ color: 'var(--accent)' }}
+          >
+            // {dict.trickBoxTitle}
           </div>
-          <MixedLatexText text={problem.trickSummary[t.locale]} />
+          <p>
+            <MixedLatexText text={problem.trickSummary[t.locale]} />
+          </p>
         </div>
-      </div>
+      </article>
 
-      {/* Step-by-Step Interactive Walkthrough */}
-      <div
-        className="rounded-2xl border p-5 space-y-4"
-        style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
-      >
+      {/* 3. PRECISION INTERACTIVE KEYSTROKE TIMELINE */}
+      <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-orange-500" />
+          <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-[0.16em]" style={{ color: 'var(--text-muted)' }}>
             {dict.stepsTitle}
-          </h3>
-          <div className="flex items-center gap-1">
+          </h2>
+          <div
+            className="inline-flex items-center border rounded-md p-0.5 font-mono-tech text-[10px]"
+            style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
+          >
             {([0.5, 1, 1.5] as AutoPlaySpeed[]).map((sp) => (
               <button
                 key={sp}
                 type="button"
                 onClick={() => t.setAutoPlaySpeed(sp)}
-                className="px-2 py-0.5 rounded text-[10px] font-mono-tech border cursor-pointer"
-                style={{
-                  borderColor: t.autoPlaySpeed === sp ? 'var(--accent-orange)' : 'var(--border-subtle)',
-                  backgroundColor: t.autoPlaySpeed === sp ? 'rgba(249,115,22,0.2)' : 'transparent',
-                }}
+                className="px-2 py-0.5 rounded-[3px] cursor-pointer transition font-semibold"
+                style={
+                  t.autoPlaySpeed === sp
+                    ? { backgroundColor: 'var(--text-primary)', color: 'var(--bg-app)' }
+                    : { color: 'var(--text-muted)' }
+                }
               >
                 {sp}×
               </button>
@@ -286,7 +371,7 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="divide-y border-t" style={{ borderColor: 'var(--border-hairline)' }}>
           {problem.steps.map((step, idx) => {
             const isActive = idx === t.activeStepIndex;
             const done = t.completedSteps.includes(idx);
@@ -294,11 +379,8 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
             return (
               <div
                 key={step.stepNumber}
-                className="rounded-xl border p-3.5 transition"
-                style={{
-                  borderColor: isActive ? 'var(--accent-orange)' : done ? 'rgba(16,185,129,0.5)' : 'var(--border-subtle)',
-                  backgroundColor: isActive ? 'var(--bg-panel-elevated)' : 'transparent',
-                }}
+                className="py-3.5 transition"
+                style={{ borderColor: 'var(--border-hairline)' }}
               >
                 <button
                   type="button"
@@ -306,23 +388,30 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
                     t.selectStep(idx);
                     onSyncToStepStart(idx);
                   }}
-                  className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
+                  className="w-full flex items-center justify-between gap-3 text-left cursor-pointer group"
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className={`w-6 h-6 rounded-full text-xs font-mono-tech font-bold flex items-center justify-center shrink-0 ${
+                      className="w-6 h-6 rounded-[4px] font-mono-tech text-[11px] font-bold flex items-center justify-center shrink-0 border transition"
+                      style={
                         done
-                          ? 'bg-emerald-500 text-black'
+                          ? { backgroundColor: 'var(--success)', borderColor: 'var(--success)', color: '#fff' }
                           : isActive
-                          ? 'bg-orange-500 text-white'
-                          : 'border opacity-70'
+                          ? { backgroundColor: 'var(--accent)', borderColor: 'var(--accent)', color: '#fff' }
+                          : { borderColor: 'var(--border-strong)', color: 'var(--text-muted)' }
+                      }
+                    >
+                      {done ? <Check className="w-3.5 h-3.5" /> : String(step.stepNumber).padStart(2, '0')}
+                    </span>
+                    <span
+                      className={`text-[14.5px] font-semibold transition ${
+                        isActive ? '' : 'opacity-70 group-hover:opacity-100'
                       }`}
                     >
-                      {done ? '✓' : step.stepNumber}
+                      {step.title[t.locale]}
                     </span>
-                    <span className="text-sm font-semibold">{step.title[t.locale]}</span>
                   </div>
-                  <span className="text-[10px] font-mono-tech opacity-65 shrink-0">
+                  <span className="font-mono-tech text-[10.5px] shrink-0" style={{ color: 'var(--text-muted)' }}>
                     {isActive
                       ? `${Math.min(t.currentKeyIndex, step.expectedKeys.length)}/${step.expectedKeys.length}`
                       : `${step.expectedKeys.length} ${dict.keysUnit}`}
@@ -330,33 +419,40 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
                 </button>
 
                 {isActive && (
-                  <div className="mt-3 space-y-3 pl-8">
-                    <p className="text-xs sm:text-sm leading-relaxed opacity-90">
+                  <div className="mt-3 pl-9 space-y-3.5">
+                    <p className="text-[13.5px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                       <MixedLatexText text={step.explanation[t.locale]} />
                     </p>
 
                     {wrongKeyNotice && (
-                      <div className="text-xs font-mono-tech px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-400">
+                      <div className="text-xs font-mono-tech px-3 py-1.5 rounded-md border border-amber-500/45 bg-amber-500/10 text-amber-500">
                         {wrongKeyNotice}
                       </div>
                     )}
 
-                    {/* Interactive Keystroke Chips */}
-                    <div className="flex flex-wrap gap-1">
+                    {/* Hardware-Matched Keystroke Sequence Strip */}
+                    <div className="flex flex-wrap gap-1.5">
                       {step.expectedKeys.map((kId, kIdx) => {
                         const pressed = kIdx < t.currentKeyIndex;
                         const current = kIdx === t.currentKeyIndex;
                         return (
                           <span
                             key={`${kId}-${kIdx}`}
-                            className={`px-2 py-0.5 rounded font-mono-tech text-[11px] font-semibold border transition ${
-                              pressed
-                                ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-400'
-                                : current
-                                ? 'bg-orange-500 text-white border-orange-400 shadow-[0_0_10px_rgba(249,115,22,0.5)]'
-                                : 'opacity-65'
-                            }`}
-                            style={!pressed && !current ? { borderColor: 'var(--border-strong)' } : undefined}
+                            className={`px-2 py-0.5 rounded-[4px] font-mono-tech text-[11px] font-semibold border transition ${getHardwareChipClass(
+                              kId,
+                              pressed,
+                              current
+                            )}`}
+                            style={
+                              !pressed &&
+                              !current &&
+                              kId !== 'KEY_SHIFT' &&
+                              kId !== 'KEY_ALPHA' &&
+                              kId !== 'KEY_AC' &&
+                              kId !== 'KEY_DEL'
+                                ? { borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-surface)' }
+                                : undefined
+                            }
                           >
                             {KEY_LABELS[kId]}
                           </span>
@@ -364,22 +460,25 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
                       })}
                     </div>
 
-                    {/* Expected Result Hint */}
+                    {/* Expected LCD Output Line */}
                     <div
-                      className="text-xs font-mono-tech px-3 py-1.5 rounded-lg border"
-                      style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-panel)' }}
+                      className="flex flex-wrap items-baseline gap-1.5 text-xs font-mono-tech pt-0.5"
+                      style={{ color: 'var(--text-muted)' }}
                     >
-                      <span className="opacity-65 mr-1.5">{dict.expectedHint}</span>
-                      <span className="text-orange-400 font-semibold">{step.expectedResultHint[t.locale]}</span>
+                      <span>{dict.expectedHint}</span>
+                      <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                        {step.expectedResultHint[t.locale]}
+                      </span>
                     </div>
 
-                    {/* Action Buttons */}
+                    {/* Sharp Editorial Controls */}
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       {!t.isAutoPlaying ? (
                         <button
                           type="button"
                           onClick={onStartAutoPlay}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold cursor-pointer transition"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-white text-xs font-semibold cursor-pointer transition hover:brightness-110"
+                          style={{ backgroundColor: 'var(--accent)' }}
                         >
                           <Play className="w-3.5 h-3.5 fill-current" />
                           {dict.watchAutoPlay}
@@ -388,7 +487,7 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
                         <button
                           type="button"
                           onClick={onStopAutoPlay}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer transition"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer transition"
                         >
                           <Pause className="w-3.5 h-3.5 fill-current" />
                           {dict.stopAutoPlay}
@@ -398,8 +497,8 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
                       <button
                         type="button"
                         onClick={onReplayStep}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium hover:border-orange-500/60 cursor-pointer"
-                        style={{ borderColor: 'var(--border-strong)' }}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer transition hover:opacity-80"
+                        style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         {dict.replayStep}
@@ -408,8 +507,8 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
                       <button
                         type="button"
                         onClick={() => onSyncToStepStart(idx)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium hover:border-orange-500/60 cursor-pointer"
-                        style={{ borderColor: 'var(--border-strong)' }}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer transition hover:opacity-80"
+                        style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
                       >
                         <RefreshCw className="w-3.5 h-3.5" />
                         {dict.syncToStep}
@@ -419,7 +518,8 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => t.selectStep(idx + 1)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer ml-auto"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-white text-xs font-semibold cursor-pointer ml-auto transition hover:brightness-110"
+                          style={{ backgroundColor: 'var(--success)' }}
                         >
                           {dict.nextStep}
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -432,7 +532,7 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
             );
           })}
         </div>
-      </div>
+      </section>
     </div>
   );
 };

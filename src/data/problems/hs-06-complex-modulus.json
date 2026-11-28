@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "hs-06-complex-modulus",
   "level": "high_school",
   "topicKey": "complex",
@@ -25,8 +25,8 @@
   ],
   "correctOption": "B",
   "trickSummary": {
-    "vi": "Chuyển sang chế độ Số phức (MODE → 2), nhập trực tiếp biểu thức chứa $i$ hoặc bọc ngay hàm Abs(...) để ra kết quả chính xác dạng căn thức $a\\sqrt{b}$ không sợ nhầm dấu $i^2 = -1$.",
-    "en": "Switch to CMPLX mode (MODE → 2) and evaluate expressions with $i$ or wrap directly inside Abs(...) to obtain exact radical results without sign mistakes."
+    "vi": "Chuyển sang chế độ Số phức (MENU → 2), nhập trực tiếp biểu thức chứa $i$ hoặc bọc ngay hàm Abs(...) để ra kết quả chính xác dạng căn thức $a\\sqrt{b}$ không sợ nhầm dấu $i^2 = -1$.",
+    "en": "Switch to CMPLX mode (MENU → 2) and evaluate expressions with $i$ or wrap directly inside Abs(...) to obtain exact radical results without sign mistakes."
   },
   "steps": [
     {
@@ -36,8 +36,8 @@
         "en": "Enter CMPLX mode and compute z = (1 + 2i)(3 - i)"
       },
       "explanation": {
-        "vi": "Bấm MODE → 2 để bật chế độ Số phức, xóa bằng AC, nhập $(1 + 2i)(3 - i)$ rồi bấm EXE.",
-        "en": "Press MODE → 2 to activate Complex mode, clear with AC, type $(1 + 2i)(3 - i)$, and press EXE."
+        "vi": "Bấm MENU → 2 để bật chế độ Số phức, xóa bằng AC, nhập $(1 + 2i)(3 - i)$ rồi bấm EXE.",
+        "en": "Press MENU → 2 to activate Complex mode, clear with AC, type $(1 + 2i)(3 - i)$, and press EXE."
       },
       "expectedKeys": [
         "KEY_MODE", "KEY_2", "KEY_AC",

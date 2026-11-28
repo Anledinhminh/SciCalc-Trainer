@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "uni-05-eqn-system",
   "level": "university",
   "topicKey": "linear_algebra",
@@ -25,19 +25,19 @@
   ],
   "correctOption": "B",
   "trickSummary": {
-    "vi": "Vào chế độ EQN (MODE → 9) → chọn hệ 3 ẩn (phím 2), nhập ma trận hệ số mở rộng theo từng phương trình để ra ngay bộ nghiệm $(x, y, z)$ trong vài giây.",
-    "en": "Enter EQN mode (MODE → 9) → choose 3-unknown simultaneous system (key 2), and enter the augmented matrix row-by-row to get $(x, y, z)$ instantly."
+    "vi": "Vào chế độ EQN (MENU → 9) → chọn hệ 3 ẩn (phím 2), nhập ma trận hệ số mở rộng theo từng phương trình để ra ngay bộ nghiệm $(x, y, z)$ trong vài giây.",
+    "en": "Enter EQN mode (MENU → 9) → choose 3-unknown simultaneous system (key 2), and enter the augmented matrix row-by-row to get $(x, y, z)$ instantly."
   },
   "steps": [
     {
       "stepNumber": 1,
       "title": {
-        "vi": "Mở EQN và chọn Hệ phương trình 3 ẩn (MODE → 9 → 2)",
-        "en": "Open EQN and select 3-Unknown Linear System (MODE → 9 → 2)"
+        "vi": "Mở EQN và chọn Hệ phương trình 3 ẩn (MENU → 9 → 2)",
+        "en": "Open EQN and select 3-Unknown Linear System (MENU → 9 → 2)"
       },
       "explanation": {
-        "vi": "Bấm MODE → 9 để vào ứng dụng Phương trình, sau đó bấm 2 để chọn Hệ phương trình bậc nhất 3 ẩn.",
-        "en": "Press MODE → 9 for Equation mode, then press 2 for the 3-unknown simultaneous linear system solver."
+        "vi": "Bấm MENU → 9 để vào ứng dụng Phương trình, sau đó bấm 2 để chọn Hệ phương trình bậc nhất 3 ẩn.",
+        "en": "Press MENU → 9 for Equation mode, then press 2 for the 3-unknown simultaneous linear system solver."
       },
       "expectedKeys": ["KEY_MODE", "KEY_9", "KEY_2"],
       "expectedResultHint": {

@@ -153,7 +153,7 @@ export const LcdScreen: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-4 gap-1 overflow-y-auto pr-0.5 flex-1">
+          <div className="grid grid-cols-4 gap-0.5 overflow-y-auto pr-0.5 flex-1">
             {MODE_TILES.map((item) => {
               const idx = MENU_MODE_ORDER.indexOf(item.mode);
               const selected = s.menuCursor === idx;
@@ -162,17 +162,17 @@ export const LcdScreen: React.FC = () => {
                   key={item.mode}
                   type="button"
                   onClick={() => s.setMode(item.mode)}
-                  className={`flex flex-col items-center justify-center py-0.5 px-1 border cursor-pointer transition ${
+                  className={`flex flex-col items-center justify-center py-0.5 px-0.5 border cursor-pointer transition ${
                     selected
                       ? 'lcd-inv border-[#131d16]'
                       : 'border-[#131d16]/35 hover:bg-[#131d16]/10'
                   }`}
                 >
-                  <div className="flex items-center gap-1">
-                    <span className="font-mono-tech text-[8.5px] font-bold">{item.key}</span>
-                    <LcdModeIcon mode={item.mode} className="w-4 h-4" />
+                  <div className="flex items-center gap-0.5">
+                    <span className="font-mono-tech text-[8px] font-bold">{item.key}</span>
+                    <LcdModeIcon mode={item.mode} className="w-3.5 h-3.5" />
                   </div>
-                  <span className="font-mono-tech text-[7.5px] truncate w-full text-center leading-tight mt-0.5 font-semibold">
+                  <span className="font-mono-tech text-[7px] truncate w-full text-center leading-none mt-0.5 font-semibold">
                     {locale === 'vi' ? item.labelVi : item.labelEn}
                   </span>
                 </button>

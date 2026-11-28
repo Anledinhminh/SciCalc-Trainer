@@ -132,8 +132,8 @@ export const Calculator: React.FC<CalculatorProps> = ({
 
       {/* Slim External Utility & Live Memory Companion Bar (separate from physical calculator body) */}
       <div
-        className="rounded-xl border px-2.5 py-1.5"
-        style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
+        className="rounded-lg border px-2.5 py-1.5"
+        style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
       >
         <div className="flex items-center justify-between gap-1 mb-1">
           <span className="font-mono-tech text-[8.5px] tracking-widest opacity-65">
@@ -181,13 +181,13 @@ export const Calculator: React.FC<CalculatorProps> = ({
                   isAns ? 'col-span-2' : ''
                 }`}
                 style={{
-                  borderColor: nonZero ? 'rgba(249,115,22,0.55)' : 'var(--border-subtle)',
-                  backgroundColor: nonZero ? 'rgba(249,115,22,0.1)' : 'transparent',
+                  borderColor: nonZero ? 'var(--accent-border)' : 'var(--border-hairline)',
+                  backgroundColor: nonZero ? 'var(--accent-soft)' : 'transparent',
                 }}
                 title={`${name} = ${val}`}
               >
                 <span className="opacity-65 mr-0.5">{name}:</span>
-                <span className={nonZero ? 'text-orange-400 font-bold' : 'opacity-60'}>
+                <span className="font-bold" style={{ color: nonZero ? 'var(--accent)' : 'var(--text-muted)' }}>
                   {formatNumber(val, isAns ? 6 : 4)}
                 </span>
               </div>

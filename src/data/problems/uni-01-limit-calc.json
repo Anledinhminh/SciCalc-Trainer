@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "uni-01-limit-calc",
   "level": "university",
   "topicKey": "calculus_limits",
@@ -36,8 +36,8 @@
         "en": "Enter sin(3X)/X in COMP mode (RAD)"
       },
       "explanation": {
-        "vi": "Vào COMP (MODE → 1), xóa màn hình AC rồi nhập phân thức $\\frac{\\sin(3X)}{X}$. Bấm → lần 1 để đóng sin(3X), bấm → lần 2 để xuống mẫu, nhập X rồi → đóng phân thức.",
-        "en": "Switch to COMP (MODE → 1), clear with AC, and enter $\\frac{\\sin(3X)}{X}$. Press → once to close sin(3X), → again to move to denominator, type X, and → to finish."
+        "vi": "Vào COMP (MENU → 1), xóa màn hình AC rồi nhập phân thức $\\frac{\\sin(3X)}{X}$. Bấm → lần 1 để đóng sin(3X), bấm → lần 2 để xuống mẫu, nhập X rồi → đóng phân thức.",
+        "en": "Switch to COMP (MENU → 1), clear with AC, and enter $\\frac{\\sin(3X)}{X}$. Press → once to close sin(3X), → again to move to denominator, type X, and → to finish."
       },
       "expectedKeys": [
         "KEY_MODE", "KEY_1", "KEY_AC",

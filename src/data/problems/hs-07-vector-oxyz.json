@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "hs-07-vector-oxyz",
   "level": "high_school",
   "topicKey": "oxyz",
@@ -25,8 +25,8 @@
   ],
   "correctOption": "A",
   "trickSummary": {
-    "vi": "Tích có hướng rất dễ sai dấu khi tính nhẩm định thức con. Nhập $\\vec{u}$ vào VctA, $\\vec{v}$ vào VctB trong chế độ VECTOR (MODE → 5) rồi bấm VctA × VctB để lấy kết quả tuyệt đối chính xác.",
-    "en": "Hand-computing 3D cross products is prone to sign errors. Store $\\vec{u}$ in VctA and $\\vec{v}$ in VctB in VECTOR mode (MODE → 5), then compute VctA × VctB directly."
+    "vi": "Tích có hướng rất dễ sai dấu khi tính nhẩm định thức con. Nhập $\\vec{u}$ vào VctA, $\\vec{v}$ vào VctB trong chế độ VECTOR (MENU → 5) rồi bấm VctA × VctB để lấy kết quả tuyệt đối chính xác.",
+    "en": "Hand-computing 3D cross products is prone to sign errors. Store $\\vec{u}$ in VctA and $\\vec{v}$ in VctB in VECTOR mode (MENU → 5), then compute VctA × VctB directly."
   },
   "steps": [
     {
@@ -36,8 +36,8 @@
         "en": "Open VECTOR mode and enter VctA = (1, 2, -1)"
       },
       "explanation": {
-        "vi": "Bấm MODE → 5 để vào VECTOR, bấm 1 để sửa VctA, rồi nhập lần lượt 1 (EXE), 2 (EXE), -1 (EXE).",
-        "en": "Press MODE → 5 for VECTOR, press 1 to edit VctA, and enter 1 (EXE), 2 (EXE), -1 (EXE)."
+        "vi": "Bấm MENU → 5 để vào VECTOR, bấm 1 để sửa VctA, rồi nhập lần lượt 1 (EXE), 2 (EXE), -1 (EXE).",
+        "en": "Press MENU → 5 for VECTOR, press 1 to edit VctA, and enter 1 (EXE), 2 (EXE), -1 (EXE)."
       },
       "expectedKeys": [
         "KEY_MODE", "KEY_5",

@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "hs-02-table-minmax",
   "level": "high_school",
   "topicKey": "functions",
@@ -25,8 +25,8 @@
   ],
   "correctOption": "B",
   "trickSummary": {
-    "vi": "Với bài tìm Max/Min hàm liên tục trên đoạn $[a; b]$, vào chế độ TABLE (MODE → 8), nhập $f(x)$, đặt Start = a, End = b, Step = (b - a)/10 hoặc 0.5 để đọc trực tiếp Max/Min không cần đạo hàm.",
-    "en": "For extrema on a closed interval $[a; b]$, open TABLE mode (MODE → 8), enter $f(x)$, set Start = a, End = b, and a fine Step (e.g. 0.5) to read Max and Min directly."
+    "vi": "Với bài tìm Max/Min hàm liên tục trên đoạn $[a; b]$, vào chế độ TABLE (MENU → 8), nhập $f(x)$, đặt Start = a, End = b, Step = (b - a)/10 hoặc 0.5 để đọc trực tiếp Max/Min không cần đạo hàm.",
+    "en": "For extrema on a closed interval $[a; b]$, open TABLE mode (MENU → 8), enter $f(x)$, set Start = a, End = b, and a fine Step (e.g. 0.5) to read Max and Min directly."
   },
   "steps": [
     {
@@ -36,8 +36,8 @@
         "en": "Open TABLE mode and input f(x)"
       },
       "explanation": {
-        "vi": "Bấm MODE → 8 để vào TABLE, xóa cũ bằng AC, sau đó nhập $X^3 - 3X^2 + 2$ (dùng SHIFT + x² để gõ mũ 3) rồi nhấn EXE.",
-        "en": "Press MODE → 8 for TABLE, clear with AC, enter $X^3 - 3X^2 + 2$ (SHIFT + x² gives cube), then press EXE."
+        "vi": "Bấm MENU → 8 để vào TABLE, xóa cũ bằng AC, sau đó nhập $X^3 - 3X^2 + 2$ (dùng SHIFT + x² để gõ mũ 3) rồi nhấn EXE.",
+        "en": "Press MENU → 8 for TABLE, clear with AC, enter $X^3 - 3X^2 + 2$ (SHIFT + x² gives cube), then press EXE."
       },
       "expectedKeys": [
         "KEY_MODE", "KEY_8", "KEY_AC",

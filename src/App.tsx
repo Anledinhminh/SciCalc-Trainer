@@ -29,7 +29,6 @@ export function App() {
       ? activeStep.expectedKeys[trainer.currentKeyIndex]
       : null;
 
-  // Sync HTML theme class
   useEffect(() => {
     const root = document.documentElement;
     root.classList.remove('dark', 'light');
@@ -45,10 +44,6 @@ export function App() {
     useTrainerStore.getState().setAutoPlaying(false);
   }, []);
 
-  /**
-   * Resets calculator and replays all steps strictly before targetStepIdx
-   * so the LCD matches the exact starting state of that step.
-   */
   const syncToStepStart = useCallback(
     (targetStepIdx: number) => {
       stopAutoPlay();
@@ -146,28 +141,34 @@ export function App() {
       {/* Mobile Tab Switcher (only in Guided Mode) */}
       {!trainer.sandboxMode && (
         <div
-          className="lg:hidden sticky top-14 z-20 px-4 py-2 border-b"
-          style={{ backgroundColor: 'var(--bg-app)', borderColor: 'var(--border-subtle)' }}
+          className="lg:hidden sticky top-13 z-20 px-4 py-2 border-b"
+          style={{ backgroundColor: 'var(--bg-app)', borderColor: 'var(--border-hairline)' }}
         >
           <div
-            className="grid grid-cols-2 gap-1.5 p-1 rounded-xl border"
-            style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
+            className="grid grid-cols-2 gap-1 p-0.5 rounded-md border"
+            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
           >
             <button
               type="button"
               onClick={() => setMobileTab('problem')}
-              className={`py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                mobileTab === 'problem' ? 'bg-orange-500 text-white' : 'opacity-70'
-              }`}
+              className="py-1.5 rounded-[4px] text-xs font-semibold cursor-pointer transition"
+              style={
+                mobileTab === 'problem'
+                  ? { backgroundColor: 'var(--text-primary)', color: 'var(--bg-app)' }
+                  : { color: 'var(--text-secondary)' }
+              }
             >
               {dict.tabs.problem}
             </button>
             <button
               type="button"
               onClick={() => setMobileTab('calculator')}
-              className={`py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                mobileTab === 'calculator' ? 'bg-orange-500 text-white' : 'opacity-70'
-              }`}
+              className="py-1.5 rounded-[4px] text-xs font-semibold cursor-pointer transition"
+              style={
+                mobileTab === 'calculator'
+                  ? { backgroundColor: 'var(--text-primary)', color: 'var(--bg-app)' }
+                  : { color: 'var(--text-secondary)' }
+              }
             >
               {dict.tabs.calculator}
             </button>
@@ -175,15 +176,20 @@ export function App() {
         </div>
       )}
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-3.5">
+      <main className="flex-1 max-w-[1360px] w-full mx-auto px-5">
         {trainer.sandboxMode ? (
-          <div className="max-w-lg mx-auto">
+          <div className="drafting-stage py-8 min-h-[calc(100vh-8rem)] flex items-center justify-center rounded-xl my-4 border" style={{ borderColor: 'var(--border-hairline)' }}>
             <Calculator />
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* Left Column: Problems & Walkthrough */}
-            <div className={`lg:col-span-7 ${mobileTab === 'calculator' ? 'hidden lg:block' : 'block'}`}>
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            {/* Left Column: Open Swiss Editorial Exam Monograph */}
+            <div
+              className={`lg:col-span-7 py-5 lg:pr-9 lg:border-r ${
+                mobileTab === 'calculator' ? 'hidden lg:block' : 'block'
+              }`}
+              style={{ borderColor: 'var(--border-hairline)' }}
+            >
               <WalkthroughPanel
                 onSyncToStepStart={syncToStepStart}
                 onReplayStep={handleReplayStep}
@@ -193,13 +199,23 @@ export function App() {
               />
             </div>
 
-            {/* Right Column: Sticky Industrial Scientific Calculator (fits cleanly inside 900px viewport) */}
-            <div className={`lg:col-span-5 lg:sticky lg:top-[4.25rem] ${mobileTab === 'problem' ? 'hidden lg:block' : 'block'}`}>
-              <Calculator
-                highlightedKeyId={highlightedKeyId}
-                onUserKeyPress={handleUserKeyPress}
-                externalPressedKeyId={autoPressedKey}
-              />
+            {/* Right Column: Architectural Drafting Stage with Sticky Handheld SC-X1 */}
+            <div
+              className={`lg:col-span-5 drafting-stage relative py-5 lg:pl-8 ${
+                mobileTab === 'problem' ? 'hidden lg:block' : 'block'
+              }`}
+            >
+              {/* Subtle Architectural Registration Marks */}
+              <span className="hidden lg:block absolute top-3 left-3 font-mono-tech text-[10px] opacity-25 select-none" aria-hidden="true">+</span>
+              <span className="hidden lg:block absolute top-3 right-3 font-mono-tech text-[10px] opacity-25 select-none" aria-hidden="true">+</span>
+
+              <div className="lg:sticky lg:top-[4.25rem]">
+                <Calculator
+                  highlightedKeyId={highlightedKeyId}
+                  onUserKeyPress={handleUserKeyPress}
+                  externalPressedKeyId={autoPressedKey}
+                />
+              </div>
             </div>
           </div>
         )}

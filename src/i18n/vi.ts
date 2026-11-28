@@ -11,7 +11,7 @@ export const vi = {
   levelHS: 'THPT',
   levelUni: 'Đại học',
   topicAll: 'Mọi chuyên đề',
-  searchPlaceholder: 'Tìm bài toán, chủ đề, chế độ...',
+  searchPlaceholder: 'Tìm bài tập...',
   trickBoxTitle: 'Mẹo nhận diện nhanh',
   stepsTitle: 'Hướng dẫn bấm máy từng bước',
   stepLabel: 'Bước',

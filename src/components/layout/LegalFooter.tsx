@@ -22,15 +22,16 @@ export const LegalFooter: React.FC = () => {
   return (
     <>
       <footer
-        className="mt-4 border-t py-3 px-4 text-xs"
-        style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+        className="border-t py-3 px-5 text-[11.5px]"
+        style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-muted)' }}
       >
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
-          <p className="opacity-85">{dict.legal.footerDisclaimer}</p>
+        <div className="max-w-[1360px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
+          <p>{dict.legal.footerDisclaimer}</p>
           <button
             type="button"
             onClick={() => setLegalModalOpen(true)}
-            className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-semibold text-orange-400 hover:underline shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-semibold hover:underline shrink-0 cursor-pointer"
+            style={{ color: 'var(--accent)' }}
           >
             <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
             {dict.legal.legalLink}
@@ -47,37 +48,37 @@ export const LegalFooter: React.FC = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="legal-modal-title"
-            className="max-w-xl w-full rounded-2xl border p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto"
-            style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-strong)' }}
+            className="max-w-xl w-full rounded-xl border p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto"
+            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-strong)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
-              <h2 id="legal-modal-title" className="text-base font-bold flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-orange-500" aria-hidden="true" />
+            <div className="flex items-center justify-between pb-3 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+              <h2 id="legal-modal-title" className="font-display text-lg font-semibold flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5" style={{ color: 'var(--accent)' }} aria-hidden="true" />
                 {dict.legal.modalTitle}
               </h2>
               <button
                 type="button"
                 aria-label={dict.legal.close}
                 onClick={() => setLegalModalOpen(false)}
-                className="p-1 rounded-lg hover:bg-white/10 cursor-pointer"
+                className="p-1 rounded-md hover:opacity-75 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-3 text-xs sm:text-sm leading-relaxed opacity-90">
+            <div className="space-y-3 text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
               <p>
-                <strong>{dict.legal.sec1Title}</strong> {dict.legal.sec1Body}
+                <strong style={{ color: 'var(--text-primary)' }}>{dict.legal.sec1Title}</strong> {dict.legal.sec1Body}
               </p>
               <p>
-                <strong>{dict.legal.sec2Title}</strong> {dict.legal.sec2BodyPrefix}{' '}
+                <strong style={{ color: 'var(--text-primary)' }}>{dict.legal.sec2Title}</strong> {dict.legal.sec2BodyPrefix}{' '}
                 <span className="inline-flex flex-wrap gap-1 my-1 align-middle">
                   {OSS_LIBS.map((lib) => (
                     <code
                       key={lib}
                       className="px-1.5 py-0.5 rounded font-mono-tech text-[11px] border"
-                      style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-panel-elevated)' }}
+                      style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-elevated)', color: 'var(--text-primary)' }}
                     >
                       {lib}
                     </code>
@@ -86,10 +87,10 @@ export const LegalFooter: React.FC = () => {
                 . {dict.legal.sec2BodySuffix}
               </p>
               <p>
-                <strong>{dict.legal.sec3Title}</strong> {dict.legal.sec3Body}
+                <strong style={{ color: 'var(--text-primary)' }}>{dict.legal.sec3Title}</strong> {dict.legal.sec3Body}
               </p>
               <p>
-                <strong>{dict.legal.sec4Title}</strong> {dict.legal.sec4Body}
+                <strong style={{ color: 'var(--text-primary)' }}>{dict.legal.sec4Title}</strong> {dict.legal.sec4Body}
               </p>
             </div>
 
@@ -97,7 +98,8 @@ export const LegalFooter: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLegalModalOpen(false)}
-                className="px-4 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-1.5 rounded-md text-white text-xs font-semibold cursor-pointer"
+                style={{ backgroundColor: 'var(--accent)' }}
               >
                 {dict.legal.close}
               </button>
