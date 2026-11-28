@@ -4,7 +4,7 @@ import { vi } from '../../i18n/vi';
 import { en } from '../../i18n/en';
 import { ShieldCheck, X } from 'lucide-react';
 
-const OSS_LIBS = ['mathjs', 'decimal.js', 'fraction.js', 'jstat', 'katex', 'zustand', 'lucide-react'];
+const OSS_LIBS = ['mathjs', 'fraction.js', 'jstat', 'katex', 'zustand', 'lucide-react'];
 
 export const LegalFooter: React.FC = () => {
   const { locale, legalModalOpen, setLegalModalOpen } = useTrainerStore();
@@ -42,7 +42,9 @@ export const LegalFooter: React.FC = () => {
       {legalModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
-          onClick={() => setLegalModalOpen(false)}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLegalModalOpen(false);
+          }}
         >
           <div
             role="dialog"
@@ -50,7 +52,6 @@ export const LegalFooter: React.FC = () => {
             aria-labelledby="legal-modal-title"
             className="max-w-xl w-full rounded-xl border p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto"
             style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-strong)' }}
-            onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
               <h2 id="legal-modal-title" className="font-display text-lg font-semibold flex items-center gap-2">

@@ -1,21 +1,21 @@
 <p align="center">
-  <img src="./docs/logo-banner.svg" alt="SciCalc-Trainer — SC-X1 13-Mode Scientific Calculator Simulator & 108 Trick Vault" width="100%" />
+  <img src="./docs/logo-banner.svg" alt="SciCalc-Trainer — SC-X1 13-Mode Scientific Calculator Simulator & 132 Trick Vault" width="100%" />
 </p>
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Stack-React%2019%20%C2%B7%20TypeScript%20%C2%B7%20Vite%20%C2%B7%20KaTeX-181c22?style=flat-square" alt="Tech Stack" />
+  <img src="https://img.shields.io/badge/Stack-React%2018%20%C2%B7%20TypeScript%20%C2%B7%20Vite%20%C2%B7%20KaTeX-181c22?style=flat-square" alt="Tech Stack" />
   <img src="https://img.shields.io/badge/Calculator-13%20Modes%20Clean--Room-e85d2a?style=flat-square" alt="13 Modes" />
   <img src="https://img.shields.io/badge/Guided%20Problems-26%20(VI%2FEN)-2563eb?style=flat-square" alt="26 Guided Problems" />
-  <img src="https://img.shields.io/badge/Trick%20Vault-108%20(49%20VDC%209%2B)-dc2626?style=flat-square" alt="108 Tricks" />
-  <img src="https://img.shields.io/badge/Vitest-44%2F44%20Passing-16a34a?style=flat-square" alt="44/44 Tests Passing" />
+  <img src="https://img.shields.io/badge/Trick%20Vault-132%20(49%20VDC%20%C2%B7%2040%20Uni)-dc2626?style=flat-square" alt="132 Tricks" />
+  <img src="https://img.shields.io/badge/Vitest-58%2F58%20Passing-16a34a?style=flat-square" alt="58/58 Tests Passing" />
 </p>
 
 <br />
 
-> **Tiếng Việt:** **SciCalc-Trainer** là ứng dụng web mã nguồn mở **100% clean-room (MIT)**, chạy tĩnh hoàn toàn trên trình duyệt (không cần backend), kết hợp **máy tính khoa học mô phỏng 13 chế độ (`SC-X1`)**, **hệ thống luyện bấm tương tác 2 chiều (26 bài mẫu + Auto-Play 4 tốc độ)** và **Kho Tài Liệu Trick Lỏ (108 công thức thực chiến từ cơ bản đến VDC 9+ & Đại học STEM)**.
+> **Tiếng Việt:** **SciCalc-Trainer** là ứng dụng web mã nguồn mở **100% clean-room (MIT)**, chạy tĩnh hoàn toàn trên trình duyệt (không cần backend), kết hợp **máy tính khoa học mô phỏng 13 chế độ (`SC-X1`)**, **hệ thống luyện bấm tương tác 2 chiều (26 bài mẫu + Auto-Play 4 tốc độ)** và **Kho Tài Liệu Trick Lỏ (132 công thức thực chiến từ cơ bản đến VDC 9+ & 40 trick Đại học STEM)**.
 >
-> **English:** An independent, 100% clean-room open-source (**MIT**) static web app combining a **13-mode scientific calculator simulator (`SC-X1`)**, **two-way synchronized step-by-step math walkthroughs (26 bilingual problems + 4-speed Auto-Play)**, and a **108-recipe Calculator Trick Vault** covering High School (up to 9+ Advanced) and University STEM exams.
+> **English:** An independent, 100% clean-room open-source (**MIT**) static web app combining a **13-mode scientific calculator simulator (`SC-X1`)**, **two-way synchronized step-by-step math walkthroughs (26 bilingual problems + 4-speed Auto-Play)**, and a **132-recipe Calculator Trick Vault** covering High School (up to 9+ Advanced) and 40 University STEM workflows.
 
 > [!IMPORTANT]
 > **Tuyên bố Độc lập & Miễn trừ Pháp lý / Legal Disclaimer:**
@@ -46,14 +46,16 @@ Toàn bộ các chế độ, phím bổ trợ (`SHIFT`, `ALPHA`, `OPTN` ngữ c�
 
 ---
 
-### B. Luyện tập tương tác 2 chiều & Bấm mẫu tự động (26 Bài mẫu Song ngữ)
+### B. Luyện tập tương tác 2 chiều, Sinh đề vô hạn & Chia sẻ chuỗi phím
 - **Đồng bộ 2 chiều (Pulse Highlight):** Chọn bước giải bên trái → phím tiếp theo trong `expectedKeys` tự động phát sáng trên máy tính bên phải; bấm đúng sẽ tự chuyển sang phím kế tiếp.
 - **Bấm mẫu tự động (Auto-Play):** Hỗ trợ **4 tốc độ** **`0.25×`** *(1.8s/phím — siêu chậm cho người mới)*, **`0.5×`**, **`1×`** và **`1.5×`**, kèm nút **Bấm lại bước** và **Đồng bộ về đầu bước**.
-- **26 bài tập nguyên bản (16 THPT + 10 Đại học):** Phủ đủ Hàm số, Mũ–Logarit, Nguyên hàm–Tích phân, Số phức, Oxyz, Tổ hợp–Xác suất, Thống kê ghép nhóm CT 2018, Giới hạn, Tích phân suy rộng, Ma trận (`Det`/`A⁻¹`), Hệ 3 ẩn, Phân phối chuẩn, Hệ cơ số `BASE-N`, `Pol/Rec` và Tỉ lệ thức.
+- **26 bài tập nguyên bản (16 THPT + 10 Đại học) + 10 Bộ sinh đề vô hạn (`∞ Đề vô hạn`):** Tự động sinh hệ số sạch, 4 đáp án và chuỗi phím `expectedKeys` đã kiểm định cho cực trị bậc 3, BPT bậc 2, số phức, Oxyz, tích phân, định thức 3×3, hệ 3 ẩn, phân phối nhị thức, giới hạn `0/0`, và Bitwise HEX.
+- **Trực quan hóa đồng bộ 13 chế độ (`Live Visual Inspector`):** Tự động vẽ SVG động theo state máy tính (diện tích tích phân, tiếp tuyến đạo hàm, đồ thị `TABLE`/`EQN`, trục xét dấu `INEQ`, đường cong Gauss/PMF `DIST`, Histogram + Box Plot + hồi quy OLS `STAT`, mặt phẳng Argand, không gian 3D Oxyz xoay 360°, biến hình 2×2 `MATRIX`, thanh ghi 32-bit `BASE-N`).
+- **Ghi & Chia sẻ chuỗi phím (`Keystroke Recorder & #recipe`):** Bấm ghi trực tiếp trên `SC-X1`, phát lại, nén thành link URL `#recipe=...` (không cần backend) hoặc xuất JSON chuẩn để đóng góp PR.
 
 ---
 
-### C. Kho Tài Liệu Trick Lỏ — 108 Công Thức Thực Chiến (Song ngữ VI / EN)
+### C. Kho Tài Liệu Trick Lỏ — 132 Công Thức Thực Chiến (Song ngữ VI / EN)
 Đặt ngay tại tab **`Kho Trick Lỏ`** song song với máy tính `SC-X1` cố định bên phải để đọc mẹo và bấm thử tức thì:
 
 | Cấp độ lọc | Số lượng | Tiêu biểu |
@@ -61,7 +63,7 @@ Toàn bộ các chế độ, phím bổ trợ (`SHIFT`, `ALPHA`, `OPTN` ngữ c�
 | **`VDC 9+`** *(Vận dụng cao)* | **49** | Hàm đặc trưng gán `Y = 100` dịch số, chia nghiệm `f(x)/(X-A)`, đếm cặp nguyên `(x; y)`, phá tích phân 3 tham số `e^A + FACT`, chọn hàm tích phân hàm ẩn, PTVP tuyến tính thừa số tích phân, cực trị số phức lượng giác hóa đường tròn/elip, tọa độ hóa Oxyz, mặt cầu ngoại tiếp hệ 4 ẩn, phân tích đa thức bậc 4 vô nghiệm thực... |
 | **`Vận dụng 8+`** | **12** | Cô lập tham số `m`, lãi suất kép gửi đều `∑`, Nhị thức Newton 2 hàm `TABLE`, Bayes CT 2018, hình chiếu & điểm đối xứng Oxyz, đếm nghiệm lượng giác `DEG Step 15°`... |
 | **`Nhanh 5–10s`** | **31** | Đạo hàm ngược dò nguyên hàm, quét tiệm cận `±10⁶ / x₀±10⁻⁵`, đọc cực trị bậc 3, tổ hợp 1 dòng, thống kê ghép nhóm `STAT`, nhận diện đồ thị 3 điểm... |
-| **`Đại học STEM`** | **16** | Giá trị riêng (Eigenvalues) ma trận 2×2 & 3×3, `AXB = C`, giới hạn 2 biến theo 2 đường, đạo hàm riêng/Gradient, tích phân suy rộng loại 1–2, Taylor/Maclaurin tại `0.1`, D'Alembert, CI 95%/99% & $Z/t$-test, hồi quy OLS, RLC phức, `BASE-N` Bitwise, hệ 4 ẩn Hóa học + 47 hằng số CODATA |
+| **`Đại học STEM`** | **40** | Giá trị riêng & véc-tơ riêng, chuyển cơ sở, Sylvester dạng toàn phương, Gram–Schmidt, Hessian cực trị 2 biến, tích phân kép/đường, PTVP cấp 2 & Euler `SPREADSHEET`, Laplace/Fourier, Newton–Raphson `Ans`, nội suy Lagrange `EQN`, Simpson/Hình thang, $B(n,p)$/Poisson/CI/OLS, NPV & IRR `SOLVE`, nghịch đảo modular RSA, bù 2 `BASE-N`, mạch 2 vòng phức $S=UI^*$, cân bằng pH $K_a$ & sai số thí nghiệm $s_x$ |
 
 ---
 
@@ -82,17 +84,17 @@ SciCalc-Trainer/
 │   ├── components/
 │   │   ├── calculator/          # SC-X1 chassis, monochrome LcdScreen, Keypad, LcdIcons
 │   │   ├── walkthrough/         # Split-screen guided problem panel & keycap chip map
-│   │   ├── tricks/              # 108-recipe interactive TrickVault
+│   │   ├── tricks/              # 132-recipe interactive TrickVault
 │   │   ├── layout/              # Header (with logo & theme/locale toggles), LegalFooter
 │   │   └── common/              # KatexMath & MixedLatexText ($...$, **bold**, `code`)
 │   ├── data/
 │   │   ├── problems/            # 26 static bilingual JSON problems (16 HS + 10 Uni)
-│   │   └── tricks/              # 7 modular trick packs totaling 108 recipes
+│   │   └── tricks/              # 8 modular trick packs totaling 132 recipes (40 Uni STEM)
 │   ├── i18n/                    # Vietnamese (vi.ts) & English (en.ts) dictionaries
 │   └── types/                   # Strict TypeScript schemas (keyIds, calculator, problem)
 ├── tests/
 │   ├── engine.test.ts           # Unit tests for all 13 math engine modules
-│   └── problems-replay.test.ts  # Auto-replays all 26 JSON problems + strict KaTeX validation on all 108 tricks
+│   └── problems-replay.test.ts  # Auto-replays all 26 JSON problems + strict KaTeX validation on all 132 tricks
 └── .github/workflows/deploy.yml # Static GitHub Pages CI/CD pipeline
 ```
 
@@ -109,23 +111,23 @@ npm run dev
 ```
 Mở trình duyệt tại `http://localhost:5173/`.
 
-### Kiểm thử tự động & Build Production
+### Kiểm thử tự động, Lint & Build Production
 ```bash
-# Chạy toàn bộ 44 bài test:
-# - 14 suite lõi toán học 13 chế độ
-# - Tự động bấm lại 100% chuỗi phím của cả 26 bài JSON + kiểm định KaTeX trên mọi phím trung gian
-# - Kiểm định trùng lặp, keyId & biên dịch KaTeX nghiêm ngặt cho toàn bộ 108 Trick (VI + EN)
-npm test
+# Kiểm tra ESLint 9 + TypeScript strict + 58 bài test Vitest + Build & Bundle Budget
+npm run check
 
-# Kiểm tra TypeScript (strict) & build bản tĩnh tối ưu vào dist/
-npm run build
+# Hoặc chạy từng bước riêng lẻ:
+npm run lint
+npm run typecheck
+npm test
+npm run build && npm run check:bundle
 ```
 
-### Triển khai miễn phí lên GitHub Pages
-Dự án đã cấu hình sẵn [.github/workflows/deploy.yml](./.github/workflows/deploy.yml) và `base: './'` trong [vite.config.ts](./vite.config.ts):
-1. Vào **Repository Settings → Pages**.
-2. Tại **Build and deployment → Source**, chọn **GitHub Actions**.
-3. Mỗi lần push lên nhánh `main`, GitHub Actions sẽ tự động chạy `npm ci` → `npm test` → `npm run build` và deploy bản tĩnh miễn phí.
+### Triển khai Production (Khuyến nghị: Cloudflare Pages)
+Dự án đã chuẩn hóa sẵn [public/_headers](./public/_headers) (CSP chặt + cache bất biến `/assets/*`), [public/_redirects](./public/_redirects) (SPA fallback) và `base: '/'` trong [vite.config.ts](./vite.config.ts):
+1. Kết nối repository GitHub với **Cloudflare Pages** (Build command: `npm run build`, Output directory: `dist`, Node version: `22`).
+2. Xem chi tiết so sánh Vercel vs Cloudflare Pages & tiêu chuẩn kỹ thuật tại [docs/PRODUCTION_STANDARDS.md](./docs/PRODUCTION_STANDARDS.md).
+3. *(Tùy chọn)* Vẫn giữ [.github/workflows/deploy.yml](./.github/workflows/deploy.yml) chạy tay (`workflow_dispatch`) cho GitHub Pages mirror.
 
 ---
 

@@ -61,7 +61,7 @@ const SCI_ROWS: KeyDef[][] = [
     { id: 'KEY_I', label: 'ENG', shiftLabel: '∠', alphaLabel: 'i', styleKind: 'sci' },
     { id: 'KEY_LPAREN', label: '(', shiftLabel: 'x!', styleKind: 'sci' },
     { id: 'KEY_RPAREN', label: ')', shiftLabel: ',', alphaLabel: 'x', styleKind: 'sci' },
-    { id: 'KEY_SD', label: 'S⇔D', shiftLabel: '°\'\"', alphaLabel: 'y', styleKind: 'sci' },
+    { id: 'KEY_SD', label: 'S⇔D', shiftLabel: '°\'"', alphaLabel: 'y', styleKind: 'sci' },
     { id: 'KEY_MPLUS', label: 'M+', shiftLabel: 'M−', alphaLabel: 'M', styleKind: 'sci' },
   ],
 ];

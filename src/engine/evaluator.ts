@@ -1,4 +1,4 @@
-import { create, all } from 'mathjs';
+import { sharedMath as math } from './mathInstance';
 import type { AngleUnit, CalcResult, VariableName } from '../types/calculator';
 import {
   numericalDerivative,
@@ -8,11 +8,6 @@ import {
   discreteProduct,
 } from './calculus';
 import { formatNumber, formatNumberLatex, toExactLatex } from './formatting';
-
-const math = create(all, {
-  number: 'number',
-  precision: 16,
-});
 
 export type VariableScope = Record<VariableName, number>;
 

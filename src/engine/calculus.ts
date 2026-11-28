@@ -22,6 +22,7 @@ export function numericalDerivative(fn: (x: number) => number, x0: number): numb
 }
 
 // 15-point Gauss-Legendre abscissae and weights on [-1, 1]
+/* eslint-disable no-loss-of-precision */
 const GL15_X = [
   0.0,
   -0.20119409399743452, 0.20119409399743452,
@@ -43,6 +44,7 @@ const GL15_W = [
   0.07036604748810812, 0.07036604748810812,
   0.03075324199611727, 0.03075324199611727,
 ];
+/* eslint-enable no-loss-of-precision */
 
 function gl15(fn: (x: number) => number, a: number, b: number): number {
   const mid = 0.5 * (a + b);

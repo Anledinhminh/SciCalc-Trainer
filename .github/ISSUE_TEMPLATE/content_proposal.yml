@@ -1,0 +1,34 @@
+name: Problem or Trick Proposal / Đề xuất Bài tập & Trick Lỏ
+description: Propose a new clean-room bilingual Guided Problem or Trick Vault recipe.
+title: '[Content]: '
+labels: ['enhancement', 'content']
+body:
+  - type: dropdown
+    id: level
+    attributes:
+      label: Education Level / Cấp học
+      options:
+        - High School (THPT)
+        - University STEM (Đại học)
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement or Trick Summary (VI & EN)
+      placeholder: 'Include mathematical statement (LaTeX), mode used, key sequence, and exam trap warning.'
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: cleanroom
+    attributes:
+      label: Clean-Room & Licensing Declaration (Mandatory / Bắt buộc)
+      options:
+        - label: This problem/trick is 100% original (NOT copied from copyrighted textbooks, paid courses, or commercial mock exams).
+          required: true
+        - label: No proprietary hardware calculator brand names or trademarks are used.
+          required: true
+        - label: I agree to license this contribution under the MIT License.
+          required: true

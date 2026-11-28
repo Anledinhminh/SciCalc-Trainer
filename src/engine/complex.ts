@@ -1,9 +1,8 @@
-import { create, all, type Complex } from 'mathjs';
+import type { Complex } from 'mathjs';
+import { sharedMath as math } from './mathInstance';
 import type { AngleUnit, CalcResult } from '../types/calculator';
 import type { VariableScope } from './evaluator';
 import { cleanZero, formatNumber, formatNumberLatex, toExactLatex } from './formatting';
-
-const math = create(all, { number: 'number' });
 
 function degToRad(deg: number, unit: AngleUnit): number {
   if (unit === 'DEG') return (deg * Math.PI) / 180;
@@ -17,7 +16,7 @@ function radToUnit(rad: number, unit: AngleUnit): number {
   return rad;
 }
 
-function preprocessComplex(raw: string, angleUnit: AngleUnit): string {
+function preprocessComplex(raw: string, _angleUnit: AngleUnit): string {
   let expr = raw
     .trim()
     .replace(/×/g, '*')

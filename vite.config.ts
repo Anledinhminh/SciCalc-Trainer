@@ -3,18 +3,19 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  base: process.env.VITE_BASE_PATH || './',
+  base: process.env.VITE_BASE_PATH || '/',
   plugins: [react(), tailwindcss()],
   build: {
     outDir: 'dist',
     sourcemap: false,
-    chunkSizeWarningLimit: 900,
+    chunkSizeWarningLimit: 750,
     rollupOptions: {
       output: {
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'zustand', 'lucide-react'],
           'vendor-katex': ['katex'],
-          'vendor-math': ['mathjs', 'decimal.js', 'fraction.js', 'jstat'],
+          'vendor-math': ['mathjs', 'fraction.js'],
+          'vendor-dist': ['jstat'],
         },
       },
     },

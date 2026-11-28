@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Legal & Clean-Room Policy
+    url: https://github.com/Anledinhminh/SciCalc-Trainer/blob/main/LEGAL.md
+    about: Read our clean-room policy, non-affiliation statement, and licensing terms.
+  - name: Contribution Guide
+    url: https://github.com/Anledinhminh/SciCalc-Trainer/blob/main/CONTRIBUTING.md
+    about: How to add original bilingual problems and tricks verified by Vitest.
