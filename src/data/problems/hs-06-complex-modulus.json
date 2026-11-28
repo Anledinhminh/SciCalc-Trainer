@@ -1,0 +1,76 @@
+{
+  "id": "hs-06-complex-modulus",
+  "level": "high_school",
+  "topicKey": "complex",
+  "topic": { "vi": "Số phức", "en": "Complex Numbers" },
+  "modeFocus": "CMPLX",
+  "title": {
+    "vi": "Dùng chế độ CMPLX tìm dạng đại số và mô-đun số phức",
+    "en": "Compute Complex Product & Modulus in CMPLX Mode"
+  },
+  "sourceTag": {
+    "vi": "Dạng đề thi THPT QG",
+    "en": "National High School Exam Pattern"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Cho số phức $z = (1 + 2i)(3 - i)$. Tính mô-đun $|z|$ của số phức $z$.",
+    "en": "Given the complex number $z = (1 + 2i)(3 - i)$, compute its modulus $|z|$."
+  },
+  "options": [
+    { "label": "A", "latex": "5" },
+    { "label": "B", "latex": "5\\sqrt{2}" },
+    { "label": "C", "latex": "10" },
+    { "label": "D", "latex": "\\sqrt{10}" }
+  ],
+  "correctOption": "B",
+  "trickSummary": {
+    "vi": "Chuyển sang chế độ Số phức (MODE → 2), nhập trực tiếp biểu thức chứa $i$ hoặc bọc ngay hàm Abs(...) để ra kết quả chính xác dạng căn thức $a\\sqrt{b}$ không sợ nhầm dấu $i^2 = -1$.",
+    "en": "Switch to CMPLX mode (MODE → 2) and evaluate expressions with $i$ or wrap directly inside Abs(...) to obtain exact radical results without sign mistakes."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Vào chế độ CMPLX và tính z = (1 + 2i)(3 - i)",
+        "en": "Enter CMPLX mode and compute z = (1 + 2i)(3 - i)"
+      },
+      "explanation": {
+        "vi": "Bấm MODE → 2 để bật chế độ Số phức, xóa bằng AC, nhập $(1 + 2i)(3 - i)$ rồi bấm EXE.",
+        "en": "Press MODE → 2 to activate Complex mode, clear with AC, type $(1 + 2i)(3 - i)$, and press EXE."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_2", "KEY_AC",
+        "KEY_LPAREN", "KEY_1", "KEY_ADD", "KEY_2", "KEY_I", "KEY_RPAREN",
+        "KEY_MUL",
+        "KEY_LPAREN", "KEY_3", "KEY_SUB", "KEY_I", "KEY_RPAREN",
+        "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "z = 5 + 5i (phần thực 5, phần ảo 5)",
+        "en": "z = 5 + 5i (real part 5, imaginary part 5)"
+      },
+      "verifyMode": "CMPLX",
+      "verifyOutputContains": "5 + 5i"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Tính mô-đun |5 + 5i| bằng phím Abs",
+        "en": "Compute modulus |5 + 5i| with Abs"
+      },
+      "explanation": {
+        "vi": "Bấm AC, nhấn Abs, nhập $5 + 5i$ rồi đóng ngoặc và nhấn EXE. Máy hiển thị dạng chính xác $5\\sqrt{2}$ (hoặc bấm S⇔D xem 7.071...).",
+        "en": "Press AC, press Abs, enter $5 + 5i$, close paren, and press EXE. LCD displays exact $5\\sqrt{2}$ (toggle S⇔D for 7.071...)."
+      },
+      "expectedKeys": [
+        "KEY_AC", "KEY_ABS", "KEY_5", "KEY_ADD", "KEY_5", "KEY_I", "KEY_RPAREN", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "|z| = 5√2 ≈ 7.07107 (Đáp án B)",
+        "en": "|z| = 5√2 ≈ 7.07107 (Option B)"
+      },
+      "verifyOutputContains": "7.071"
+    }
+  ]
+}

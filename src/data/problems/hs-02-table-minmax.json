@@ -1,0 +1,76 @@
+{
+  "id": "hs-02-table-minmax",
+  "level": "high_school",
+  "topicKey": "functions",
+  "topic": { "vi": "Hàm số", "en": "Functions" },
+  "modeFocus": "TABLE",
+  "title": {
+    "vi": "Dùng TABLE tìm GTLN – GTNN của hàm số trên đoạn [a; b]",
+    "en": "Find Global Max & Min on [a; b] using TABLE Mode"
+  },
+  "sourceTag": {
+    "vi": "Dạng đề thi THPT QG",
+    "en": "National High School Exam Pattern"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Gọi $M$ và $m$ lần lượt là giá trị lớn nhất và giá trị nhỏ nhất của hàm số $y = x^3 - 3x^2 + 2$ trên đoạn $[0; 3]$. Tính hiệu $M - m$.",
+    "en": "Let $M$ and $m$ be the maximum and minimum values of $y = x^3 - 3x^2 + 2$ on the closed interval $[0; 3]$. Compute $M - m$."
+  },
+  "options": [
+    { "label": "A", "latex": "2" },
+    { "label": "B", "latex": "4" },
+    { "label": "C", "latex": "6" },
+    { "label": "D", "latex": "0" }
+  ],
+  "correctOption": "B",
+  "trickSummary": {
+    "vi": "Với bài tìm Max/Min hàm liên tục trên đoạn $[a; b]$, vào chế độ TABLE (MODE → 8), nhập $f(x)$, đặt Start = a, End = b, Step = (b - a)/10 hoặc 0.5 để đọc trực tiếp Max/Min không cần đạo hàm.",
+    "en": "For extrema on a closed interval $[a; b]$, open TABLE mode (MODE → 8), enter $f(x)$, set Start = a, End = b, and a fine Step (e.g. 0.5) to read Max and Min directly."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Mở chế độ TABLE và nhập hàm f(x)",
+        "en": "Open TABLE mode and input f(x)"
+      },
+      "explanation": {
+        "vi": "Bấm MODE → 8 để vào TABLE, xóa cũ bằng AC, sau đó nhập $X^3 - 3X^2 + 2$ (dùng SHIFT + x² để gõ mũ 3) rồi nhấn EXE.",
+        "en": "Press MODE → 8 for TABLE, clear with AC, enter $X^3 - 3X^2 + 2$ (SHIFT + x² gives cube), then press EXE."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_8", "KEY_AC",
+        "KEY_X", "KEY_SHIFT", "KEY_SQR",
+        "KEY_SUB", "KEY_3", "KEY_X", "KEY_SQR",
+        "KEY_ADD", "KEY_2", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Màn hình chuyển sang bước nhập Start?",
+        "en": "LCD advances to Start? prompt"
+      },
+      "verifyMode": "TABLE"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Thiết lập Start = 0, End = 3, Step = 0.5 và đọc Max/Min",
+        "en": "Set Start = 0, End = 3, Step = 0.5 and read Max/Min"
+      },
+      "explanation": {
+        "vi": "Nhập lần lượt Start = 0 (EXE), End = 3 (EXE), Step = 0.5 (EXE). Bảng giá trị cho thấy Max $M = 2$ (tại $x=0, 3$) và Min $m = -2$ (tại $x=2$). Vậy $M - m = 2 - (-2) = 4$.",
+        "en": "Enter Start = 0 (EXE), End = 3 (EXE), Step = 0.5 (EXE). The table reports Max $M = 2$ and Min $m = -2$, giving $M - m = 4$."
+      },
+      "expectedKeys": [
+        "KEY_0", "KEY_EXE",
+        "KEY_3", "KEY_EXE",
+        "KEY_0", "KEY_DOT", "KEY_5", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Max = 2, Min = -2 ⇒ M - m = 4 (Đáp án B)",
+        "en": "Max = 2, Min = -2 ⇒ M - m = 4 (Option B)"
+      },
+      "verifyOutputContains": "MAX:2|MIN:-2"
+    }
+  ]
+}

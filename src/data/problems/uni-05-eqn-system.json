@@ -1,0 +1,71 @@
+{
+  "id": "uni-05-eqn-system",
+  "level": "university",
+  "topicKey": "linear_algebra",
+  "topic": { "vi": "Đại số tuyến tính – Hệ PT", "en": "Linear Algebra – Linear Systems" },
+  "modeFocus": "EQN",
+  "title": {
+    "vi": "Giải nhanh hệ phương trình tuyến tính 3 ẩn trong chế độ EQN",
+    "en": "Solve a 3-Variable Linear System in EQN Mode"
+  },
+  "sourceTag": {
+    "vi": "Đại số tuyến tính / THPT",
+    "en": "University Linear Algebra / High School"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Giải hệ phương trình tuyến tính $\\begin{cases} x + y + z = 6 \\\\ 2x - y + z = 3 \\\\ x + 2y - z = 2 \\end{cases}$. Tính giá trị biểu thức $P = x + 2y + 3z$.",
+    "en": "Solve the linear system $\\begin{cases} x + y + z = 6 \\\\ 2x - y + z = 3 \\\\ x + 2y - z = 2 \\end{cases}$, then compute $P = x + 2y + 3z$."
+  },
+  "options": [
+    { "label": "A", "latex": "12" },
+    { "label": "B", "latex": "14" },
+    { "label": "C", "latex": "10" },
+    { "label": "D", "latex": "16" }
+  ],
+  "correctOption": "B",
+  "trickSummary": {
+    "vi": "Vào chế độ EQN (MODE → 9) → chọn hệ 3 ẩn (phím 2), nhập ma trận hệ số mở rộng theo từng phương trình để ra ngay bộ nghiệm $(x, y, z)$ trong vài giây.",
+    "en": "Enter EQN mode (MODE → 9) → choose 3-unknown simultaneous system (key 2), and enter the augmented matrix row-by-row to get $(x, y, z)$ instantly."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Mở EQN và chọn Hệ phương trình 3 ẩn (MODE → 9 → 2)",
+        "en": "Open EQN and select 3-Unknown Linear System (MODE → 9 → 2)"
+      },
+      "explanation": {
+        "vi": "Bấm MODE → 9 để vào ứng dụng Phương trình, sau đó bấm 2 để chọn Hệ phương trình bậc nhất 3 ẩn.",
+        "en": "Press MODE → 9 for Equation mode, then press 2 for the 3-unknown simultaneous linear system solver."
+      },
+      "expectedKeys": ["KEY_MODE", "KEY_9", "KEY_2"],
+      "expectedResultHint": {
+        "vi": "Hiển thị bảng nhập 12 hệ số (3 phương trình × 4 cột)",
+        "en": "Displays 3×4 coefficient entry grid"
+      },
+      "verifyMode": "EQN"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Nhập 12 hệ số của 3 phương trình và xem nghiệm",
+        "en": "Enter all 12 coefficients and view the solution"
+      },
+      "explanation": {
+        "vi": "Nhập lần lượt từng hàng kèm phím EXE: Hàng 1 (1, 1, 1, 6), Hàng 2 (2, -1, 1, 3), Hàng 3 (1, 2, -1, 2). Máy trả về $x=1, y=2, z=3 \\Rightarrow P = 1 + 4 + 9 = 14$.",
+        "en": "Enter each row with EXE: Row 1 (1, 1, 1, 6), Row 2 (2, -1, 1, 3), Row 3 (1, 2, -1, 2). Solution is $x=1, y=2, z=3 \\Rightarrow P = 14$."
+      },
+      "expectedKeys": [
+        "KEY_1", "KEY_EXE", "KEY_1", "KEY_EXE", "KEY_1", "KEY_EXE", "KEY_6", "KEY_EXE",
+        "KEY_2", "KEY_EXE", "KEY_NEG", "KEY_1", "KEY_EXE", "KEY_1", "KEY_EXE", "KEY_3", "KEY_EXE",
+        "KEY_1", "KEY_EXE", "KEY_2", "KEY_EXE", "KEY_NEG", "KEY_1", "KEY_EXE", "KEY_2", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "x = 1, y = 2, z = 3 ⇒ P = 14 (Đáp án B)",
+        "en": "x = 1, y = 2, z = 3 ⇒ P = 14 (Option B)"
+      },
+      "verifyOutputContains": "x = 1 | y = 2 | z = 3"
+    }
+  ]
+}

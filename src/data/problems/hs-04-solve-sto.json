@@ -1,0 +1,75 @@
+{
+  "id": "hs-04-solve-sto",
+  "level": "high_school",
+  "topicKey": "exp_log",
+  "topic": { "vi": "Mũ – Logarit", "en": "Exponentials & Logarithms" },
+  "modeFocus": "COMP",
+  "title": {
+    "vi": "Dùng SOLVE kết hợp STO A giải phương trình siêu việt",
+    "en": "Solve Transcendental Equations with SOLVE + STO A"
+  },
+  "sourceTag": {
+    "vi": "Dạng đề thi THPT QG",
+    "en": "National High School Exam Pattern"
+  },
+  "difficulty": "intermediate",
+  "statementLatex": {
+    "vi": "Gọi $x_0$ là nghiệm thực duy nhất của phương trình $2^x + x = 5$. Giá trị của biểu thức $T = x_0^2 + 2x_0$ gần nhất với số nào sau đây?",
+    "en": "Let $x_0$ be the unique real root of $2^x + x = 5$. Which value is closest to $T = x_0^2 + 2x_0$?"
+  },
+  "options": [
+    { "label": "A", "latex": "5.12" },
+    { "label": "B", "latex": "6.37" },
+    { "label": "C", "latex": "7.45" },
+    { "label": "D", "latex": "4.89" }
+  ],
+  "correctOption": "B",
+  "trickSummary": {
+    "vi": "Phương trình trộn hàm mũ và đa thức ($2^x + x = 5$) không giải đại số sơ cấp được. Dùng SOLVE dò nghiệm $x_0$, bấm STO → A để lưu trọn độ chính xác rồi thế A vào biểu thức cần tính.",
+    "en": "Mixed exponential–polynomial equations cannot be solved algebraically. Use SOLVE to obtain $x_0$ to full precision, store it via STO → A, and evaluate the target expression using A."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Nhập phương trình 2^X + X = 5 và bấm SOLVE",
+        "en": "Enter 2^X + X = 5 and run SOLVE"
+      },
+      "explanation": {
+        "vi": "Vào COMP (MODE → 1), nhập $2^X + X = 5$ (chú ý thoát mũ bằng →), rồi nhấn SOLVE, nhập giá trị khởi tạo $X_0 = 1$ và nhấn EXE.",
+        "en": "In COMP mode (MODE → 1), type $2^X + X = 5$ (press → to exit exponent), press SOLVE, enter initial guess $X_0 = 1$, and press EXE."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_1", "KEY_AC",
+        "KEY_2", "KEY_POW", "KEY_X", "KEY_RIGHT",
+        "KEY_ADD", "KEY_X", "KEY_EQ", "KEY_5",
+        "KEY_SOLVE", "KEY_1", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Máy tìm ra X ≈ 1.71562073...",
+        "en": "Solver returns X ≈ 1.71562073..."
+      },
+      "verifyOutputContains": "1.7156"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Lưu nghiệm vào biến A (STO A) và tính T = A² + 2A",
+        "en": "Store root into A (STO A) and evaluate A² + 2A"
+      },
+      "explanation": {
+        "vi": "Bấm STO → A để lưu nghiệm không mất chữ số thập phân, nhấn AC rồi tính $A^2 + 2A$ và nhấn EXE.",
+        "en": "Press STO → A to save full precision, clear with AC, compute $A^2 + 2A$, and press EXE."
+      },
+      "expectedKeys": [
+        "KEY_STO", "KEY_A", "KEY_AC",
+        "KEY_A", "KEY_SQR", "KEY_ADD", "KEY_2", "KEY_A", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Kết quả: 6.374596... → Gần nhất là 6.37 (Đáp án B)",
+        "en": "Result: 6.374596... → Closest to 6.37 (Option B)"
+      },
+      "verifyOutputContains": "6.374"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "id": "uni-04-dist-normal",
+  "level": "university",
+  "topicKey": "probability_stats",
+  "topic": { "vi": "Xác suất Thống kê – Phân phối", "en": "Probability & Statistics – Distributions" },
+  "modeFocus": "DIST",
+  "title": {
+    "vi": "Tính xác suất phân phối chuẩn N(μ, σ²) trong chế độ DIST",
+    "en": "Compute Normal Distribution Probability in DIST Mode"
+  },
+  "sourceTag": {
+    "vi": "Xác suất Thống kê – Đại học",
+    "en": "University Probability & Statistics"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Cho biến ngẫu nhiên chuẩn tắc $Z \\sim N(0, 1^2)$. Xác suất $P(-1.96 \\le Z \\le 1.96)$ bằng xấp xỉ bao nhiêu?",
+    "en": "Let $Z \\sim N(0, 1^2)$ be a standard normal random variable. What is the approximate probability $P(-1.96 \\le Z \\le 1.96)$?"
+  },
+  "options": [
+    { "label": "A", "latex": "0.6827" },
+    { "label": "B", "latex": "0.9000" },
+    { "label": "C", "latex": "0.9500" },
+    { "label": "D", "latex": "0.9973" }
+  ],
+  "correctOption": "C",
+  "trickSummary": {
+    "vi": "Không cần tra bảng Laplace giấy! Vào chế độ DIST (MODE → 7) → chọn Normal CD (phím 2), nhập Lower, Upper, σ, μ để máy tính trực tiếp xác suất tích lũy $P(a \\le X \\le b)$.",
+    "en": "Skip paper Z-tables! Open DIST mode (MODE → 7) → select Normal CD (key 2), enter Lower, Upper, σ, μ to compute cumulative probability $P(a \\le X \\le b)$ directly."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Mở chế độ DIST và chọn Normal CD (phím 2)",
+        "en": "Open DIST mode and choose Normal CD (key 2)"
+      },
+      "explanation": {
+        "vi": "Bấm MODE → 7 để mở ứng dụng Phân phối xác suất, sau đó bấm 2 để chọn Normal CD (Phân phối chuẩn tích lũy).",
+        "en": "Press MODE → 7 to open Distribution mode, then press 2 for Normal CD (Cumulative Normal Distribution)."
+      },
+      "expectedKeys": ["KEY_MODE", "KEY_7", "KEY_2"],
+      "expectedResultHint": {
+        "vi": "Mở bảng tham số Normal CD (mặc định Lower=-1.96, Upper=1.96, σ=1, μ=0)",
+        "en": "Normal CD parameter screen opens (defaults: Lower=-1.96, Upper=1.96, σ=1, μ=0)"
+      },
+      "verifyMode": "DIST"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Xác nhận lần lượt 4 tham số bằng EXE để tính xác suất",
+        "en": "Confirm all 4 parameters with EXE to compute probability"
+      },
+      "explanation": {
+        "vi": "Vì 4 tham số chuẩn (-1.96, 1.96, σ=1, μ=0) đã khớp đề bài, bấm EXE 4 lần liên tiếp để duyệt qua từng ô và tính kết quả ngay lập tức.",
+        "en": "With (-1.96, 1.96, σ=1, μ=0) already matching the problem, press EXE four times to step through and compute the exact probability."
+      },
+      "expectedKeys": ["KEY_EXE", "KEY_EXE", "KEY_EXE", "KEY_EXE"],
+      "expectedResultHint": {
+        "vi": "P = 0.950004... ≈ 0.9500 (Đáp án C)",
+        "en": "P = 0.950004... ≈ 0.9500 (Option C)"
+      },
+      "verifyOutputContains": "0.9500"
+    }
+  ]
+}

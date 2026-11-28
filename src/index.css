@@ -1,0 +1,149 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@layer base {
+  :root {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  /* Dark Industrial Theme (Default — Matte Charcoal + Precision Orange) */
+  html.dark {
+    --bg-app: #0d0e10;
+    --bg-panel: #15171a;
+    --bg-panel-elevated: #1c1f24;
+    --border-subtle: #272b33;
+    --border-strong: #373c47;
+    --text-primary: #f1f3f5;
+    --text-secondary: #9aa3b2;
+    --text-muted: #697282;
+
+    --chassis-bg: #17191d;
+    --chassis-border: #2e333d;
+    --chassis-inset: #101215;
+
+    --lcd-bg: #0f1614;
+    --lcd-grid: rgba(148, 210, 189, 0.045);
+    --lcd-border: #24302d;
+    --lcd-text: #e6f4ee;
+    --lcd-text-dim: #7ea398;
+    --lcd-accent: #f97316;
+
+    --key-num-bg: #262a32;
+    --key-num-hover: #303540;
+    --key-num-text: #f8fafc;
+    --key-fn-bg: #1c2026;
+    --key-fn-hover: #252a33;
+    --key-fn-text: #d7dde8;
+    --key-op-bg: #2e333e;
+    --key-op-hover: #39404d;
+    --key-border: #3a404c;
+    --key-shadow: #090a0c;
+
+    --accent-orange: #f97316;
+    --accent-orange-hover: #fb923c;
+    --accent-amber: #eab308;
+    --accent-coral: #ef4444;
+  }
+
+  /* Light Braun Theme (Warm Matte Aluminum + Dieter Rams Discipline) */
+  html.light {
+    --bg-app: #eeece6;
+    --bg-panel: #f7f6f2;
+    --bg-panel-elevated: #ffffff;
+    --border-subtle: #d8d4ca;
+    --border-strong: #bcb6a8;
+    --text-primary: #18181b;
+    --text-secondary: #52525b;
+    --text-muted: #78756e;
+
+    --chassis-bg: #e5e2da;
+    --chassis-border: #c2bdb1;
+    --chassis-inset: #d6d2c8;
+
+    --lcd-bg: #d9e1d5;
+    --lcd-grid: rgba(20, 35, 25, 0.055);
+    --lcd-border: #9ca89a;
+    --lcd-text: #142119;
+    --lcd-text-dim: #465d4f;
+    --lcd-accent: #ea580c;
+
+    --key-num-bg: #f8f7f3;
+    --key-num-hover: #ffffff;
+    --key-num-text: #18181b;
+    --key-fn-bg: #2d2f34;
+    --key-fn-hover: #3b3e45;
+    --key-fn-text: #f4f4f5;
+    --key-op-bg: #d7d3c8;
+    --key-op-hover: #ccc7ba;
+    --key-border: #b8b2a5;
+    --key-shadow: #a6a092;
+
+    --accent-orange: #ea580c;
+    --accent-orange-hover: #f97316;
+    --accent-amber: #ca8a04;
+    --accent-coral: #dc2626;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+.lcd-dot-matrix {
+  background-color: var(--lcd-bg);
+  background-image:
+    linear-gradient(to right, var(--lcd-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--lcd-grid) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+.keycap {
+  position: relative;
+  border-radius: 6px;
+  border: 1px solid var(--key-border);
+  box-shadow: 0 2px 0 var(--key-shadow);
+  transition: transform 65ms ease, box-shadow 65ms ease, background-color 110ms ease, border-color 110ms ease;
+  user-select: none;
+}
+
+.keycap:active,
+.keycap-pressed {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--key-shadow);
+}
+
+@keyframes key-guide-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px #f97316, 0 0 14px rgba(249, 115, 22, 0.75);
+  }
+  50% {
+    box-shadow: 0 0 0 4px #fb923c, 0 0 22px rgba(249, 115, 22, 0.95);
+  }
+}
+
+.keycap-guided {
+  border-color: #fb923c !important;
+  animation: key-guide-pulse 1.15s ease-in-out infinite;
+  z-index: 10;
+}
+
+/* Clean scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}

@@ -1,0 +1,73 @@
+{
+  "id": "hs-01-calc-log",
+  "level": "high_school",
+  "topicKey": "exp_log",
+  "topic": { "vi": "Mũ – Logarit", "en": "Exponentials & Logarithms" },
+  "modeFocus": "COMP",
+  "title": {
+    "vi": "Dùng CALC rút gọn nhanh biểu thức Mũ – Logarit",
+    "en": "Simplify Exponential–Logarithmic Expressions with CALC"
+  },
+  "sourceTag": {
+    "vi": "Dạng đề thi THPT QG",
+    "en": "National High School Exam Pattern"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Với mọi số thực dương $x > 0$, rút gọn biểu thức $P(x) = \\sqrt{x} \\cdot \\sqrt{x} + \\log_2(4x) - \\log_2(x)$.",
+    "en": "For every positive real number $x > 0$, simplify the expression $P(x) = \\sqrt{x} \\cdot \\sqrt{x} + \\log_2(4x) - \\log_2(x)$."
+  },
+  "options": [
+    { "label": "A", "latex": "P(x) = x + 4" },
+    { "label": "B", "latex": "P(x) = x + 2" },
+    { "label": "C", "latex": "P(x) = 2x + 2" },
+    { "label": "D", "latex": "P(x) = x - 2" }
+  ],
+  "correctOption": "B",
+  "trickSummary": {
+    "vi": "Khi đề yêu cầu rút gọn biểu thức đúng với mọi $x > 0$, nhập nguyên biểu thức vào chế độ COMP rồi dùng phím CALC gán một giá trị cụ thể (ví dụ $x = 3$) và đối chiếu ngay với 4 đáp án.",
+    "en": "Whenever an identity holds for all $x > 0$, enter the expression in COMP mode, press CALC with a clean test value (e.g., $x = 3$), and compare the output against the four choices."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Vào chế độ COMP và nhập biểu thức P(x)",
+        "en": "Enter COMP mode and type P(x)"
+      },
+      "explanation": {
+        "vi": "Chọn chế độ Tính toán (MODE → 1), xóa màn hình bằng AC rồi nhập $\\sqrt{X}\\cdot\\sqrt{X} + \\log_2(4X) - \\log_2(X)$. Lưu ý bấm phím mũi tên phải (→) để thoát khỏi căn hoặc chuyển ô trong $\\log_a(b)$.",
+        "en": "Switch to Calculate mode (MODE → 1), clear with AC, and type $\\sqrt{X}\\cdot\\sqrt{X} + \\log_2(4X) - \\log_2(X)$. Use the Right Arrow (→) to advance slots inside $\\log_a(b)$ and close roots."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_1", "KEY_AC",
+        "KEY_SQRT", "KEY_X", "KEY_RIGHT",
+        "KEY_MUL", "KEY_SQRT", "KEY_X", "KEY_RIGHT",
+        "KEY_ADD", "KEY_LOGBASE", "KEY_2", "KEY_RIGHT", "KEY_4", "KEY_X", "KEY_RIGHT",
+        "KEY_SUB", "KEY_LOGBASE", "KEY_2", "KEY_RIGHT", "KEY_X", "KEY_RIGHT"
+      ],
+      "expectedResultHint": {
+        "vi": "Màn hình hiển thị: √(X)×√(X) + log₂(4X) - log₂(X)",
+        "en": "LCD shows: √(X)×√(X) + log₂(4X) - log₂(X)"
+      },
+      "verifyMode": "COMP"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Bấm CALC tại x = 3 và so đáp án",
+        "en": "Press CALC at x = 3 and match options"
+      },
+      "explanation": {
+        "vi": "Nhấn CALC, nhập 3 rồi nhấn EXE. Máy trả về 5. Thay $x = 3$ vào các đáp án: chỉ có đáp án B ($x + 2 = 3 + 2 = 5$) khớp hoàn toàn.",
+        "en": "Press CALC, enter 3, and press EXE. The calculator returns 5. Substituting $x = 3$ into the options uniquely matches choice B ($x + 2 = 5$)."
+      },
+      "expectedKeys": ["KEY_CALC", "KEY_3", "KEY_EXE"],
+      "expectedResultHint": {
+        "vi": "Kết quả: 5 → Khớp duy nhất đáp án B (3 + 2 = 5)",
+        "en": "Result: 5 → Uniquely matches option B (3 + 2 = 5)"
+      },
+      "verifyOutputContains": "5"
+    }
+  ]
+}

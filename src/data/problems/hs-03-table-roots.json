@@ -1,0 +1,76 @@
+{
+  "id": "hs-03-table-roots",
+  "level": "high_school",
+  "topicKey": "functions",
+  "topic": { "vi": "Hàm số", "en": "Functions" },
+  "modeFocus": "TABLE",
+  "title": {
+    "vi": "Dùng TABLE đếm số nghiệm thực qua số lần đổi dấu",
+    "en": "Count Real Roots via Sign Changes in TABLE Mode"
+  },
+  "sourceTag": {
+    "vi": "Đề luyện tập tổng hợp",
+    "en": "Practice Problem Set"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Phương trình $x^3 - 3x + 1 = 0$ có bao nhiêu nghiệm thực phân biệt trên đoạn $[-2; 2]$?",
+    "en": "How many distinct real roots does the equation $x^3 - 3x + 1 = 0$ have on the interval $[-2; 2]$?"
+  },
+  "options": [
+    { "label": "A", "latex": "1" },
+    { "label": "B", "latex": "2" },
+    { "label": "C", "latex": "3" },
+    { "label": "D", "latex": "0" }
+  ],
+  "correctOption": "C",
+  "trickSummary": {
+    "vi": "Với hàm liên tục $f(x)$, mỗi lần giá trị $f(x)$ đổi dấu từ âm sang dương hoặc ngược lại giữa 2 dòng liên tiếp trong TABLE tương ứng ít nhất 1 nghiệm thực theo định lý giá trị trung gian.",
+    "en": "For a continuous function $f(x)$, each sign change between consecutive rows in TABLE guarantees a real root inside that sub-interval by the Intermediate Value Theorem."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Mở TABLE và nhập vế trái f(x) = X³ - 3X + 1",
+        "en": "Open TABLE and input f(x) = X³ - 3X + 1"
+      },
+      "explanation": {
+        "vi": "Bấm MODE → 8, xóa cũ bằng AC, nhập $X^3 - 3X + 1$ rồi bấm EXE.",
+        "en": "Press MODE → 8, clear with AC, input $X^3 - 3X + 1$, and press EXE."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_8", "KEY_AC",
+        "KEY_X", "KEY_SHIFT", "KEY_SQR",
+        "KEY_SUB", "KEY_3", "KEY_X",
+        "KEY_ADD", "KEY_1", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Sẵn sàng nhập khoảng quét [Start; End]",
+        "en": "Ready to configure scan interval [Start; End]"
+      },
+      "verifyMode": "TABLE"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Quét từ -2 đến 2 với bước nhảy 0.5",
+        "en": "Scan from -2 to 2 with Step = 0.5"
+      },
+      "explanation": {
+        "vi": "Nhập Start = -2 (EXE), End = 2 (EXE), Step = 0.5 (EXE). Quan sát chỉ báo đổi dấu: $f(x)$ đổi dấu đúng 3 lần trên $[-2; 2]$ ⇒ có 3 nghiệm thực phân biệt.",
+        "en": "Enter Start = -2 (EXE), End = 2 (EXE), Step = 0.5 (EXE). The table detects exactly 3 sign changes ⇒ 3 distinct real roots."
+      },
+      "expectedKeys": [
+        "KEY_NEG", "KEY_2", "KEY_EXE",
+        "KEY_2", "KEY_EXE",
+        "KEY_0", "KEY_DOT", "KEY_5", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Phát hiện 3 lần đổi dấu ⇒ 3 nghiệm thực (Đáp án C)",
+        "en": "3 sign changes detected ⇒ 3 real roots (Option C)"
+      },
+      "verifyOutputContains": "SIGNS:3"
+    }
+  ]
+}

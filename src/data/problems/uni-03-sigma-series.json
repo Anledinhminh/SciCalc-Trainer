@@ -1,0 +1,57 @@
+{
+  "id": "uni-03-sigma-series",
+  "level": "university",
+  "topicKey": "calculus_series",
+  "topic": { "vi": "Giải tích 2 – Chuỗi số", "en": "Calculus II – Series" },
+  "modeFocus": "COMP",
+  "title": {
+    "vi": "Tính tổng riêng phần chuỗi số bằng phím Tổng Σ",
+    "en": "Evaluate Partial Sums of Series using the Sigma (Σ) Key"
+  },
+  "sourceTag": {
+    "vi": "Toán cao cấp A2 – Đại học",
+    "en": "University Calculus II"
+  },
+  "difficulty": "intermediate",
+  "statementLatex": {
+    "vi": "Tính giá trị chính xác của tổng riêng phần thứ 10 của chuỗi số: $\\displaystyle S_{10} = \\sum_{k=1}^{10} \\frac{1}{k(k+1)}$.",
+    "en": "Find the exact value of the 10th partial sum: $\\displaystyle S_{10} = \\sum_{k=1}^{10} \\frac{1}{k(k+1)}$."
+  },
+  "options": [
+    { "label": "A", "latex": "\\frac{9}{10}" },
+    { "label": "B", "latex": "\\frac{10}{11}" },
+    { "label": "C", "latex": "\\frac{11}{12}" },
+    { "label": "D", "latex": "\\frac{10}{9}" }
+  ],
+  "correctOption": "B",
+  "trickSummary": {
+    "vi": "Dùng phím tổng $\\sum$ ngay trong chế độ COMP để tính tổng riêng phần $S_N$ và kiểm tra ngay đáp án dạng phân số rút gọn (bật S⇔D nếu cần đối chiếu thập phân).",
+    "en": "Use the $\\sum$ key directly in COMP mode to evaluate partial sums $S_N$ and get reduced rational fractions instantly."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Nhập công thức tổng Σ từ X = 1 đến 10 và nhấn EXE",
+        "en": "Enter the Σ summation from X = 1 to 10 and press EXE"
+      },
+      "explanation": {
+        "vi": "Vào COMP (MODE → 1), xóa AC, bấm phím $\\sum$, nhập phân thức $\\frac{1}{X(X+1)}$, dùng phím → chuyển sang cận dưới $1$, bấm → chuyển sang cận trên $10$, bấm → đóng tổng rồi nhấn EXE.",
+        "en": "In COMP (MODE → 1), clear with AC, press $\\sum$, enter $\\frac{1}{X(X+1)}$, use → to fill lower bound $1$, → for upper bound $10$, → to close, and press EXE."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_1", "KEY_AC",
+        "KEY_SIGMA",
+        "KEY_FRAC", "KEY_1", "KEY_RIGHT", "KEY_X", "KEY_LPAREN", "KEY_X", "KEY_ADD", "KEY_1", "KEY_RPAREN", "KEY_RIGHT",
+        "KEY_RIGHT", "KEY_1", "KEY_RIGHT", "KEY_1", "KEY_0", "KEY_RIGHT",
+        "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Kết quả: 10/11 ≈ 0.90909 (Đáp án B)",
+        "en": "Result: 10/11 ≈ 0.90909 (Option B)"
+      },
+      "verifyMode": "COMP",
+      "verifyOutputContains": "0.90909"
+    }
+  ]
+}

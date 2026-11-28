@@ -1,0 +1,73 @@
+{
+  "id": "uni-01-limit-calc",
+  "level": "university",
+  "topicKey": "calculus_limits",
+  "topic": { "vi": "Giải tích 1 – Giới hạn", "en": "Calculus I – Limits" },
+  "modeFocus": "COMP",
+  "title": {
+    "vi": "Tính nhanh giới hạn dạng vô định 0/0 bằng phím CALC",
+    "en": "Evaluate 0/0 Indeterminate Limits via CALC"
+  },
+  "sourceTag": {
+    "vi": "Toán cao cấp A1 – Đại học",
+    "en": "University Calculus I"
+  },
+  "difficulty": "basic",
+  "statementLatex": {
+    "vi": "Tính giới hạn sau (với $x$ tính theo đơn vị Radian): $\\displaystyle L = \\lim_{x \\to 0} \\frac{\\sin(3x)}{x}$.",
+    "en": "Evaluate the following limit (with $x$ in Radians): $\\displaystyle L = \\lim_{x \\to 0} \\frac{\\sin(3x)}{x}$."
+  },
+  "options": [
+    { "label": "A", "latex": "L = 1" },
+    { "label": "B", "latex": "L = \\frac{1}{3}" },
+    { "label": "C", "latex": "L = 3" },
+    { "label": "D", "latex": "L = 0" }
+  ],
+  "correctOption": "C",
+  "trickSummary": {
+    "vi": "Để kiểm tra giới hạn $\\lim_{x \\to x_0} f(x)$ bằng máy tính: đảm bảo máy đang ở chế độ RAD (nếu có lượng giác), nhập $f(x)$ rồi bấm CALC tại $x = x_0 + 10^{-4}$ (hoặc $10^{-6}$).",
+    "en": "To verify $\\lim_{x \\to x_0} f(x)$ numerically: ensure RAD angle mode for trig functions, type $f(x)$, and press CALC at $x = x_0 + 10^{-4}$ (or $10^{-6}$)."
+  },
+  "steps": [
+    {
+      "stepNumber": 1,
+      "title": {
+        "vi": "Nhập hàm số sin(3X)/X trong chế độ COMP (RAD)",
+        "en": "Enter sin(3X)/X in COMP mode (RAD)"
+      },
+      "explanation": {
+        "vi": "Vào COMP (MODE → 1), xóa màn hình AC rồi nhập phân thức $\\frac{\\sin(3X)}{X}$. Bấm → lần 1 để đóng sin(3X), bấm → lần 2 để xuống mẫu, nhập X rồi → đóng phân thức.",
+        "en": "Switch to COMP (MODE → 1), clear with AC, and enter $\\frac{\\sin(3X)}{X}$. Press → once to close sin(3X), → again to move to denominator, type X, and → to finish."
+      },
+      "expectedKeys": [
+        "KEY_MODE", "KEY_1", "KEY_AC",
+        "KEY_FRAC", "KEY_SIN", "KEY_3", "KEY_X", "KEY_RIGHT", "KEY_RIGHT",
+        "KEY_X", "KEY_RIGHT"
+      ],
+      "expectedResultHint": {
+        "vi": "Màn hình hiển thị phân thức sin(3X)/X",
+        "en": "LCD displays fraction sin(3X)/X"
+      },
+      "verifyMode": "COMP"
+    },
+    {
+      "stepNumber": 2,
+      "title": {
+        "vi": "Bấm CALC tại X = 0.0001 để đọc giới hạn",
+        "en": "Press CALC at X = 0.0001 to read the limit"
+      },
+      "explanation": {
+        "vi": "Bấm CALC, nhập 0.0001 rồi bấm EXE. Máy cho 2.999999955, hội tụ rất sát về 3 ⇒ $L = 3$.",
+        "en": "Press CALC, input 0.0001, and press EXE. Output is 2.999999955, converging cleanly to 3 ⇒ $L = 3$."
+      },
+      "expectedKeys": [
+        "KEY_CALC", "KEY_0", "KEY_DOT", "KEY_0", "KEY_0", "KEY_0", "KEY_1", "KEY_EXE"
+      ],
+      "expectedResultHint": {
+        "vi": "Kết quả: 2.999999955 ≈ 3 (Đáp án C)",
+        "en": "Result: 2.999999955 ≈ 3 (Option C)"
+      },
+      "verifyOutputContains": "2.99999"
+    }
+  ]
+}
