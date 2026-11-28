@@ -23,6 +23,7 @@ import {
   solveRatio,
   evaluateVerify,
   primeFactorize,
+  formatNumber,
   DEFAULT_VARIABLES,
   SCIENTIFIC_CONSTANTS,
   UNIT_CONVERSIONS,
@@ -227,10 +228,16 @@ describe('9. SPREADSHEET, RATIO, VERIFY & Constants/Units', () => {
     expect(evaled['B1']).toBe(88);
   });
 
-  it('solves ratios, verifies inequalities, and includes 47 constants + 40 unit conversions', () => {
+  it('solves ratios, verifies inequalities, formats tiny CODATA constants accurately, and includes 47 constants + 40 unit conversions', () => {
     expect(solveRatio('X', 3, 4, 9).value).toBeCloseTo(12, 10);
     expect(evaluateVerify('sqrt(2) + sqrt(3)', '<', 'sqrt(10)').verdict).toBe(true);
     expect(SCIENTIFIC_CONSTANTS.length).toBe(47);
     expect(UNIT_CONVERSIONS.length).toBe(40);
+
+    // Regression check: tiny physical constants must format in scientific notation, NEVER as "0"
+    const planck = SCIENTIFIC_CONSTANTS.find((c) => c.code === 'h')!;
+    const electronMass = SCIENTIFIC_CONSTANTS.find((c) => c.code === 'me')!;
+    expect(formatNumber(planck.value, 6)).toContain('6.62607×10^-34');
+    expect(formatNumber(electronMass.value, 6)).toContain('9.10938×10^-31');
   });
 });

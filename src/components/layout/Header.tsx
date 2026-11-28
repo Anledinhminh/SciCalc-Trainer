@@ -12,7 +12,7 @@ export const Header: React.FC = () => {
     <header
       className="sticky top-0 z-30 border-b backdrop-blur-md"
       style={{
-        backgroundColor: theme === 'dark' ? 'rgba(13,14,16,0.88)' : 'rgba(238,236,230,0.9)',
+        backgroundColor: theme === 'dark' ? 'rgba(13,14,16,0.92)' : 'rgba(238,236,230,0.94)',
         borderColor: 'var(--border-subtle)',
       }}
     >
@@ -39,8 +39,11 @@ export const Header: React.FC = () => {
           <div className="min-w-0">
             <div className="font-mono-tech font-bold text-sm tracking-tight flex items-center gap-1.5">
               <span>{dict.appName}</span>
-              <span className="hidden sm:inline-block px-1.5 py-0.2 rounded text-[9px] border opacity-70" style={{ borderColor: 'var(--border-strong)' }}>
-                MIT OPEN-SOURCE
+              <span
+                className="hidden sm:inline-block px-1.5 py-0.5 rounded text-[9px] border opacity-75"
+                style={{ borderColor: 'var(--border-strong)' }}
+              >
+                {dict.openSourceBadge}
               </span>
             </div>
             <p className="text-[11px] opacity-65 truncate hidden md:block">{dict.tagline}</p>
@@ -48,7 +51,7 @@ export const Header: React.FC = () => {
         </div>
 
         {/* Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Guided vs Sandbox Switch */}
           <div
             className="inline-flex rounded-lg border p-0.5 text-xs"
@@ -57,21 +60,27 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={() => setSandboxMode(false)}
+              aria-label={dict.guidedMode}
+              aria-pressed={!sandboxMode}
+              title={dict.guidedMode}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
                 !sandboxMode ? 'bg-orange-500 text-white' : 'opacity-70 hover:opacity-100'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
+              <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{dict.guidedMode}</span>
             </button>
             <button
               type="button"
               onClick={() => setSandboxMode(true)}
+              aria-label={dict.sandboxMode}
+              aria-pressed={sandboxMode}
+              title={dict.sandboxMode}
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-medium transition cursor-pointer ${
                 sandboxMode ? 'bg-orange-500 text-white' : 'opacity-70 hover:opacity-100'
               }`}
             >
-              <CalcIcon className="w-3.5 h-3.5" />
+              <CalcIcon className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{dict.sandboxMode}</span>
             </button>
           </div>
@@ -80,11 +89,12 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={() => setLocale(locale === 'vi' ? 'en' : 'vi')}
+            aria-label={dict.switchLanguage}
+            title={dict.switchLanguage}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-mono-tech font-bold cursor-pointer hover:border-orange-500/60"
             style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
-            title="Switch Vietnamese / English"
           >
-            <Languages className="w-3.5 h-3.5 text-orange-500" />
+            <Languages className="w-3.5 h-3.5 text-orange-500" aria-hidden="true" />
             {locale.toUpperCase()}
           </button>
 
@@ -92,14 +102,15 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={toggleTheme}
+            aria-label={theme === 'dark' ? dict.switchToLight : dict.switchToDark}
+            title={theme === 'dark' ? dict.switchToLight : dict.switchToDark}
             className="p-1.5 rounded-lg border cursor-pointer hover:border-orange-500/60"
             style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-subtle)' }}
-            title={theme === 'dark' ? 'Switch to Light Braun' : 'Switch to Dark Industrial'}
           >
             {theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-amber-400" />
+              <Sun className="w-4 h-4 text-amber-400" aria-hidden="true" />
             ) : (
-              <Moon className="w-4 h-4 text-zinc-700" />
+              <Moon className="w-4 h-4 text-zinc-700" aria-hidden="true" />
             )}
           </button>
         </div>

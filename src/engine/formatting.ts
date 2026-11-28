@@ -5,14 +5,18 @@ export function cleanZero(n: number): number {
   return Math.abs(n) < 1e-12 ? 0 : n;
 }
 
+function normalizeSignedZero(n: number): number {
+  return Object.is(n, -0) || n === 0 ? 0 : n;
+}
+
 export function formatNumber(n: number, maxSig = 10): string {
   if (Number.isNaN(n)) return 'Math ERROR';
   if (!Number.isFinite(n)) return n > 0 ? '∞' : '-∞';
-  const cleaned = cleanZero(n);
+  const cleaned = normalizeSignedZero(n);
   if (cleaned === 0) return '0';
 
   const abs = Math.abs(cleaned);
-  if (abs >= 1e10 || (abs > 0 && abs < 1e-7)) {
+  if (abs >= 1e10 || (abs > 0 && abs < 1e-6)) {
     const expStr = cleaned.toExponential(Math.min(maxSig - 1, 7));
     const [mantissa, exponent] = expStr.split('e');
     const cleanMantissa = mantissa.replace(/\.?0+$/, '');
@@ -27,11 +31,11 @@ export function formatNumber(n: number, maxSig = 10): string {
 export function formatNumberLatex(n: number, maxSig = 10): string {
   if (Number.isNaN(n)) return '\\text{Math ERROR}';
   if (!Number.isFinite(n)) return n > 0 ? '+\\infty' : '-\\infty';
-  const cleaned = cleanZero(n);
+  const cleaned = normalizeSignedZero(n);
   if (cleaned === 0) return '0';
 
   const abs = Math.abs(cleaned);
-  if (abs >= 1e10 || (abs > 0 && abs < 1e-7)) {
+  if (abs >= 1e10 || (abs > 0 && abs < 1e-6)) {
     const expStr = cleaned.toExponential(Math.min(maxSig - 1, 7));
     const [mantissa, exponent] = expStr.split('e');
     const cleanMantissa = mantissa.replace(/\.?0+$/, '');

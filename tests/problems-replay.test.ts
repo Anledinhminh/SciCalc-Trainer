@@ -69,6 +69,11 @@ describe('Automated Keystroke Replay Verification for All 12 JSON Problems', () 
           expect(actual).toContain(step.verifyOutputContains);
         }
       }
+
+      // Verify CALC & SOLVE problems record calculation history
+      if (problem.id === 'hs-01-calc-log' || problem.id === 'hs-04-solve-sto') {
+        expect(useCalculatorStore.getState().history.length).toBeGreaterThan(0);
+      }
     });
   }
 });

@@ -121,14 +121,15 @@ export const Keypad: React.FC<KeypadProps> = ({
   const renderKey = (k: KeyDef, compact = false) => {
     const isGuided = highlightedKeyId === k.id;
     const isPressed = pressedKeyId === k.id;
+    const isBig = k.variant === 'num' || k.variant === 'accent' || k.variant === 'danger';
     return (
       <div key={k.id} className="flex flex-col items-center">
         {k.shiftLabel ? (
-          <span className="text-[9px] font-mono-tech leading-none mb-0.5 text-amber-500 font-semibold select-none">
+          <span className="text-[8.5px] font-mono-tech leading-none mb-0.5 text-amber-500 font-semibold select-none">
             {k.shiftLabel}
           </span>
         ) : (
-          !compact && <span className="h-[11px]" />
+          !compact && <span className="h-[10px]" />
         )}
         <button
           type="button"
@@ -136,7 +137,7 @@ export const Keypad: React.FC<KeypadProps> = ({
           onClick={() => onKeyPress(k.id)}
           style={getButtonStyle(k.variant)}
           className={`keycap w-full font-mono-tech font-semibold cursor-pointer flex items-center justify-center ${
-            compact ? 'h-7 text-[11px]' : k.variant === 'num' || k.variant === 'accent' || k.variant === 'danger' ? 'h-10 text-sm' : 'h-8 text-xs'
+            compact ? 'h-6 text-[10.5px]' : isBig ? 'h-8 text-sm' : 'h-[26px] text-[11px]'
           } ${isGuided ? 'keycap-guided' : ''} ${isPressed ? 'keycap-pressed' : ''}`}
         >
           {k.label}
@@ -145,16 +146,17 @@ export const Keypad: React.FC<KeypadProps> = ({
     );
   };
 
-  const renderDirBtn = (id: KeyId, icon: React.ReactNode, extraClass = '') => {
+  const renderDirBtn = (id: KeyId, icon: React.ReactNode, ariaLabel: string) => {
     const isGuided = highlightedKeyId === id;
     const isPressed = pressedKeyId === id;
     return (
       <button
         type="button"
         data-key-id={id}
+        aria-label={ariaLabel}
         onClick={() => onKeyPress(id)}
         style={{ backgroundColor: 'var(--key-fn-bg)', color: 'var(--key-fn-text)' }}
-        className={`keycap h-7 w-full flex items-center justify-center cursor-pointer ${extraClass} ${
+        className={`keycap h-6 w-full flex items-center justify-center cursor-pointer ${
           isGuided ? 'keycap-guided' : ''
         } ${isPressed ? 'keycap-pressed' : ''}`}
       >
@@ -164,28 +166,28 @@ export const Keypad: React.FC<KeypadProps> = ({
   };
 
   return (
-    <div className="space-y-2.5 select-none">
+    <div className="space-y-1.5 select-none">
       {/* Row 0: System Controls + Industrial 4-Way D-Pad */}
-      <div className="grid grid-cols-5 gap-2 items-center">
-        <div className="space-y-1.5">
+      <div className="grid grid-cols-5 gap-1.5 items-center">
+        <div className="space-y-1">
           {renderKey({ id: 'KEY_SHIFT', label: 'SHIFT', variant: 'shift' }, true)}
           {renderKey({ id: 'KEY_OPTN', label: 'OPTN', variant: 'fn' }, true)}
         </div>
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           {renderKey({ id: 'KEY_ALPHA', label: 'ALPHA', variant: 'alpha' }, true)}
           {renderKey({ id: 'KEY_Y', label: 'Y', variant: 'fn' }, true)}
         </div>
 
         {/* Center D-Pad */}
-        <div className="grid grid-cols-3 gap-1 items-center justify-items-center">
+        <div className="grid grid-cols-3 gap-0.5 items-center justify-items-center">
           <div />
-          {renderDirBtn('KEY_UP', <ChevronUp className="w-3.5 h-3.5" />)}
+          {renderDirBtn('KEY_UP', <ChevronUp className="w-3.5 h-3.5" />, 'Up')}
           <div />
-          {renderDirBtn('KEY_LEFT', <ChevronLeft className="w-3.5 h-3.5" />)}
-          <div className="w-2.5 h-2.5 rounded-full bg-orange-500/40 border border-orange-500/70" />
-          {renderDirBtn('KEY_RIGHT', <ChevronRight className="w-3.5 h-3.5" />)}
+          {renderDirBtn('KEY_LEFT', <ChevronLeft className="w-3.5 h-3.5" />, 'Left')}
+          <div className="w-2 h-2 rounded-full bg-orange-500/40 border border-orange-500/70" />
+          {renderDirBtn('KEY_RIGHT', <ChevronRight className="w-3.5 h-3.5" />, 'Right')}
           <div />
-          {renderDirBtn('KEY_DOWN', <ChevronDown className="w-3.5 h-3.5" />)}
+          {renderDirBtn('KEY_DOWN', <ChevronDown className="w-3.5 h-3.5" />, 'Down')}
           <div />
         </div>
 
@@ -196,7 +198,7 @@ export const Keypad: React.FC<KeypadProps> = ({
       </div>
 
       {/* Scientific Function Cluster (6x4) */}
-      <div className="space-y-1">
+      <div className="space-y-0.5">
         {FUNC_ROWS.map((row, rIdx) => (
           <div key={rIdx} className="grid grid-cols-6 gap-1.5">
             {row.map((k) => renderKey(k))}
@@ -210,9 +212,9 @@ export const Keypad: React.FC<KeypadProps> = ({
       </div>
 
       {/* Main Numeric & Operator Deck (5x4) */}
-      <div className="space-y-1.5 pt-1 border-t" style={{ borderColor: 'var(--chassis-border)' }}>
+      <div className="space-y-1 pt-1 border-t" style={{ borderColor: 'var(--chassis-border)' }}>
         {NUM_ROWS.map((row, rIdx) => (
-          <div key={rIdx} className="grid grid-cols-5 gap-2">
+          <div key={rIdx} className="grid grid-cols-5 gap-1.5">
             {row.map((k) => renderKey(k))}
           </div>
         ))}

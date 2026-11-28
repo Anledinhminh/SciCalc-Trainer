@@ -22,6 +22,7 @@ interface WalkthroughPanelProps {
   onReplayStep: () => void;
   onStartAutoPlay: () => void;
   onStopAutoPlay: () => void;
+  wrongKeyNotice?: string | null;
 }
 
 export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
@@ -29,6 +30,7 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
   onReplayStep,
   onStartAutoPlay,
   onStopAutoPlay,
+  wrongKeyNotice = null,
 }) => {
   const t = useTrainerStore();
   const dict = t.locale === 'vi' ? vi : en;
@@ -321,7 +323,9 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
                     <span className="text-sm font-semibold">{step.title[t.locale]}</span>
                   </div>
                   <span className="text-[10px] font-mono-tech opacity-65 shrink-0">
-                    {isActive ? `${Math.min(t.currentKeyIndex, step.expectedKeys.length)}/${step.expectedKeys.length}` : `${step.expectedKeys.length} keys`}
+                    {isActive
+                      ? `${Math.min(t.currentKeyIndex, step.expectedKeys.length)}/${step.expectedKeys.length}`
+                      : `${step.expectedKeys.length} ${dict.keysUnit}`}
                   </span>
                 </button>
 
@@ -330,6 +334,12 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
                     <p className="text-xs sm:text-sm leading-relaxed opacity-90">
                       <MixedLatexText text={step.explanation[t.locale]} />
                     </p>
+
+                    {wrongKeyNotice && (
+                      <div className="text-xs font-mono-tech px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-400">
+                        {wrongKeyNotice}
+                      </div>
+                    )}
 
                     {/* Interactive Keystroke Chips */}
                     <div className="flex flex-wrap gap-1">

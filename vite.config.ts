@@ -8,6 +8,15 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    chunkSizeWarningLimit: 1200,
+    chunkSizeWarningLimit: 900,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react': ['react', 'react-dom', 'zustand', 'lucide-react'],
+          'vendor-katex': ['katex'],
+          'vendor-math': ['mathjs', 'decimal.js', 'fraction.js', 'jstat'],
+        },
+      },
+    },
   },
 });

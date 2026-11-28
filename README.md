@@ -2,7 +2,7 @@
 
 > **Tiếng Việt:** Dự án giáo dục mã nguồn mở độc lập (**MIT License**), chạy tĩnh 100% phía trình duyệt, giúp học sinh THPT và sinh viên Đại học luyện tập kỹ năng giải nhanh toán trắc nghiệm bằng máy tính khoa học theo cơ chế **tương tác 2 chiều**.
 >
-> **English:** An independent, 100% clean-room open-source (**MIT License**) static web application providing a full **12-mode scientific calculator simulator** synchronized two-way with bilingual (**VI / EN**) step-by-step High School & University math walkthroughs.
+> **English:** An independent, 100% clean-room open-source (**MIT License**) static web application providing a full **13-mode scientific calculator simulator** synchronized two-way with bilingual (**VI / EN**) step-by-step High School & University math walkthroughs.
 
 > **Miễn trừ pháp lý / Legal Disclaimer:** Dự án giáo dục mã nguồn mở độc lập, **không liên kết hay đại diện cho CASIO Computer Co., Ltd.** hay bất kỳ nhà sản xuất thiết bị tính toán vật lý nào. Xem chi tiết tại [LEGAL.md](./LEGAL.md).
 
@@ -10,7 +10,7 @@
 
 ## Tính năng nổi bật / Key Features
 
-- **12 chế độ máy tính khoa học hoạt động thật (Clean-Room TypeScript Engine):**
+- **13 chế độ máy tính khoa học hoạt động thật (Clean-Room TypeScript Engine):**
   1. `COMP`: Biểu thức tự nhiên (KaTeX), `S⇔D` (phân số/căn/$\pi$), biến nhớ `A–F, X, Y, Ans`, **`CALC`**, **`SOLVE`** (Newton-Raphson + fallback), **$\frac{d}{dx}$**, **$\int_a^b$** (Adaptive Gauss-Legendre), **$\sum$**, **$\prod$**, `FACT`, `GCD/LCM`, `nCr/nPr`, **47 hằng số vật lý** & **40 đổi đơn vị**.
   2. `CMPLX`: Số phức đầy đủ ($a+bi \leftrightarrow r\angle\theta$, `Abs`, `Arg`, `Conjg`, `ReP`, `ImP`).
   3. `BASE_N`: Tính toán & chuyển đổi đồng thời `DEC / HEX / BIN / OCT` + phép toán bit (`AND, OR, XOR, XNOR, NOT, NEG`).

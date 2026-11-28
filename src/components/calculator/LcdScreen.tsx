@@ -3,7 +3,16 @@ import { useCalculatorStore } from '../../store/calculatorStore';
 import { useTrainerStore } from '../../store/trainerStore';
 import { vi } from '../../i18n/vi';
 import { en } from '../../i18n/en';
-import type { CalculatorMode, DistType, EqnSubMode, IneqOperator, MatrixName, NumberBase, StatSubMode, VectorName } from '../../types/calculator';
+import type {
+  CalculatorMode,
+  DistType,
+  EqnSubMode,
+  IneqOperator,
+  MatrixName,
+  NumberBase,
+  StatSubMode,
+  VectorName,
+} from '../../types/calculator';
 import {
   exprToLatex,
   formatNumber,
@@ -44,37 +53,36 @@ export const LcdScreen: React.FC = () => {
 
   return (
     <div
-      className="lcd-dot-matrix relative rounded-lg border-2 p-3 flex flex-col justify-between overflow-hidden"
+      className="lcd-dot-matrix relative rounded-lg border-2 p-2.5 flex flex-col justify-between overflow-hidden h-[176px]"
       style={{
         borderColor: 'var(--lcd-border)',
         color: 'var(--lcd-text)',
-        minHeight: '220px',
       }}
     >
       {/* Top Instrument Status Bar */}
       <div
-        className="flex items-center justify-between gap-1.5 pb-1.5 mb-2 border-b text-[10px] font-mono-tech tracking-wider uppercase select-none"
+        className="flex items-center justify-between gap-1.5 pb-1 mb-1.5 border-b text-[10px] font-mono-tech tracking-wider uppercase select-none shrink-0"
         style={{ borderColor: 'var(--lcd-border)', color: 'var(--lcd-text-dim)' }}
       >
-        <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="flex items-center gap-1 flex-wrap">
           <span
-            className="px-1.5 py-0.5 rounded font-bold text-[10px]"
+            className="px-1.5 py-0.2 rounded font-bold text-[10px]"
             style={{ backgroundColor: 'var(--lcd-accent)', color: '#fff' }}
           >
             {s.mode}
           </span>
           {s.shiftActive && (
-            <span className="px-1.5 py-0.5 rounded bg-amber-500 text-black font-bold">S</span>
+            <span className="px-1 py-0.2 rounded bg-amber-500 text-black font-bold">S</span>
           )}
           {s.alphaActive && (
-            <span className="px-1.5 py-0.5 rounded bg-red-500 text-white font-bold">A</span>
+            <span className="px-1 py-0.2 rounded bg-red-500 text-white font-bold">A</span>
           )}
           {s.stoPending && (
-            <span className="px-1.5 py-0.5 rounded bg-orange-500 text-white font-bold animate-pulse">
+            <span className="px-1 py-0.2 rounded bg-orange-500 text-white font-bold animate-pulse">
               STO→
             </span>
           )}
-          <span className="px-1 py-0.5 rounded border border-current opacity-80">
+          <span className="px-1 py-0.2 rounded border border-current opacity-80">
             {s.preferExact ? 'EXACT' : 'DEC'}
           </span>
         </div>
@@ -83,8 +91,8 @@ export const LcdScreen: React.FC = () => {
           <button
             type="button"
             onClick={s.toggleAngleUnit}
-            className="px-1.5 py-0.5 rounded border border-current hover:opacity-100 opacity-85 cursor-pointer"
-            title="Toggle DEG / RAD / GRAD"
+            className="px-1.5 py-0.2 rounded border border-current hover:opacity-100 opacity-85 cursor-pointer"
+            title="DEG / RAD / GRAD"
           >
             {s.angleUnit}
           </button>
@@ -92,16 +100,16 @@ export const LcdScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* OVERLAY 1: 12-MODE MENU */}
+      {/* OVERLAY 1: 13-MODE MENU */}
       {s.menuOpen && (
-        <div className="flex-1 flex flex-col">
-          <div className="flex items-center justify-between text-[10px] font-mono-tech mb-1.5 opacity-80">
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div className="flex items-center justify-between text-[10px] font-mono-tech mb-1 opacity-80 shrink-0">
             <span>{dict.calc.modeMenuTitle}</span>
-            <button type="button" onClick={() => s.setMenuOpen(false)} className="cursor-pointer hover:opacity-100">
+            <button type="button" aria-label={dict.legal.close} onClick={() => s.setMenuOpen(false)} className="cursor-pointer hover:opacity-100">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="grid grid-cols-3 sm:grid-cols-4 gap-1 text-[10px]">
+          <div className="grid grid-cols-3 sm:grid-cols-4 gap-1 text-[10px] overflow-y-auto">
             {MODE_TILES.map((item) => {
               const active = s.mode === item.mode;
               return (
@@ -126,9 +134,9 @@ export const LcdScreen: React.FC = () => {
 
       {/* OVERLAY 2: OPTN (47 Constants / 40 Units / Extra Functions / History) */}
       {!s.menuOpen && s.optnOpen && (
-        <div className="flex-1 flex flex-col max-h-[210px]">
-          <div className="flex items-center justify-between gap-1 mb-1.5">
-            <div className="flex gap-1 text-[10px] font-mono-tech">
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div className="flex items-center justify-between gap-1 mb-1 shrink-0">
+            <div className="flex gap-1 text-[10px] font-mono-tech flex-wrap">
               {(['const', 'units', 'func', 'hist'] as const).map((t) => (
                 <button
                   key={t}
@@ -150,22 +158,22 @@ export const LcdScreen: React.FC = () => {
                 </button>
               ))}
             </div>
-            <button type="button" onClick={() => s.setOptnOpen(false)} className="cursor-pointer">
+            <button type="button" aria-label={dict.legal.close} onClick={() => s.setOptnOpen(false)} className="cursor-pointer shrink-0">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
 
           {optnTab === 'const' && (
-            <div className="flex-1 flex flex-col overflow-hidden">
+            <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
               <input
                 type="text"
                 value={constQuery}
                 onChange={(e) => setConstQuery(e.target.value)}
-                placeholder="Search c₀, h, G, NA, R..."
-                className="w-full px-2 py-0.5 mb-1 text-[11px] font-mono-tech rounded border bg-transparent outline-none"
+                placeholder={dict.calc.searchConstPlaceholder}
+                className="w-full px-2 py-0.5 mb-1 text-[11px] font-mono-tech rounded border bg-transparent outline-none shrink-0"
                 style={{ borderColor: 'var(--lcd-border)' }}
               />
-              <div className="overflow-y-auto space-y-1 pr-1 text-[11px]">
+              <div className="overflow-y-auto space-y-1 pr-1 text-[11px] flex-1">
                 {SCIENTIFIC_CONSTANTS.filter((c) => {
                   const q = constQuery.toLowerCase();
                   return (
@@ -180,14 +188,14 @@ export const LcdScreen: React.FC = () => {
                     key={c.code}
                     type="button"
                     onClick={() => s.insertSnippet(`(${c.value})`)}
-                    className="w-full flex items-center justify-between px-1.5 py-1 rounded border hover:bg-orange-500/10 text-left cursor-pointer"
+                    className="w-full flex items-center justify-between px-1.5 py-0.5 rounded border hover:bg-orange-500/10 text-left cursor-pointer"
                     style={{ borderColor: 'var(--lcd-border)' }}
                   >
                     <span className="truncate">
                       <strong className="font-mono-tech text-orange-400 mr-1.5">{c.symbol}</strong>
                       {locale === 'vi' ? c.nameVi : c.nameEn}
                     </span>
-                    <span className="font-mono-tech text-[10px] opacity-75 ml-2 shrink-0">
+                    <span className="font-mono-tech text-[10px] opacity-85 ml-2 shrink-0">
                       {formatNumber(c.value, 6)} {c.unit}
                     </span>
                   </button>
@@ -197,24 +205,24 @@ export const LcdScreen: React.FC = () => {
           )}
 
           {optnTab === 'units' && (
-            <div className="flex-1 flex flex-col gap-1.5 text-[11px] font-mono-tech">
+            <div className="flex-1 flex flex-col justify-between gap-1 text-[11px] font-mono-tech">
               <div className="flex gap-1.5">
                 <input
                   type="number"
                   value={unitInputVal}
                   onChange={(e) => setUnitInputVal(e.target.value)}
-                  className="w-24 px-2 py-1 rounded border bg-transparent outline-none"
+                  className="no-spin w-20 px-2 py-1 rounded border bg-transparent outline-none"
                   style={{ borderColor: 'var(--lcd-border)' }}
                 />
                 <select
                   value={selectedUnitId}
                   onChange={(e) => setSelectedUnitId(e.target.value)}
-                  className="flex-1 px-2 py-1 rounded border bg-black/20 outline-none"
+                  className="flex-1 px-2 py-1 rounded border bg-black/15 outline-none"
                   style={{ borderColor: 'var(--lcd-border)' }}
                 >
                   {UNIT_CONVERSIONS.map((u) => (
                     <option key={u.id} value={u.id} className="bg-zinc-900 text-white">
-                      [{u.category}] {u.label}
+                      [{dict.calc.unitCategories[u.category] ?? u.category}] {u.label}
                     </option>
                   ))}
                 </select>
@@ -226,15 +234,15 @@ export const LcdScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => s.insertSnippet(`(${convertedUnitVal})`)}
-                className="px-2 py-1 rounded bg-orange-500 text-white text-[10px] font-bold self-end cursor-pointer"
+                className="px-2.5 py-1 rounded bg-orange-500 text-white text-[10px] font-bold self-end cursor-pointer"
               >
-                Insert to LCD
+                {dict.calc.insertToLcd}
               </button>
             </div>
           )}
 
           {optnTab === 'func' && (
-            <div className="grid grid-cols-3 gap-1.5 text-[11px] font-mono-tech">
+            <div className="grid grid-cols-3 gap-1 text-[11px] font-mono-tech overflow-y-auto">
               <button type="button" onClick={s.runPrimeFactorize} className="p-1.5 rounded border hover:bg-orange-500/15 cursor-pointer" style={{ borderColor: 'var(--lcd-border)' }}>FACT (Ans)</button>
               <button type="button" onClick={() => s.insertSnippet('gcd(')} className="p-1.5 rounded border hover:bg-orange-500/15 cursor-pointer" style={{ borderColor: 'var(--lcd-border)' }}>GCD(a,b)</button>
               <button type="button" onClick={() => s.insertSnippet('lcm(')} className="p-1.5 rounded border hover:bg-orange-500/15 cursor-pointer" style={{ borderColor: 'var(--lcd-border)' }}>LCM(a,b)</button>
@@ -248,22 +256,28 @@ export const LcdScreen: React.FC = () => {
           )}
 
           {optnTab === 'hist' && (
-            <div className="overflow-y-auto space-y-1 text-[11px] font-mono-tech">
+            <div className="overflow-y-auto space-y-1 text-[11px] font-mono-tech flex-1">
               {s.history.length === 0 ? (
-                <div className="opacity-60 py-4 text-center">No history yet</div>
+                <div className="opacity-60 py-6 text-center">{dict.calc.noHistory}</div>
               ) : (
-                s.history.map((h) => (
-                  <button
-                    key={h.id}
-                    type="button"
-                    onClick={() => s.insertSnippet(h.input)}
-                    className="w-full flex items-center justify-between px-1.5 py-1 rounded border hover:bg-orange-500/10 cursor-pointer"
-                    style={{ borderColor: 'var(--lcd-border)' }}
-                  >
-                    <span className="truncate opacity-80">{h.input}</span>
-                    <span className="text-orange-400 ml-2 shrink-0">= {h.decimal}</span>
-                  </button>
-                ))
+                s.history.map((h) => {
+                  const tagMatch = h.input.match(/(\s\[.*\])$/);
+                  return (
+                    <button
+                      key={h.id}
+                      type="button"
+                      onClick={() => s.insertSnippet(h.input.split(' [')[0].replace(/^SOLVE\((.*)\)$/, '$1'))}
+                      className="w-full flex items-center justify-between px-1.5 py-1 rounded border hover:bg-orange-500/10 cursor-pointer text-left"
+                      style={{ borderColor: 'var(--lcd-border)' }}
+                    >
+                      <span className="truncate opacity-90 flex items-center gap-1 min-w-0">
+                        <KatexMath latex={h.inputLatex} className="text-[11px]" />
+                        {tagMatch && <span className="text-[9.5px] opacity-70">{tagMatch[1]}</span>}
+                      </span>
+                      <span className="text-orange-400 ml-2 shrink-0 font-bold">= {h.decimal}</span>
+                    </button>
+                  );
+                })
               )}
             </div>
           )}
@@ -272,11 +286,11 @@ export const LcdScreen: React.FC = () => {
 
       {/* MAIN MODE VIEWS */}
       {!s.menuOpen && !s.optnOpen && (
-        <div className="flex-1 flex flex-col justify-between">
+        <div className="flex-1 flex flex-col justify-between min-h-0 overflow-hidden">
           {/* 1. COMP & CMPLX */}
           {(s.mode === 'COMP' || s.mode === 'CMPLX') && (
             <>
-              <div className="min-h-[54px] overflow-x-auto py-1 text-base sm:text-lg flex items-center">
+              <div className="min-h-[46px] overflow-x-auto py-0.5 text-base flex items-center">
                 {s.expression ? (
                   <KatexMath latex={exprToLatex(s.expression)} />
                 ) : (
@@ -284,12 +298,12 @@ export const LcdScreen: React.FC = () => {
                     {s.mode === 'CMPLX' ? 'a + bi  |  Abs(z)  |  r∠θ' : '0'}
                   </span>
                 )}
-                <span className="inline-block w-1.5 h-5 ml-0.5 bg-orange-500 animate-pulse" />
+                <span className="inline-block w-1.5 h-4 ml-0.5 bg-orange-500 animate-pulse shrink-0" />
               </div>
 
               {s.promptMode !== 'NONE' && (
                 <div
-                  className="my-1 px-2.5 py-1.5 rounded border flex items-center justify-between font-mono-tech text-xs"
+                  className="my-0.5 px-2.5 py-1 rounded border flex items-center justify-between font-mono-tech text-xs"
                   style={{ borderColor: 'var(--lcd-accent)', backgroundColor: 'rgba(249,115,22,0.12)' }}
                 >
                   <span className="font-bold text-orange-400">
@@ -303,11 +317,11 @@ export const LcdScreen: React.FC = () => {
                 </div>
               )}
 
-              <div className="pt-2 border-t flex flex-col items-end" style={{ borderColor: 'var(--lcd-border)' }}>
+              <div className="pt-1.5 border-t flex flex-col items-end" style={{ borderColor: 'var(--lcd-border)' }}>
                 {s.statusMessage && (
                   <div className="text-[10px] font-mono-tech opacity-75 mb-0.5">{s.statusMessage}</div>
                 )}
-                <div className="text-xl sm:text-2xl font-semibold overflow-x-auto max-w-full">
+                <div className="text-xl font-semibold overflow-x-auto max-w-full">
                   {s.result ? (
                     <KatexMath latex={s.result.displayLatex} />
                   ) : (
@@ -315,7 +329,7 @@ export const LcdScreen: React.FC = () => {
                   )}
                 </div>
                 {s.result?.isComplex && s.result.complexPolar && !s.result.error && (
-                  <div className="text-[11px] opacity-75 mt-0.5">
+                  <div className="text-[10px] opacity-75 mt-0.5">
                     <KatexMath latex={s.result.complexPolar} />
                   </div>
                 )}
@@ -325,12 +339,12 @@ export const LcdScreen: React.FC = () => {
 
           {/* 2. TABLE MODE */}
           {s.mode === 'TABLE' && (
-            <div className="flex-1 flex flex-col gap-1.5 text-xs font-mono-tech">
+            <div className="flex-1 flex flex-col gap-1 text-xs font-mono-tech min-h-0 overflow-hidden">
               {s.tableStage !== 'VIEW' ? (
                 <div className="space-y-1.5">
                   <div className="p-1.5 rounded border" style={{ borderColor: s.tableStage === 'FX' ? 'var(--lcd-accent)' : 'var(--lcd-border)' }}>
                     <div className="text-[10px] opacity-70">f(X) =</div>
-                    <div className="text-sm min-h-[22px]">
+                    <div className="text-sm min-h-[20px]">
                       {s.tableFx ? <KatexMath latex={exprToLatex(s.tableFx)} /> : <span className="opacity-40">X^3 - 3X^2 + 2</span>}
                     </div>
                   </div>
@@ -340,11 +354,11 @@ export const LcdScreen: React.FC = () => {
                       return (
                         <div
                           key={st}
-                          className="p-1.5 rounded border"
+                          className="p-1 rounded border"
                           style={{ borderColor: s.tableStage === st ? 'var(--lcd-accent)' : 'var(--lcd-border)' }}
                         >
                           <div className="text-[9px] opacity-70">{st}?</div>
-                          <div className="font-bold text-sm">{val || '_'}</div>
+                          <div className="font-bold text-xs">{val || '_'}</div>
                         </div>
                       );
                     })}
@@ -355,19 +369,19 @@ export const LcdScreen: React.FC = () => {
                       onClick={s.runTableNow}
                       className="px-2 py-0.5 rounded bg-orange-500 text-white text-[10px] font-bold cursor-pointer"
                     >
-                      Generate Table (EXE)
+                      {dict.calc.generateTable}
                     </button>
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col h-[170px]">
-                  <div className="flex items-center justify-between text-[10px] pb-1 mb-1 border-b" style={{ borderColor: 'var(--lcd-border)' }}>
+                <div className="flex flex-col flex-1 min-h-0">
+                  <div className="flex items-center justify-between text-[10px] pb-1 mb-1 border-b shrink-0" style={{ borderColor: 'var(--lcd-border)' }}>
                     <span>
                       MAX: <strong className="text-emerald-400">{s.tableMaxRow?.fx !== null && s.tableMaxRow ? formatNumber(s.tableMaxRow.fx) : '—'}</strong>
                       {' · '}
                       MIN: <strong className="text-amber-400">{s.tableMinRow?.fx !== null && s.tableMinRow ? formatNumber(s.tableMinRow.fx) : '—'}</strong>
                     </span>
-                    <span className="text-orange-400">Roots≈{s.tableSignChanges.length}</span>
+                    <span className="text-orange-400">{dict.calc.rootsLabel}≈{s.tableSignChanges.length}</span>
                   </div>
                   <div className="overflow-y-auto flex-1">
                     <table className="w-full text-[11px]">
@@ -405,16 +419,16 @@ export const LcdScreen: React.FC = () => {
 
           {/* 3. EQN MODE */}
           {s.mode === 'EQN' && (
-            <div className="flex-1 flex flex-col gap-1.5 text-xs font-mono-tech">
+            <div className="flex-1 flex flex-col gap-1 text-xs font-mono-tech min-h-0 overflow-hidden">
               {s.eqnStage === 'SELECT' && (
-                <div className="grid grid-cols-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-1 overflow-y-auto">
                   {([
-                    ['1', 'SIMUL_2', 'Simul 2 unknowns'],
-                    ['2', 'SIMUL_3', 'Simul 3 unknowns'],
-                    ['3', 'SIMUL_4', 'Simul 4 unknowns'],
-                    ['4', 'POLY_2', 'Poly deg 2 (ax²+bx+c)'],
-                    ['5', 'POLY_3', 'Poly deg 3'],
-                    ['6', 'POLY_4', 'Poly deg 4'],
+                    ['1', 'SIMUL_2', dict.calc.simul2],
+                    ['2', 'SIMUL_3', dict.calc.simul3],
+                    ['3', 'SIMUL_4', dict.calc.simul4],
+                    ['4', 'POLY_2', dict.calc.poly2],
+                    ['5', 'POLY_3', dict.calc.poly3],
+                    ['6', 'POLY_4', dict.calc.poly4],
                   ] as Array<[string, EqnSubMode, string]>).map(([k, sm, lbl]) => (
                     <button
                       key={sm}
@@ -430,11 +444,11 @@ export const LcdScreen: React.FC = () => {
                 </div>
               )}
               {s.eqnStage === 'INPUT' && (
-                <div className="space-y-1.5">
+                <div className="space-y-1 flex-1 overflow-y-auto">
                   <div className="flex items-center justify-between text-[10px] opacity-80">
-                    <span>{s.eqnSubMode} — Cell {s.eqnActiveIdx + 1}/{s.eqnCoeffs.length}</span>
+                    <span>{s.eqnSubMode} ({s.eqnActiveIdx + 1}/{s.eqnCoeffs.length})</span>
                     <button type="button" onClick={s.solveEqnNow} className="px-2 py-0.5 rounded bg-orange-500 text-white font-bold cursor-pointer">
-                      SOLVE
+                      {dict.calc.solveBtn}
                     </button>
                   </div>
                   <div
@@ -452,7 +466,7 @@ export const LcdScreen: React.FC = () => {
                         value={c}
                         onChange={(e) => s.setEqnCoeff(idx, e.target.value)}
                         placeholder="0"
-                        className="px-1.5 py-1 rounded border text-center bg-transparent outline-none text-xs"
+                        className="px-1 py-0.5 rounded border text-center bg-transparent outline-none text-xs"
                         style={{
                           borderColor: idx === s.eqnActiveIdx ? 'var(--lcd-accent)' : 'var(--lcd-border)',
                           backgroundColor: idx === s.eqnActiveIdx ? 'rgba(249,115,22,0.16)' : 'transparent',
@@ -463,8 +477,8 @@ export const LcdScreen: React.FC = () => {
                 </div>
               )}
               {s.eqnStage === 'RESULT' && (
-                <div className="space-y-1 overflow-y-auto max-h-[160px]">
-                  <div className="text-[10px] opacity-70">{s.eqnSubMode} SOLUTION:</div>
+                <div className="space-y-1 overflow-y-auto flex-1">
+                  <div className="text-[10px] opacity-70">{dict.calc.eqnSolution} ({s.eqnSubMode}):</div>
                   {s.eqnResults.map((line, i) => (
                     <div key={i} className="text-sm">
                       <KatexMath latex={line} />
@@ -487,7 +501,7 @@ export const LcdScreen: React.FC = () => {
             <div className="flex-1 flex flex-col gap-1.5 text-xs font-mono-tech">
               {s.ineqStage === 'DEGREE' && (
                 <div className="space-y-1.5">
-                  <div className="text-[10px] opacity-75">Select Polynomial Degree:</div>
+                  <div className="text-[10px] opacity-75">{dict.calc.selectPolyDeg}</div>
                   <div className="grid grid-cols-3 gap-1.5">
                     {([2, 3, 4] as const).map((deg) => (
                       <button
@@ -497,7 +511,7 @@ export const LcdScreen: React.FC = () => {
                         className="p-2 rounded border hover:bg-orange-500/15 cursor-pointer"
                         style={{ borderColor: 'var(--lcd-border)' }}
                       >
-                        {deg}: deg {deg}
+                        {deg}: x^{deg}
                       </button>
                     ))}
                   </div>
@@ -526,8 +540,10 @@ export const LcdScreen: React.FC = () => {
               {s.ineqStage === 'INPUT' && (
                 <div className="space-y-2">
                   <div className="flex justify-between items-center text-[10px]">
-                    <span>Deg {s.ineqDegree} ({s.ineqOp} 0)</span>
-                    <button type="button" onClick={s.solveIneqNow} className="px-2 py-0.5 rounded bg-orange-500 text-white font-bold cursor-pointer">SOLVE</button>
+                    <span>deg {s.ineqDegree} ({s.ineqOp} 0)</span>
+                    <button type="button" onClick={s.solveIneqNow} className="px-2 py-0.5 rounded bg-orange-500 text-white font-bold cursor-pointer">
+                      {dict.calc.solveBtn}
+                    </button>
                   </div>
                   <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${s.ineqCoeffs.length}, 1fr)` }}>
                     {s.ineqCoeffs.map((c, idx) => (
@@ -545,7 +561,7 @@ export const LcdScreen: React.FC = () => {
               )}
               {s.ineqStage === 'RESULT' && (
                 <div className="py-3 text-center">
-                  <div className="text-[10px] opacity-70 mb-1">INEQUALITY SOLUTION</div>
+                  <div className="text-[10px] opacity-70 mb-1">{dict.calc.ineqSolution}</div>
                   <div className="text-base"><KatexMath latex={s.ineqResultLatex} /></div>
                 </div>
               )}
@@ -554,10 +570,10 @@ export const LcdScreen: React.FC = () => {
 
           {/* 5. MATRIX MODE */}
           {s.mode === 'MATRIX' && (
-            <div className="flex-1 flex flex-col gap-1.5 text-[11px] font-mono-tech">
-              <div className="flex items-center justify-between gap-1 flex-wrap">
+            <div className="flex-1 flex flex-col gap-1 text-[10.5px] font-mono-tech min-h-0 overflow-hidden">
+              <div className="flex items-center justify-between gap-1 flex-wrap shrink-0">
                 <div className="flex gap-1">
-                  {(['MatA', 'MatB'] as MatrixName[]).map((name) => (
+                  {([['1', 'MatA'], ['2', 'MatB']] as Array<[string, MatrixName]>).map(([k, name]) => (
                     <button
                       key={name}
                       type="button"
@@ -568,7 +584,7 @@ export const LcdScreen: React.FC = () => {
                         backgroundColor: s.activeMatrix === name ? 'rgba(249,115,22,0.18)' : 'transparent',
                       }}
                     >
-                      {name}
+                      {k}:{name}
                     </button>
                   ))}
                   {[2, 3, 4].map((dim) => (
@@ -592,12 +608,12 @@ export const LcdScreen: React.FC = () => {
               </div>
 
               {s.matrixStage === 'RESULT' ? (
-                <div className="flex-1 flex flex-col items-center justify-center overflow-x-auto py-1">
+                <div className="flex-1 flex flex-col items-center justify-center overflow-auto py-1">
                   <div className="text-[10px] opacity-70 mb-1">{s.matrixResultLabel}</div>
                   <div className="text-sm"><KatexMath latex={s.matrixResultLatex} /></div>
                 </div>
               ) : (
-                <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${s.matrices[s.activeMatrix].cols}, 1fr)` }}>
+                <div className="grid gap-1 overflow-y-auto" style={{ gridTemplateColumns: `repeat(${s.matrices[s.activeMatrix].cols}, 1fr)` }}>
                   {s.matrices[s.activeMatrix].values.map((row, r) =>
                     row.map((val, c) => {
                       const isActive = s.matrixStage === 'EDIT' && s.matrixEditCell.row === r && s.matrixEditCell.col === c;
@@ -623,10 +639,10 @@ export const LcdScreen: React.FC = () => {
 
           {/* 6. VECTOR MODE */}
           {s.mode === 'VECTOR' && (
-            <div className="flex-1 flex flex-col gap-1.5 text-[11px] font-mono-tech">
+            <div className="flex-1 flex flex-col gap-1.5 text-[10.5px] font-mono-tech">
               <div className="flex items-center justify-between gap-1 flex-wrap">
                 <div className="flex gap-1">
-                  {(['VctA', 'VctB'] as VectorName[]).map((name) => (
+                  {([['1', 'VctA'], ['2', 'VctB']] as Array<[string, VectorName]>).map(([k, name]) => (
                     <button
                       key={name}
                       type="button"
@@ -637,7 +653,7 @@ export const LcdScreen: React.FC = () => {
                         backgroundColor: s.activeVector === name ? 'rgba(249,115,22,0.18)' : 'transparent',
                       }}
                     >
-                      {name}
+                      {k}:{name}
                     </button>
                   ))}
                 </div>
@@ -650,12 +666,12 @@ export const LcdScreen: React.FC = () => {
               </div>
 
               {s.vectorStage === 'RESULT' ? (
-                <div className="flex-1 flex flex-col items-center justify-center py-2">
+                <div className="flex-1 flex flex-col items-center justify-center py-1">
                   <div className="text-[10px] opacity-70 mb-1">{s.vectorResultLabel}</div>
                   <div className="text-base"><KatexMath latex={s.vectorResultLatex} /></div>
                 </div>
               ) : (
-                <div className="space-y-1.5">
+                <div className="space-y-1">
                   <div className="text-[10px] opacity-75">
                     {s.activeVector} ({s.vectors[s.activeVector].dim}D):
                   </div>
@@ -688,7 +704,7 @@ export const LcdScreen: React.FC = () => {
           {/* 7. BASE-N MODE */}
           {s.mode === 'BASE_N' && (
             <div className="flex-1 flex flex-col justify-between gap-1 text-xs font-mono-tech">
-              <div className="flex items-center justify-between gap-1">
+              <div className="flex items-center justify-between gap-1 flex-wrap">
                 <div className="flex gap-1">
                   {(['DEC', 'HEX', 'BIN', 'OCT'] as NumberBase[]).map((b) => (
                     <button
@@ -719,7 +735,7 @@ export const LcdScreen: React.FC = () => {
                   ))}
                 </div>
               </div>
-              <div className="text-sm py-1 min-h-[24px]">{s.baseNExpr || '0'}</div>
+              <div className="text-sm py-0.5 min-h-[22px] truncate">{s.baseNExpr || '0'}</div>
               <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 pt-1 border-t text-[10px]" style={{ borderColor: 'var(--lcd-border)' }}>
                 <div>DEC: <strong className="text-orange-400">{s.baseNResult.dec}</strong></div>
                 <div>HEX: <strong className="text-amber-400">{s.baseNResult.hex}</strong></div>
@@ -731,24 +747,25 @@ export const LcdScreen: React.FC = () => {
 
           {/* 8. STAT MODE */}
           {s.mode === 'STAT' && (
-            <div className="flex-1 flex flex-col gap-1 text-[10px] font-mono-tech max-h-[175px]">
-              <div className="flex items-center justify-between gap-1">
+            <div className="flex-1 flex flex-col gap-1 text-[10px] font-mono-tech min-h-0 overflow-hidden">
+              <div className="flex items-center justify-between gap-1 shrink-0">
                 <select
                   value={s.statSubMode}
                   onChange={(e) => s.setStatSubMode(e.target.value as StatSubMode)}
-                  className="px-1.5 py-0.5 rounded border bg-black/20 outline-none"
+                  className="px-1.5 py-0.5 rounded border bg-black/15 outline-none"
                   style={{ borderColor: 'var(--lcd-border)' }}
                 >
-                  <option value="1_VAR" className="bg-zinc-900">1-Var</option>
-                  <option value="1_VAR_GROUPED" className="bg-zinc-900">1-Var Grouped [a;b)</option>
-                  <option value="2_VAR_LIN" className="bg-zinc-900">Linear y=a+bx</option>
-                  <option value="2_VAR_QUAD" className="bg-zinc-900">Quad y=a+bx+cx²</option>
-                  <option value="2_VAR_EXP" className="bg-zinc-900">Exp y=a·e^(bx)</option>
-                  <option value="2_VAR_LOG" className="bg-zinc-900">Log y=a+b·ln(x)</option>
+                  {(['1_VAR', '1_VAR_GROUPED', '2_VAR_LIN', '2_VAR_QUAD', '2_VAR_EXP', '2_VAR_LOG'] as StatSubMode[]).map((sm) => (
+                    <option key={sm} value={sm} className="bg-zinc-900 text-white">
+                      {dict.calc.statModes[sm]}
+                    </option>
+                  ))}
                 </select>
                 <div className="flex gap-1">
                   <button
                     type="button"
+                    aria-label={dict.calc.statAddRow}
+                    title={dict.calc.statAddRow}
                     onClick={() => s.setStatRows([...s.statRows, { x: 0, upperBound: 10, freq: 1, y: 0 }])}
                     className="px-1 py-0.5 rounded border cursor-pointer"
                     style={{ borderColor: 'var(--lcd-border)' }}
@@ -762,7 +779,7 @@ export const LcdScreen: React.FC = () => {
               </div>
 
               {s.statResult ? (
-                <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 overflow-y-auto pt-1">
+                <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 overflow-y-auto pt-1 flex-1">
                   <div>n = <strong>{s.statResult.n}</strong></div>
                   <div>x̄ = <strong className="text-orange-400">{formatNumber(s.statResult.meanX, 6)}</strong></div>
                   <div>σx = <strong>{formatNumber(s.statResult.popStdX, 6)}</strong></div>
@@ -789,9 +806,10 @@ export const LcdScreen: React.FC = () => {
                           next[idx] = { ...row, x: parseFloat(e.target.value) || 0 };
                           s.setStatRows(next);
                         }}
-                        className="w-14 px-1 py-0.5 rounded border bg-transparent"
+                        className="no-spin w-14 px-1.5 py-0.5 rounded border bg-transparent text-center"
                         style={{ borderColor: 'var(--lcd-border)' }}
-                        title="X / Lower"
+                        title={dict.calc.statXLower}
+                        aria-label={dict.calc.statXLower}
                       />
                       {s.statSubMode === '1_VAR_GROUPED' && (
                         <input
@@ -802,9 +820,10 @@ export const LcdScreen: React.FC = () => {
                             next[idx] = { ...row, upperBound: parseFloat(e.target.value) || 0 };
                             s.setStatRows(next);
                           }}
-                          className="w-14 px-1 py-0.5 rounded border bg-transparent"
+                          className="no-spin w-14 px-1.5 py-0.5 rounded border bg-transparent text-center"
                           style={{ borderColor: 'var(--lcd-border)' }}
-                          title="Upper"
+                          title={dict.calc.statUpper}
+                          aria-label={dict.calc.statUpper}
                         />
                       )}
                       {s.statSubMode.startsWith('2_VAR') ? (
@@ -816,9 +835,10 @@ export const LcdScreen: React.FC = () => {
                             next[idx] = { ...row, y: parseFloat(e.target.value) || 0 };
                             s.setStatRows(next);
                           }}
-                          className="w-14 px-1 py-0.5 rounded border bg-transparent"
+                          className="no-spin w-14 px-1.5 py-0.5 rounded border bg-transparent text-center"
                           style={{ borderColor: 'var(--lcd-border)' }}
-                          title="Y"
+                          title={dict.calc.statY}
+                          aria-label={dict.calc.statY}
                         />
                       ) : (
                         <input
@@ -829,13 +849,16 @@ export const LcdScreen: React.FC = () => {
                             next[idx] = { ...row, freq: parseFloat(e.target.value) || 1 };
                             s.setStatRows(next);
                           }}
-                          className="w-12 px-1 py-0.5 rounded border bg-transparent"
+                          className="no-spin w-12 px-1.5 py-0.5 rounded border bg-transparent text-center"
                           style={{ borderColor: 'var(--lcd-border)' }}
-                          title="Freq"
+                          title={dict.calc.statFreq}
+                          aria-label={dict.calc.statFreq}
                         />
                       )}
                       <button
                         type="button"
+                        aria-label={dict.calc.statDeleteRow}
+                        title={dict.calc.statDeleteRow}
                         onClick={() => s.setStatRows(s.statRows.filter((_, i) => i !== idx))}
                         className="opacity-60 hover:opacity-100 cursor-pointer"
                       >
@@ -850,9 +873,9 @@ export const LcdScreen: React.FC = () => {
 
           {/* 9. DIST MODE */}
           {s.mode === 'DIST' && (
-            <div className="flex-1 flex flex-col gap-1.5 text-[11px] font-mono-tech">
+            <div className="flex-1 flex flex-col gap-1 text-[10.5px] font-mono-tech min-h-0 overflow-hidden">
               {s.distStage === 'SELECT' && (
-                <div className="grid grid-cols-2 gap-1">
+                <div className="grid grid-cols-2 gap-1 overflow-y-auto">
                   {([
                     ['1', 'NORMAL_PD', 'Normal PD'],
                     ['2', 'NORMAL_CD', 'Normal CD'],
@@ -913,22 +936,22 @@ export const LcdScreen: React.FC = () => {
 
           {/* 10. SPREADSHEET MODE */}
           {s.mode === 'SPREADSHEET' && (
-            <div className="flex-1 flex flex-col gap-1 text-[10px] font-mono-tech max-h-[175px]">
-              <div className="flex items-center gap-1">
+            <div className="flex-1 flex flex-col gap-1 text-[10px] font-mono-tech min-h-0 overflow-hidden">
+              <div className="flex items-center gap-1 shrink-0">
                 <span className="px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-400 font-bold">{s.sheetSelectedCell}</span>
                 <input
                   type="text"
                   value={s.sheetCells[s.sheetSelectedCell] ?? ''}
                   onChange={(e) => s.setSheetCell(s.sheetSelectedCell, e.target.value)}
-                  placeholder="=2*A1+1 or =SUM(A1:A5)"
-                  className="flex-1 px-1.5 py-0.5 rounded border bg-transparent outline-none"
+                  placeholder="=2*A1+1, =SUM(A1:A5)"
+                  className="flex-1 px-1.5 py-0.5 rounded border bg-transparent outline-none min-w-0"
                   style={{ borderColor: 'var(--lcd-border)' }}
                 />
               </div>
               <div className="overflow-auto flex-1">
                 <table className="w-full border-collapse">
-                  <thead>
-                    <tr className="opacity-70">
+                  <thead className="sticky top-0" style={{ backgroundColor: 'var(--lcd-bg)' }}>
+                    <tr className="opacity-75">
                       <th className="w-6 border px-1" style={{ borderColor: 'var(--lcd-border)' }}>#</th>
                       {(['A', 'B', 'C', 'D', 'E'] as const).map((col) => (
                         <th key={col} className="border px-1" style={{ borderColor: 'var(--lcd-border)' }}>{col}</th>
@@ -936,7 +959,7 @@ export const LcdScreen: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {[1, 2, 3, 4, 5, 6, 7, 8].map((row) => (
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((row) => (
                       <tr key={row}>
                         <td className="border px-1 text-center opacity-60" style={{ borderColor: 'var(--lcd-border)' }}>{row}</td>
                         {(['A', 'B', 'C', 'D', 'E'] as const).map((col) => {
@@ -967,7 +990,7 @@ export const LcdScreen: React.FC = () => {
 
           {/* 11. RATIO MODE */}
           {s.mode === 'RATIO' && (
-            <div className="flex-1 flex flex-col justify-between gap-2 text-xs font-mono-tech">
+            <div className="flex-1 flex flex-col justify-between gap-1.5 text-xs font-mono-tech">
               <div className="flex items-center justify-between text-[10px]">
                 <span>A : B = {s.ratioUnknown === 'C' ? 'X : D' : 'C : X'}</span>
                 <button
@@ -976,7 +999,7 @@ export const LcdScreen: React.FC = () => {
                   className="px-1.5 py-0.5 rounded border cursor-pointer"
                   style={{ borderColor: 'var(--lcd-border)' }}
                 >
-                  Swap X
+                  {dict.calc.swapX}
                 </button>
               </div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -985,7 +1008,9 @@ export const LcdScreen: React.FC = () => {
                 <input value={s.ratioCOrD} onChange={(e) => s.setRatioFields({ cOrD: e.target.value })} placeholder={s.ratioUnknown === 'C' ? 'D' : 'C'} className="px-2 py-1 rounded border bg-transparent text-center" style={{ borderColor: 'var(--lcd-border)' }} />
               </div>
               <div className="flex items-center justify-between pt-1 border-t" style={{ borderColor: 'var(--lcd-border)' }}>
-                <button type="button" onClick={s.solveRatioNow} className="px-2 py-0.5 rounded bg-orange-500 text-white text-[10px] font-bold cursor-pointer">SOLVE (EXE)</button>
+                <button type="button" onClick={s.solveRatioNow} className="px-2 py-0.5 rounded bg-orange-500 text-white text-[10px] font-bold cursor-pointer">
+                  {dict.calc.solveBtn} (EXE)
+                </button>
                 <div className="text-base"><KatexMath latex={s.ratioResultLatex || 'X = ?'} /></div>
               </div>
             </div>
@@ -993,23 +1018,25 @@ export const LcdScreen: React.FC = () => {
 
           {/* 12. VERIFY MODE */}
           {s.mode === 'VERIFY' && (
-            <div className="flex-1 flex flex-col justify-between gap-2 text-xs font-mono-tech">
+            <div className="flex-1 flex flex-col justify-between gap-1.5 text-xs font-mono-tech">
               <div className="flex items-center gap-1">
-                <input value={s.verifyLeft} onChange={(e) => s.setVerifyFields({ left: e.target.value })} className="flex-1 px-1.5 py-1 rounded border bg-transparent" style={{ borderColor: 'var(--lcd-border)' }} />
+                <input value={s.verifyLeft} onChange={(e) => s.setVerifyFields({ left: e.target.value })} className="flex-1 px-1.5 py-1 rounded border bg-transparent min-w-0" style={{ borderColor: 'var(--lcd-border)' }} />
                 <select
                   value={s.verifyOp}
                   onChange={(e) => s.setVerifyFields({ op: e.target.value as '=' | '!=' | '>' | '<' | '>=' | '<=' })}
-                  className="px-1.5 py-1 rounded border bg-black/20"
+                  className="px-1.5 py-1 rounded border bg-black/15"
                   style={{ borderColor: 'var(--lcd-border)' }}
                 >
                   {['=', '!=', '>', '<', '>=', '<='].map((op) => (
-                    <option key={op} value={op} className="bg-zinc-900">{op}</option>
+                    <option key={op} value={op} className="bg-zinc-900 text-white">{op}</option>
                   ))}
                 </select>
-                <input value={s.verifyRight} onChange={(e) => s.setVerifyFields({ right: e.target.value })} className="flex-1 px-1.5 py-1 rounded border bg-transparent" style={{ borderColor: 'var(--lcd-border)' }} />
+                <input value={s.verifyRight} onChange={(e) => s.setVerifyFields({ right: e.target.value })} className="flex-1 px-1.5 py-1 rounded border bg-transparent min-w-0" style={{ borderColor: 'var(--lcd-border)' }} />
               </div>
               <div className="flex items-center justify-between pt-1 border-t" style={{ borderColor: 'var(--lcd-border)' }}>
-                <button type="button" onClick={s.runVerifyNow} className="px-2 py-0.5 rounded bg-orange-500 text-white text-[10px] font-bold cursor-pointer">VERIFY (EXE)</button>
+                <button type="button" onClick={s.runVerifyNow} className="px-2 py-0.5 rounded bg-orange-500 text-white text-[10px] font-bold cursor-pointer">
+                  {dict.calc.verifyBtn}
+                </button>
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] opacity-75">{s.verifyDetail}</span>
                   {s.verifyVerdict !== null && (

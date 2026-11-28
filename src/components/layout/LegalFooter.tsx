@@ -1,17 +1,28 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useTrainerStore } from '../../store/trainerStore';
 import { vi } from '../../i18n/vi';
 import { en } from '../../i18n/en';
 import { ShieldCheck, X } from 'lucide-react';
 
+const OSS_LIBS = ['mathjs', 'decimal.js', 'fraction.js', 'jstat', 'katex', 'zustand', 'lucide-react'];
+
 export const LegalFooter: React.FC = () => {
   const { locale, legalModalOpen, setLegalModalOpen } = useTrainerStore();
   const dict = locale === 'vi' ? vi : en;
 
+  useEffect(() => {
+    if (!legalModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLegalModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [legalModalOpen, setLegalModalOpen]);
+
   return (
     <>
       <footer
-        className="mt-10 border-t py-4 px-4 text-xs"
+        className="mt-4 border-t py-3 px-4 text-xs"
         style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
       >
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
@@ -21,7 +32,7 @@ export const LegalFooter: React.FC = () => {
             onClick={() => setLegalModalOpen(true)}
             className="inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-semibold text-orange-400 hover:underline shrink-0 cursor-pointer"
           >
-            <ShieldCheck className="w-3.5 h-3.5" />
+            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
             {dict.legal.legalLink}
           </button>
         </div>
@@ -33,17 +44,21 @@ export const LegalFooter: React.FC = () => {
           onClick={() => setLegalModalOpen(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="legal-modal-title"
             className="max-w-xl w-full rounded-2xl border p-6 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto"
             style={{ backgroundColor: 'var(--bg-panel)', borderColor: 'var(--border-strong)' }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-orange-500" />
+              <h2 id="legal-modal-title" className="text-base font-bold flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-orange-500" aria-hidden="true" />
                 {dict.legal.modalTitle}
               </h2>
               <button
                 type="button"
+                aria-label={dict.legal.close}
                 onClick={() => setLegalModalOpen(false)}
                 className="p-1 rounded-lg hover:bg-white/10 cursor-pointer"
               >
@@ -53,20 +68,28 @@ export const LegalFooter: React.FC = () => {
 
             <div className="space-y-3 text-xs sm:text-sm leading-relaxed opacity-90">
               <p>
-                <strong>1. Non-Affiliation / Không liên kết nhãn hiệu:</strong>{' '}
-                SciCalc-Trainer là dự án giáo dục mã nguồn mở độc lập 100% (clean-room), không liên kết, không được tài trợ hay đại diện cho CASIO Computer Co., Ltd. hay bất kỳ nhà sản xuất phần cứng máy tính cầm tay nào.
+                <strong>{dict.legal.sec1Title}</strong> {dict.legal.sec1Body}
               </p>
               <p>
-                <strong>2. Clean-Room & Open-Source Licenses:</strong>{' '}
-                Toàn bộ giao diện và lõi tính toán được xây dựng độc lập trên các thư viện mã nguồn mở giấy phép MIT / Apache-2.0 / ISC (`mathjs`, `decimal.js`, `fraction.js`, `jstat`, `katex`, `zustand`, `lucide-react`). Không chứa bất kỳ ROM, firmware, font hay hình ảnh độc quyền nào.
+                <strong>{dict.legal.sec2Title}</strong> {dict.legal.sec2BodyPrefix}{' '}
+                <span className="inline-flex flex-wrap gap-1 my-1 align-middle">
+                  {OSS_LIBS.map((lib) => (
+                    <code
+                      key={lib}
+                      className="px-1.5 py-0.5 rounded font-mono-tech text-[11px] border"
+                      style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-panel-elevated)' }}
+                    >
+                      {lib}
+                    </code>
+                  ))}
+                </span>
+                . {dict.legal.sec2BodySuffix}
               </p>
               <p>
-                <strong>3. Educational Use & Limitation of Liability (MIT "AS IS"):</strong>{' '}
-                Phần mềm được cung cấp nguyên trạng ("AS IS") không kèm bảo đảm nào cho mục đích luyện tập giáo dục. Tác giả và cộng tác viên không chịu bất kỳ trách nhiệm pháp lý hay thiệt hại nào phát sinh từ sai số số học, kết quả thi cử hoặc việc sử dụng/tái phân phối phần mềm.
+                <strong>{dict.legal.sec3Title}</strong> {dict.legal.sec3Body}
               </p>
               <p>
-                <strong>4. Original Problem Bank:</strong>{' '}
-                Toàn bộ bài tập mẫu được biên soạn độc lập theo khung kiến thức công khai THPT & Đại học, không sao chép nguyên văn từ sách thương mại hay khóa học trả phí.
+                <strong>{dict.legal.sec4Title}</strong> {dict.legal.sec4Body}
               </p>
             </div>
 
@@ -74,7 +97,7 @@ export const LegalFooter: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLegalModalOpen(false)}
-                className="px-4 py-1.5 rounded-lg bg-orange-500 text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold cursor-pointer"
               >
                 {dict.legal.close}
               </button>

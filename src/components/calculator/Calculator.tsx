@@ -98,53 +98,53 @@ export const Calculator: React.FC<CalculatorProps> = ({
 
   return (
     <div
-      className="rounded-2xl border p-4 shadow-xl transition-colors"
+      className="rounded-2xl border p-2.5 shadow-xl transition-colors"
       style={{
         backgroundColor: 'var(--chassis-bg)',
         borderColor: 'var(--chassis-border)',
       }}
     >
       {/* Industrial Instrument Top Plate */}
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_#f97316]" />
-          <span className="font-mono-tech text-[11px] font-bold tracking-[0.18em] uppercase opacity-80">
-            SC-1200 · SCIENTIFIC INSTRUMENT
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_#f97316] shrink-0" />
+          <span className="font-mono-tech text-[10px] font-bold tracking-[0.14em] uppercase opacity-80 truncate">
+            {dict.calc.instrumentLabel}
           </span>
         </div>
         <button
           type="button"
           onClick={resetAll}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-mono-tech opacity-75 hover:opacity-100 cursor-pointer"
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] font-mono-tech opacity-75 hover:opacity-100 cursor-pointer whitespace-nowrap shrink-0"
           style={{ borderColor: 'var(--border-strong)' }}
           title={dict.calc.resetCalc}
         >
-          <RotateCcw className="w-3 h-3" />
+          <RotateCcw className="w-3 h-3" aria-hidden="true" />
           {dict.calc.resetCalc}
         </button>
       </div>
 
-      {/* Recessed LCD Display */}
+      {/* Fixed-Height Recessed LCD Display (prevents vertical shift across modes) */}
       <LcdScreen />
 
-      {/* Live Memory Registers Bar */}
+      {/* Compact Live Memory Registers Bar */}
       <div
-        className="mt-2.5 mb-3 px-2 py-1.5 rounded-lg border"
+        className="my-1.5 px-2 py-1 rounded-lg border"
         style={{ backgroundColor: 'var(--chassis-inset)', borderColor: 'var(--chassis-border)' }}
       >
         <div className="flex items-center justify-between mb-1">
           <span className="font-mono-tech text-[9px] tracking-widest opacity-60">
             {dict.calc.memoryTitle}
           </span>
-          <span className="font-mono-tech text-[9px] opacity-50">12-MODE ENGINE</span>
+          <span className="font-mono-tech text-[9px] opacity-55">{dict.calc.engineBadge}</span>
         </div>
-        <div className="grid grid-cols-4 sm:grid-cols-8 gap-1">
+        <div className="grid grid-cols-4 sm:grid-cols-[repeat(6,minmax(0,0.85fr))_minmax(0,1.15fr)_minmax(0,1.75fr)] gap-1">
           {activeRegs.map(([name, val]) => {
             const nonZero = Math.abs(val) > 1e-12;
             return (
               <div
                 key={name}
-                className="px-1.5 py-0.5 rounded text-center font-mono-tech text-[10px] border"
+                className="px-1 py-0.5 rounded text-center font-mono-tech text-[10px] border truncate"
                 style={{
                   borderColor: nonZero ? 'rgba(249,115,22,0.5)' : 'var(--border-subtle)',
                   backgroundColor: nonZero ? 'rgba(249,115,22,0.1)' : 'transparent',
@@ -153,7 +153,7 @@ export const Calculator: React.FC<CalculatorProps> = ({
               >
                 <span className="opacity-65 mr-0.5">{name}:</span>
                 <span className={nonZero ? 'text-orange-400 font-bold' : 'opacity-60'}>
-                  {formatNumber(val, 4)}
+                  {formatNumber(val, name === 'Ans' ? 5 : 4)}
                 </span>
               </div>
             );
@@ -161,14 +161,14 @@ export const Calculator: React.FC<CalculatorProps> = ({
         </div>
       </div>
 
-      {/* Tactile Keypad */}
+      {/* Tactile Industrial Keypad */}
       <Keypad
         onKeyPress={handleKeyPress}
         highlightedKeyId={highlightedKeyId}
         pressedKeyId={externalPressedKeyId ?? flashKey}
       />
 
-      <div className="mt-2.5 text-center text-[10px] font-mono-tech opacity-50">
+      <div className="mt-1.5 text-center text-[9.5px] font-mono-tech opacity-50">
         {dict.calc.keyboardHint}
       </div>
     </div>

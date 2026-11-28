@@ -1479,9 +1479,19 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
               ? evaluateComplex(s.expression, nextVars, s.angleUnit, s.preferExact)
               : evaluateComp(s.expression, nextVars, s.angleUnit, s.preferExact);
           const ansVal = typeof evalRes.raw === 'number' && Number.isFinite(evalRes.raw) ? evalRes.raw : nextVars.Ans;
+          const calcEntry: HistoryEntry = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            mode: s.mode,
+            input: `${s.expression} [X=${formatNumber(val)}]`,
+            inputLatex: exprToLatex(s.expression),
+            outputLatex: evalRes.displayLatex,
+            decimal: evalRes.decimal,
+            timestamp: Date.now(),
+          };
           set({
             variables: { ...nextVars, Ans: ansVal },
             result: evalRes,
+            history: [calcEntry, ...s.history].slice(0, 30),
             promptMode: 'NONE',
             promptInput: '',
             statusMessage: `CALC (X = ${formatNumber(val)})`,
@@ -1492,9 +1502,19 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
           const nextVars = { ...s.variables, Y: val };
           const evalRes = evaluateComp(s.expression, nextVars, s.angleUnit, s.preferExact);
           const ansVal = typeof evalRes.raw === 'number' && Number.isFinite(evalRes.raw) ? evalRes.raw : nextVars.Ans;
+          const calcYEntry: HistoryEntry = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            mode: s.mode,
+            input: `${s.expression} [X=${formatNumber(nextVars.X)}, Y=${formatNumber(val)}]`,
+            inputLatex: exprToLatex(s.expression),
+            outputLatex: evalRes.displayLatex,
+            decimal: evalRes.decimal,
+            timestamp: Date.now(),
+          };
           set({
             variables: { ...nextVars, Ans: ansVal },
             result: evalRes,
+            history: [calcYEntry, ...s.history].slice(0, 30),
             promptMode: 'NONE',
             promptInput: '',
             statusMessage: `CALC (X=${formatNumber(nextVars.X)}, Y=${formatNumber(val)})`,
@@ -1504,9 +1524,19 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
         if (s.promptMode === 'SOLVE_X0') {
           const sol = solveExpressionForX(s.expression, val, s.variables, s.angleUnit);
           const rootVal = typeof sol.raw === 'number' && Number.isFinite(sol.raw) ? sol.raw : s.variables.X;
+          const solveEntry: HistoryEntry = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            mode: s.mode,
+            input: `SOLVE(${s.expression})`,
+            inputLatex: exprToLatex(s.expression),
+            outputLatex: sol.displayLatex,
+            decimal: sol.decimal,
+            timestamp: Date.now(),
+          };
           set({
             variables: { ...s.variables, X: rootVal, Ans: rootVal },
             result: sol,
+            history: [solveEntry, ...s.history].slice(0, 30),
             promptMode: 'NONE',
             promptInput: '',
             statusMessage: sol.error ? sol.error : `SOLVE (X₀ = ${formatNumber(val)})`,
