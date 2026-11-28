@@ -97,9 +97,9 @@ export const vi = {
   },
   tricks: {
     kicker: 'CẨM NANG BẤM MÁY GIẢI NHANH THPT & ĐẠI HỌC',
-    heading: 'Kho Tài Liệu Trick Lỏ (108 Công Thức Từ Cơ Bản Đến VDC 9+)',
+    heading: 'Kho Tài Liệu Trick Lỏ (132 Công Thức: THPT 9+ & Đại Học STEM)',
     subtitle:
-      'Tổng hợp 108 kỹ thuật bấm máy thực chiến từ 5–10s đến Vận dụng cao 9+ (hàm đặc trưng 100, tích phân hàm ẩn, e^A+FACT, cực trị số phức lượng giác hóa, tọa độ hóa Oxyz, hệ 4 ẩn mặt cầu, giá trị riêng ĐH...). Lọc theo cấp độ VDC 9+ hoặc bấm thử trực tiếp bên phải.',
+      'Tổng hợp 132 kỹ thuật bấm máy thực chiến từ 5–10s đến Vận dụng cao 9+ (49 trick VDC) & 40 trick Đại học STEM (Đại số tuyến tính, Giải tích nhiều biến, PTVP, Laplace/Fourier, Phương pháp tính, XSTK, Tài chính & Kỹ thuật). Lọc theo cấp độ hoặc bấm thử trực tiếp bên phải.',
     searchPlaceholder: 'Tìm trick, 10⁶, m...',
     whenToUse: 'Khi nào dùng',
     magicProbes: 'Số thử / Lệnh nhanh',

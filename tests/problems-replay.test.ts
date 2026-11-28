@@ -37,21 +37,23 @@ function getComparableOutput(): string {
   }
 }
 
-describe('Automated Keystroke Replay Verification for All 26 JSON Problems & 108 Trick Vault Entries', () => {
+describe('Automated Keystroke Replay Verification for All 26 JSON Problems & 132 Trick Vault Entries', () => {
   beforeEach(() => {
     useCalculatorStore.getState().resetAll();
   });
 
-  it('contains at least 26 valid bilingual High School & University problems and 100+ verified Trick Vault recipes with zero KaTeX errors', () => {
+  it('contains at least 26 valid bilingual High School & University problems and 130+ verified Trick Vault recipes with zero KaTeX errors', () => {
     expect(PROBLEMS.length).toBeGreaterThanOrEqual(26);
     const hsCount = PROBLEMS.filter((p) => p.level === 'high_school').length;
     const uniCount = PROBLEMS.filter((p) => p.level === 'university').length;
     expect(hsCount).toBeGreaterThanOrEqual(16);
     expect(uniCount).toBeGreaterThanOrEqual(10);
 
-    expect(CALCULATOR_TRICKS.length).toBeGreaterThanOrEqual(100);
+    expect(CALCULATOR_TRICKS.length).toBeGreaterThanOrEqual(130);
     const vdcCount = CALCULATOR_TRICKS.filter((t) => t.speedTag === 'vdc').length;
+    const uniTrickCount = CALCULATOR_TRICKS.filter((t) => t.level === 'university').length;
     expect(vdcCount).toBeGreaterThanOrEqual(40);
+    expect(uniTrickCount).toBeGreaterThanOrEqual(40);
 
     const problemIds = new Set(PROBLEMS.map((p) => p.id));
     const seenIds = new Set<string>();

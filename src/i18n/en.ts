@@ -99,9 +99,9 @@ export const en: I18nDict = {
   },
   tricks: {
     kicker: 'HIGH SCHOOL & UNIVERSITY FAST-SOLVE COMPENDIUM',
-    heading: 'Calculator Trick Vault (108 Recipes: Fast 5s to 9+ Advanced)',
+    heading: 'Calculator Trick Vault (132 Recipes: High School 9+ & University STEM)',
     subtitle:
-      '108 battle-tested High School (8+/9+ Advanced) & University STEM calculator hacks: characteristic functions, hidden-function integrals, e^A+FACT, complex trig optimization, 3D coordinatization, circumsphere 4×4 systems, eigenvalues & more.',
+      '132 battle-tested High School (49 9+ Advanced) & 40 University STEM calculator workflows: Linear Algebra (eigenvalues, eigenvectors, Gram–Schmidt, Sylvester), Multivariable Calculus, ODEs, Laplace/Fourier, Numerical Analysis, Stats, Finance & Engineering.',
     searchPlaceholder: 'Search tricks, 10^6, Det...',
     whenToUse: 'When to use',
     magicProbes: 'Key probes / Commands',

@@ -7,6 +7,7 @@ import { TRICKS_COMPLEX } from './tricks/part4-complex';
 import { TRICKS_OXYZ } from './tricks/part5-oxyz';
 import { TRICKS_ALGEBRA_STAT } from './tricks/part6-algebra-stat';
 import { TRICKS_UNIVERSITY } from './tricks/part7-university';
+import { TRICKS_UNIVERSITY_PRO } from './tricks/part8-university-pro';
 
 export const CALCULATOR_TRICKS: CalculatorTrick[] = [
   ...TRICKS_FUNCTIONS,
@@ -16,4 +17,5 @@ export const CALCULATOR_TRICKS: CalculatorTrick[] = [
   ...TRICKS_OXYZ,
   ...TRICKS_ALGEBRA_STAT,
   ...TRICKS_UNIVERSITY,
+  ...TRICKS_UNIVERSITY_PRO,
 ];
