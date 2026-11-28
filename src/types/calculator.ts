@@ -17,7 +17,7 @@ export type AngleUnit = 'DEG' | 'RAD' | 'GRAD';
 
 export type NumberBase = 'DEC' | 'HEX' | 'BIN' | 'OCT';
 
-export type VariableName = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'X' | 'Y' | 'Ans';
+export type VariableName = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'M' | 'X' | 'Y' | 'Ans';
 
 export type MatrixName = 'MatA' | 'MatB' | 'MatC' | 'MatD';
 export type VectorName = 'VctA' | 'VctB' | 'VctC' | 'VctD';

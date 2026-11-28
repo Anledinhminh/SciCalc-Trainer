@@ -7,82 +7,30 @@
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
-  /* Dark Industrial Theme (Default — Matte Charcoal + Precision Orange) */
+  /* Page Surround — Dark Industrial Theme */
   html.dark {
-    --bg-app: #0d0e10;
-    --bg-panel: #15171a;
-    --bg-panel-elevated: #1c1f24;
-    --border-subtle: #272b33;
-    --border-strong: #373c47;
+    --bg-app: #0c0d10;
+    --bg-panel: #14161a;
+    --bg-panel-elevated: #1c1f25;
+    --border-subtle: #262a33;
+    --border-strong: #373d4a;
     --text-primary: #f1f3f5;
     --text-secondary: #9aa3b2;
     --text-muted: #697282;
-
-    --chassis-bg: #17191d;
-    --chassis-border: #2e333d;
-    --chassis-inset: #101215;
-
-    --lcd-bg: #0f1614;
-    --lcd-grid: rgba(148, 210, 189, 0.045);
-    --lcd-border: #24302d;
-    --lcd-text: #e6f4ee;
-    --lcd-text-dim: #7ea398;
-    --lcd-accent: #f97316;
-
-    --key-num-bg: #262a32;
-    --key-num-hover: #303540;
-    --key-num-text: #f8fafc;
-    --key-fn-bg: #1c2026;
-    --key-fn-hover: #252a33;
-    --key-fn-text: #d7dde8;
-    --key-op-bg: #2e333e;
-    --key-op-hover: #39404d;
-    --key-border: #3a404c;
-    --key-shadow: #090a0c;
-
     --accent-orange: #f97316;
-    --accent-orange-hover: #fb923c;
-    --accent-amber: #eab308;
-    --accent-coral: #ef4444;
   }
 
-  /* Light Braun Theme (Warm Matte Aluminum + Dieter Rams Discipline) */
+  /* Page Surround — Light Braun Theme */
   html.light {
-    --bg-app: #eeece6;
+    --bg-app: #edeae3;
     --bg-panel: #f7f6f2;
     --bg-panel-elevated: #ffffff;
-    --border-subtle: #d8d4ca;
-    --border-strong: #bcb6a8;
+    --border-subtle: #d6d1c6;
+    --border-strong: #b8b1a3;
     --text-primary: #18181b;
     --text-secondary: #52525b;
     --text-muted: #78756e;
-
-    --chassis-bg: #e5e2da;
-    --chassis-border: #c2bdb1;
-    --chassis-inset: #d6d2c8;
-
-    --lcd-bg: #d9e1d5;
-    --lcd-grid: rgba(20, 35, 25, 0.055);
-    --lcd-border: #9ca89a;
-    --lcd-text: #142119;
-    --lcd-text-dim: #465d4f;
-    --lcd-accent: #ea580c;
-
-    --key-num-bg: #f8f7f3;
-    --key-num-hover: #ffffff;
-    --key-num-text: #18181b;
-    --key-fn-bg: #2d2f34;
-    --key-fn-hover: #3b3e45;
-    --key-fn-text: #f4f4f5;
-    --key-op-bg: #d7d3c8;
-    --key-op-hover: #ccc7ba;
-    --key-border: #b8b2a5;
-    --key-shadow: #a6a092;
-
     --accent-orange: #ea580c;
-    --accent-orange-hover: #f97316;
-    --accent-amber: #ca8a04;
-    --accent-coral: #dc2626;
   }
 
   body {
@@ -97,48 +45,219 @@
   font-family: var(--font-mono);
 }
 
-.lcd-dot-matrix {
-  background-color: var(--lcd-bg);
-  background-image:
-    linear-gradient(to right, var(--lcd-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--lcd-grid) 1px, transparent 1px);
-  background-size: 6px 6px;
-}
+/* ==========================================================================
+   PHOTOREALISTIC HANDHELD SCIENTIFIC CALCULATOR HARDWARE (CLEAN-ROOM SC-X1)
+   Realistic physical materials: matte micro-textured graphite shell, glossy
+   acrylic display surround, reflective pale-sage monochrome dot-matrix LCD,
+   brushed metallic silver D-pad & top pills, jet-black scientific keys,
+   high-contrast pearl-white numeric deck & industrial orange DEL/AC.
+   ========================================================================== */
 
-.keycap {
+.hw-body {
   position: relative;
-  border-radius: 6px;
-  border: 1px solid var(--key-border);
-  box-shadow: 0 2px 0 var(--key-shadow);
-  transition: transform 65ms ease, box-shadow 65ms ease, background-color 110ms ease, border-color 110ms ease;
-  user-select: none;
+  background-color: #1c1f24;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 0),
+    linear-gradient(172deg, #272b33 0%, #1c1f25 46%, #14171c 100%);
+  background-size: 4px 4px, 100% 100%;
+  border-radius: 20px 20px 30px 30px;
+  border: 1.5px solid #3c424f;
+  box-shadow:
+    0 24px 50px rgba(0, 0, 0, 0.52),
+    0 6px 14px rgba(0, 0, 0, 0.35),
+    inset 0 2px 1px rgba(255, 255, 255, 0.16),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.65),
+    inset 2px 0 3px rgba(255, 255, 255, 0.06),
+    inset -2px 0 3px rgba(0, 0, 0, 0.45);
 }
 
-.keycap:active,
+html.light .hw-body {
+  background-color: #252930;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0),
+    linear-gradient(172deg, #323741 0%, #242830 50%, #1a1d23 100%);
+  box-shadow:
+    0 22px 42px rgba(24, 24, 27, 0.28),
+    0 5px 12px rgba(24, 24, 27, 0.18),
+    inset 0 2px 1px rgba(255, 255, 255, 0.2),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.55);
+}
+
+/* Upper glossy black acrylic screen bezel (like real handheld hardware) */
+.hw-display-surround {
+  background: linear-gradient(180deg, #131518 0%, #0b0d0f 100%);
+  border-radius: 13px 13px 16px 16px;
+  border: 1px solid #343944;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* Decorative 4-cell glass photovoltaic solar strip */
+.hw-solar {
+  background: linear-gradient(180deg, #33221f 0%, #1f1615 100%);
+  border: 1px solid #443734;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+.hw-solar-cell {
+  border-right: 1px solid rgba(196, 152, 126, 0.32);
+}
+.hw-solar-cell:last-child {
+  border-right: none;
+}
+
+/* Authentic Reflective Pale-Sage Monochrome 192x63 Dot-Matrix LCD */
+.hw-lcd-glass {
+  position: relative;
+  background-color: #ced9c7;
+  background-image:
+    linear-gradient(to right, rgba(16, 30, 20, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 30, 20, 0.055) 1px, transparent 1px);
+  background-size: 3px 3px;
+  color: #131d16;
+  border: 2px solid #2b342b;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 3px 7px rgba(0, 0, 0, 0.38),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Subtle diagonal glass reflection sheen on the LCD acrylic */
+.hw-lcd-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    126deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.06) 32%,
+    transparent 33%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Monochrome LCD inverted selection bar */
+.lcd-inv {
+  background-color: #131d16;
+  color: #d4dfd0;
+}
+
+/* Brushed Metallic Silver Circular 4-Way D-Pad */
+.hw-dpad {
+  background: radial-gradient(circle at 35% 28%, #eef1f5 0%, #c6ccd5 48%, #9aa2af 82%, #7c8491 100%);
+  border: 1.5px solid #59606d;
+  box-shadow:
+    0 4px 0 #0a0c0e,
+    0 6px 10px rgba(0, 0, 0, 0.48),
+    inset 0 2px 2px rgba(255, 255, 255, 0.78),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.28);
+}
+
+/* Physical Sculpted Keycaps */
+.hw-key {
+  position: relative;
+  user-select: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 55ms ease, box-shadow 55ms ease, filter 90ms ease;
+}
+
+/* 1. Metallic Silver Oval Top Control Pills (SHIFT, ALPHA, MENU, ON) */
+.hw-key-pill {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e5e8ed 0%, #bfc5ce 55%, #a4acb7 100%);
+  color: #16181d;
+  border: 1px solid #6b7280;
+  box-shadow:
+    0 2.5px 0 #0b0d10,
+    0 3.5px 4px rgba(0, 0, 0, 0.42),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85);
+}
+
+/* 2. Jet-Black Glossy-Edge Compact Scientific Keys */
+.hw-key-sci {
+  border-radius: 4px 4px 6px 6px;
+  background: linear-gradient(180deg, #2d313a 0%, #1a1d23 48%, #111318 100%);
+  color: #f3f5f8;
+  border: 1px solid #3c424f;
+  box-shadow:
+    0 2.5px 0 #07080a,
+    0 3.5px 4px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.2);
+}
+
+/* 3. High-Contrast Pearl-White Molded Numeric & Operator Keys */
+.hw-key-num {
+  border-radius: 5px 5px 8px 8px;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f3f5 62%, #dfe3e8 100%);
+  color: #111317;
+  border: 1px solid #b8bec8;
+  box-shadow:
+    0 3px 0 #0a0b0e,
+    0 4px 5px rgba(0, 0, 0, 0.44),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+}
+
+/* 4. Slightly Tinted Light-Gray Operator Keys (× ÷ + − =) */
+.hw-key-op {
+  border-radius: 5px 5px 8px 8px;
+  background: linear-gradient(180deg, #eceff3 0%, #d8dde4 65%, #c5ccd5 100%);
+  color: #111317;
+  border: 1px solid #9ca3af;
+  box-shadow:
+    0 3px 0 #0a0b0e,
+    0 4px 5px rgba(0, 0, 0, 0.44),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85);
+}
+
+/* 5. Clean-Room Industrial Orange Action Keys (DEL, AC — distinct from Casio blue) */
+.hw-key-accent {
+  border-radius: 5px 5px 8px 8px;
+  background: linear-gradient(180deg, #fb923c 0%, #ea580c 60%, #c2410c 100%);
+  color: #ffffff;
+  border: 1px solid #fdba74;
+  box-shadow:
+    0 3px 0 #0a0b0e,
+    0 4px 5px rgba(0, 0, 0, 0.46),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45);
+}
+
+.hw-key:hover {
+  filter: brightness(1.06);
+}
+
+.hw-key:active,
 .keycap-pressed {
   transform: translateY(2px);
-  box-shadow: 0 0 0 var(--key-shadow);
+  box-shadow:
+    0 0.5px 0 #07080a,
+    inset 0 1px 2px rgba(0, 0, 0, 0.35) !important;
 }
 
 @keyframes key-guide-pulse {
   0%, 100% {
-    box-shadow: 0 0 0 2px #f97316, 0 0 14px rgba(249, 115, 22, 0.75);
+    box-shadow: 0 0 0 2.5px #f97316, 0 0 16px rgba(249, 115, 22, 0.95);
   }
   50% {
-    box-shadow: 0 0 0 4px #fb923c, 0 0 22px rgba(249, 115, 22, 0.95);
+    box-shadow: 0 0 0 4.5px #facc15, 0 0 24px rgba(250, 204, 21, 0.95);
   }
 }
 
 .keycap-guided {
-  border-color: #fb923c !important;
-  animation: key-guide-pulse 1.15s ease-in-out infinite;
-  z-index: 10;
+  border-color: #facc15 !important;
+  animation: key-guide-pulse 1.05s ease-in-out infinite;
+  z-index: 15;
 }
 
 /* Clean scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -148,7 +267,6 @@
   border-radius: 3px;
 }
 
-/* Hide cramped native number spinners inside compact LCD table inputs */
 input.no-spin::-webkit-outer-spin-button,
 input.no-spin::-webkit-inner-spin-button {
   -webkit-appearance: none;

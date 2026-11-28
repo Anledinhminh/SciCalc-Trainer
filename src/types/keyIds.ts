@@ -27,8 +27,10 @@ export type KeyId =
   | 'KEY_ALPHA'
   | 'KEY_MODE'
   | 'KEY_OPTN'
+  | 'KEY_ON'
   | 'KEY_SD'
   | 'KEY_STO'
+  | 'KEY_MPLUS'
   // D-Pad
   | 'KEY_UP'
   | 'KEY_DOWN'
@@ -73,7 +75,7 @@ export const ALL_KEY_IDS: readonly KeyId[] = [
   'KEY_0', 'KEY_1', 'KEY_2', 'KEY_3', 'KEY_4', 'KEY_5', 'KEY_6', 'KEY_7', 'KEY_8', 'KEY_9',
   'KEY_DOT', 'KEY_EXP', 'KEY_NEG',
   'KEY_ADD', 'KEY_SUB', 'KEY_MUL', 'KEY_DIV', 'KEY_EXE', 'KEY_ANS', 'KEY_DEL', 'KEY_AC',
-  'KEY_SHIFT', 'KEY_ALPHA', 'KEY_MODE', 'KEY_OPTN', 'KEY_SD', 'KEY_STO',
+  'KEY_SHIFT', 'KEY_ALPHA', 'KEY_MODE', 'KEY_OPTN', 'KEY_ON', 'KEY_SD', 'KEY_STO', 'KEY_MPLUS',
   'KEY_UP', 'KEY_DOWN', 'KEY_LEFT', 'KEY_RIGHT',
   'KEY_CALC', 'KEY_SOLVE', 'KEY_INT', 'KEY_DIFF', 'KEY_SIGMA',
   'KEY_FRAC', 'KEY_SQRT', 'KEY_SQR', 'KEY_POW', 'KEY_LOG', 'KEY_LOGBASE', 'KEY_LN',

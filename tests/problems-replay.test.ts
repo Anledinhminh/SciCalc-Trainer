@@ -76,4 +76,57 @@ describe('Automated Keystroke Replay Verification for All 12 JSON Problems', () 
       }
     });
   }
+
+  it('supports authentic 580-class hardware behaviors (Ans chaining, M+/M-, DMS, SETUP, D-pad MENU, ▲ Replay)', () => {
+    const press = (k: Parameters<ReturnType<typeof useCalculatorStore.getState>['pressKey']>[0]) =>
+      useCalculatorStore.getState().pressKey(k);
+
+    useCalculatorStore.getState().resetAll();
+
+    // 1. Ans chaining: 5 = -> + 3 = => 8
+    press('KEY_5');
+    press('KEY_EXE');
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBe(5);
+    press('KEY_ADD');
+    press('KEY_3');
+    press('KEY_EXE');
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBe(8);
+
+    // 2. M+ / SHIFT M-: add 8 to M, then subtract 2 -> M = 6
+    press('KEY_MPLUS');
+    expect(useCalculatorStore.getState().variables.M).toBe(8);
+    press('KEY_2');
+    press('KEY_EXE');
+    press('KEY_SHIFT');
+    press('KEY_MPLUS');
+    expect(useCalculatorStore.getState().variables.M).toBe(6);
+
+    // 3. DMS toggle (SHIFT + S⇔D): 1.5 -> 1° 30' 0''
+    press('KEY_1');
+    press('KEY_DOT');
+    press('KEY_5');
+    press('KEY_EXE');
+    press('KEY_SHIFT');
+    press('KEY_SD');
+    expect(useCalculatorStore.getState().result?.displayLatex).toContain("30'");
+
+    // 4. SHIFT + MENU opens SETUP, KEY_1 selects DEG
+    press('KEY_SHIFT');
+    press('KEY_MODE');
+    expect(useCalculatorStore.getState().setupOpen).toBe(true);
+    press('KEY_1');
+    expect(useCalculatorStore.getState().angleUnit).toBe('DEG');
+
+    // 5. D-pad navigation in MENU icon grid: MENU -> RIGHT -> EXE selects CMPLX
+    press('KEY_MODE');
+    press('KEY_RIGHT');
+    press('KEY_EXE');
+    expect(useCalculatorStore.getState().mode).toBe('CMPLX');
+
+    // 6. ▲ Replay recalls previous expression in COMP
+    press('KEY_ON');
+    expect(useCalculatorStore.getState().mode).toBe('COMP');
+    press('KEY_UP');
+    expect(useCalculatorStore.getState().expression).toBe('1.5');
+  });
 });

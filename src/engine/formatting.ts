@@ -105,65 +105,77 @@ export function toExactLatex(val: number): string | null {
   return null;
 }
 
+const CURSOR_MARKER = '§CUR§';
+
 /**
- * Converts an internal calculator expression string into readable KaTeX LaTeX.
+ * Converts an internal calculator expression string into readable Natural Textbook KaTeX LaTeX.
+ * When `showCursor` is true, renders the active cursor directly inside the active 2D template slot.
  */
-export function exprToLatex(expr: string): string {
-  if (!expr.trim()) return '\\phantom{0}';
+export function exprToLatex(expr: string, showCursor = false): string {
+  const input = showCursor ? `${expr}${CURSOR_MARKER}` : expr;
+  if (!expr.trim() && !showCursor) return '\\phantom{0}';
+  if (!expr.trim() && showCursor) return '\\rule[-0.15em]{1.5pt}{1.1em}';
 
-  let out = expr;
+  let out = input;
 
-  // Replace structured functions: int(f, a, b), diff(f, x0), sum(f, a, b), prod(f, a, b), logBase(a, b)
+  // Replace structured functions: int(f, a, b), diff(f, x0), sum(f, a, b), prod(f, a, b), logBase(a, b), frac(n, d)
   out = replaceFunctionCall(out, 'int', (args) => {
-    const f = exprToLatex(args[0] ?? '\\square');
-    const a = exprToLatex(args[1] ?? '\\square');
-    const b = exprToLatex(args[2] ?? '\\square');
-    return `\\int_{${a}}^{${b}} \\left(${f}\\right) dx`;
+    const f = formatSlot(args[0]);
+    const a = formatSlot(args[1]);
+    const b = formatSlot(args[2]);
+    return `\\int_{${a}}^{${b}} \\left(${f}\\right)\\,dx`;
   });
 
   out = replaceFunctionCall(out, 'diff', (args) => {
-    const f = exprToLatex(args[0] ?? '\\square');
-    const x0 = exprToLatex(args[1] ?? '\\square');
+    const f = formatSlot(args[0]);
+    const x0 = formatSlot(args[1]);
     return `\\left.\\frac{d}{dx}\\left(${f}\\right)\\right|_{x=${x0}}`;
   });
 
   out = replaceFunctionCall(out, 'sum', (args) => {
-    const f = exprToLatex(args[0] ?? '\\square');
-    const a = exprToLatex(args[1] ?? '\\square');
-    const b = exprToLatex(args[2] ?? '\\square');
-    return `\\sum_{X=${a}}^{${b}} \\left(${f}\\right)`;
+    const f = formatSlot(args[0]);
+    const a = formatSlot(args[1]);
+    const b = formatSlot(args[2]);
+    return `\\sum_{x=${a}}^{${b}} \\left(${f}\\right)`;
   });
 
   out = replaceFunctionCall(out, 'prod', (args) => {
-    const f = exprToLatex(args[0] ?? '\\square');
-    const a = exprToLatex(args[1] ?? '\\square');
-    const b = exprToLatex(args[2] ?? '\\square');
-    return `\\prod_{X=${a}}^{${b}} \\left(${f}\\right)`;
+    const f = formatSlot(args[0]);
+    const a = formatSlot(args[1]);
+    const b = formatSlot(args[2]);
+    return `\\prod_{x=${a}}^{${b}} \\left(${f}\\right)`;
   });
 
   out = replaceFunctionCall(out, 'logBase', (args) => {
-    const base = exprToLatex(args[0] ?? '\\square');
-    const val = exprToLatex(args[1] ?? '\\square');
+    const base = formatSlot(args[0]);
+    const val = formatSlot(args[1]);
     return `\\log_{${base}}\\left(${val}\\right)`;
   });
 
   out = replaceFunctionCall(out, 'frac', (args) => {
-    const num = exprToLatex(args[0] ?? '\\square');
-    const den = exprToLatex(args[1] ?? '\\square');
+    const num = formatSlot(args[0]);
+    const den = formatSlot(args[1]);
     return `\\frac{${num}}{${den}}`;
   });
 
   out = replaceFunctionCall(out, 'sqrt', (args) => {
-    return `\\sqrt{${exprToLatex(args[0] ?? '\\square')}}`;
+    return `\\sqrt{${formatSlot(args[0])}}`;
+  });
+
+  out = replaceFunctionCall(out, 'cbrt', (args) => {
+    return `\\sqrt[3]{${formatSlot(args[0])}}`;
   });
 
   out = replaceFunctionCall(out, 'abs', (args) => {
-    return `\\left|${exprToLatex(args[0] ?? '\\square')}\\right|`;
+    return `\\left|${formatSlot(args[0])}\\right|`;
   });
 
   out = replaceFunctionCall(out, 'conj', (args) => {
-    return `\\overline{${exprToLatex(args[0] ?? '\\square')}}`;
+    return `\\overline{${formatSlot(args[0])}}`;
   });
+
+  // Unclosed power exponent: e.g. 2^(X§CUR§ -> 2^{X§CUR§}
+  out = out.replace(/\^\(([^)]*§CUR§[^)]*)$/, (_, exp: string) => `^{${exp}}`);
 
   // Simple substitutions
   out = out
@@ -185,7 +197,16 @@ export function exprToLatex(expr: string): string {
       return `^{${clean}}`;
     });
 
+  // Render active slot cursor cleanly inside KaTeX
+  out = out.replaceAll(CURSOR_MARKER, '\\,{\\rule[-0.12em]{1.4pt}{1.05em}}');
+
   return out;
+}
+
+function formatSlot(raw: string | undefined): string {
+  if (raw === undefined || raw.trim() === '') return '\\square';
+  if (raw.trim() === CURSOR_MARKER) return `\\square${CURSOR_MARKER}`;
+  return exprToLatex(raw, false);
 }
 
 function replaceFunctionCall(

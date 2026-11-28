@@ -25,26 +25,26 @@
   ],
   "correctOption": "B",
   "trickSummary": {
-    "vi": "Tính giá trị gần đúng của tích phân $I$ bằng phím $\\int$, lưu vào biến $A$ (STO A), sau đó thử $A - b\\ln 2$ với các số nguyên nhỏ $b = \\pm 1, \\pm 2$ cho tới khi ra đúng số nguyên $a$.",
-    "en": "Evaluate $I$ numerically via the $\\int$ key, store it into $A$ (STO A), then test $A - b\\ln 2$ for small integers $b$ until an exact integer $a$ appears."
+    "vi": "Tính giá trị gần đúng của tích phân $I$ bằng phím $\\int$, lưu vào biến $A$ bằng STO → (-) [A], sau đó gọi ALPHA → (-) tính $A - b\\ln 2$ với các số nguyên nhỏ $b = \\pm 1, \\pm 2$ cho tới khi ra số nguyên $a$.",
+    "en": "Evaluate $I$ numerically via the $\\int$ key, store into $A$ via STO → (-) [A], then recall A via ALPHA → (-) to test $A - b\\ln 2$ for small integers $b$ until an exact integer $a$ appears."
   },
   "steps": [
     {
       "stepNumber": 1,
       "title": {
-        "vi": "Tính tích phân I và lưu kết quả vào biến A",
-        "en": "Compute definite integral I and store into A"
+        "vi": "Tính tích phân I và lưu vào biến A (STO → (-) [A])",
+        "en": "Compute definite integral I and store into A (STO → (-) [A])"
       },
       "explanation": {
-        "vi": "Vào COMP, bấm phím $\\int$, nhập phân thức $\\frac{2X+1}{X+1}$, bấm → để nhập cận dưới 0, → nhập cận trên 1, → đóng tích phân, bấm EXE rồi STO → A.",
-        "en": "In COMP, press $\\int$, enter $\\frac{2X+1}{X+1}$, press → for lower limit 0, → for upper limit 1, → to close, press EXE, then STO → A."
+        "vi": "Vào COMP (MENU → 1), bấm phím $\\int$, nhập phân thức $\\frac{2x+1}{x+1}$, dùng ► nhập cận dưới 0, ► cận trên 1, ► đóng tích phân, bấm '=' rồi STO → (-) [A].",
+        "en": "In COMP (MENU → 1), press $\\int$, enter $\\frac{2x+1}{x+1}$, use ► for lower limit 0, ► upper limit 1, ► to close, press '=', then STO → (-) [A]."
       },
       "expectedKeys": [
         "KEY_MODE", "KEY_1", "KEY_AC",
         "KEY_INT",
         "KEY_FRAC", "KEY_2", "KEY_X", "KEY_ADD", "KEY_1", "KEY_RIGHT", "KEY_X", "KEY_ADD", "KEY_1", "KEY_RIGHT",
         "KEY_RIGHT", "KEY_0", "KEY_RIGHT", "KEY_1", "KEY_RIGHT",
-        "KEY_EXE", "KEY_STO", "KEY_A"
+        "KEY_EXE", "KEY_STO", "KEY_NEG"
       ],
       "expectedResultHint": {
         "vi": "I ≈ 1.306852819... đã lưu vào biến A",
@@ -55,15 +55,15 @@
     {
       "stepNumber": 2,
       "title": {
-        "vi": "Kiểm tra A + ln(2) để suy ra ngay a = 2, b = -1",
-        "en": "Evaluate A + ln(2) to read a = 2, b = -1"
+        "vi": "Gọi biến A (ALPHA → (-)) tính A + ln(2) để đọc a = 2, b = -1",
+        "en": "Recall A (ALPHA → (-)) and evaluate A + ln(2) to read a = 2, b = -1"
       },
       "explanation": {
-        "vi": "Thử $b = -1 \\Rightarrow a = A - (-1)\\ln 2 = A + \\ln(2)$. Bấm AC, nhập $A + \\ln(2)$ và EXE: kết quả ra tròn đúng số nguyên $2$! Vậy $a = 2, b = -1 \\Rightarrow S = a + b = 1$.",
-        "en": "Try $b = -1 \\Rightarrow a = A + \\ln(2)$. Clear with AC, type $A + \\ln(2)$ and press EXE: you get exact integer $2$! Thus $a = 2, b = -1 \\Rightarrow S = 1$."
+        "vi": "Thử $b = -1 \\Rightarrow a = A + \\ln(2)$. Bấm AC, bấm ALPHA → (-) để gõ A, cộng $\\ln(2)$ và nhấn '=': kết quả ra tròn đúng số nguyên $2$! Vậy $a = 2, b = -1 \\Rightarrow S = 1$.",
+        "en": "Try $b = -1 \\Rightarrow a = A + \\ln(2)$. Press AC, ALPHA → (-) for A, add $\\ln(2)$, and press '=': exact integer $2$! Thus $a = 2, b = -1 \\Rightarrow S = 1$."
       },
       "expectedKeys": [
-        "KEY_AC", "KEY_A", "KEY_ADD", "KEY_LN", "KEY_2", "KEY_RPAREN", "KEY_EXE"
+        "KEY_AC", "KEY_ALPHA", "KEY_NEG", "KEY_ADD", "KEY_LN", "KEY_2", "KEY_RPAREN", "KEY_EXE"
       ],
       "expectedResultHint": {
         "vi": "Kết quả: 2 ⇒ a = 2, b = -1 ⇒ S = 1 (Đáp án B)",

@@ -5,8 +5,8 @@
   "topic": { "vi": "Giải tích 2 – Chuỗi số", "en": "Calculus II – Series" },
   "modeFocus": "COMP",
   "title": {
-    "vi": "Tính tổng riêng phần chuỗi số bằng phím Tổng Σ",
-    "en": "Evaluate Partial Sums of Series using the Sigma (Σ) Key"
+    "vi": "Tính tổng riêng phần chuỗi số bằng tổ hợp SHIFT + logₐ (Σ)",
+    "en": "Evaluate Partial Sums of Series via SHIFT + logₐ (Σ)"
   },
   "sourceTag": {
     "vi": "Toán cao cấp A2 – Đại học",
@@ -25,23 +25,23 @@
   ],
   "correctOption": "B",
   "trickSummary": {
-    "vi": "Dùng phím tổng $\\sum$ ngay trong chế độ COMP để tính tổng riêng phần $S_N$ và kiểm tra ngay đáp án dạng phân số rút gọn (bật S⇔D nếu cần đối chiếu thập phân).",
-    "en": "Use the $\\sum$ key directly in COMP mode to evaluate partial sums $S_N$ and get reduced rational fractions instantly."
+    "vi": "Bấm SHIFT + logₐ để gọi hàm tổng $\\sum$ ngay trong chế độ COMP, tính tổng riêng phần $S_N$ và nhận ngay kết quả phân số rút gọn.",
+    "en": "Press SHIFT + logₐ to invoke $\\sum$ directly in COMP mode, compute partial sums $S_N$, and obtain reduced rational fractions immediately."
   },
   "steps": [
     {
       "stepNumber": 1,
       "title": {
-        "vi": "Nhập công thức tổng Σ từ X = 1 đến 10 và nhấn EXE",
-        "en": "Enter the Σ summation from X = 1 to 10 and press EXE"
+        "vi": "Gọi Σ bằng SHIFT → logₐ từ x = 1 đến 10 và nhấn '='",
+        "en": "Invoke Σ via SHIFT → logₐ from x = 1 to 10 and press '='"
       },
       "explanation": {
-        "vi": "Vào COMP (MODE → 1), xóa AC, bấm phím $\\sum$, nhập phân thức $\\frac{1}{X(X+1)}$, dùng phím → chuyển sang cận dưới $1$, bấm → chuyển sang cận trên $10$, bấm → đóng tổng rồi nhấn EXE.",
-        "en": "In COMP (MODE → 1), clear with AC, press $\\sum$, enter $\\frac{1}{X(X+1)}$, use → to fill lower bound $1$, → for upper bound $10$, → to close, and press EXE."
+        "vi": "Vào COMP (MENU → 1), xóa AC, bấm SHIFT → logₐ để mở $\\sum$, nhập phân thức $\\frac{1}{x(x+1)}$, dùng ► nhập cận dưới $1$, ► cận trên $10$, ► đóng tổng rồi nhấn '='.",
+        "en": "In COMP (MENU → 1), clear with AC, press SHIFT → logₐ for $\\sum$, enter $\\frac{1}{x(x+1)}$, use ► for lower bound $1$, ► upper bound $10$, ► to close, and press '='."
       },
       "expectedKeys": [
         "KEY_MODE", "KEY_1", "KEY_AC",
-        "KEY_SIGMA",
+        "KEY_SHIFT", "KEY_LOGBASE",
         "KEY_FRAC", "KEY_1", "KEY_RIGHT", "KEY_X", "KEY_LPAREN", "KEY_X", "KEY_ADD", "KEY_1", "KEY_RPAREN", "KEY_RIGHT",
         "KEY_RIGHT", "KEY_1", "KEY_RIGHT", "KEY_1", "KEY_0", "KEY_RIGHT",
         "KEY_EXE"

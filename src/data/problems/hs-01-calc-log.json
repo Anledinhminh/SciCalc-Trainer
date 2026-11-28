@@ -36,8 +36,8 @@
         "en": "Enter COMP mode and type P(x)"
       },
       "explanation": {
-        "vi": "Chọn chế độ Tính toán (MODE → 1), xóa màn hình bằng AC rồi nhập $\\sqrt{X}\\cdot\\sqrt{X} + \\log_2(4X) - \\log_2(X)$. Lưu ý bấm phím mũi tên phải (→) để thoát khỏi căn hoặc chuyển ô trong $\\log_a(b)$.",
-        "en": "Switch to Calculate mode (MODE → 1), clear with AC, and type $\\sqrt{X}\\cdot\\sqrt{X} + \\log_2(4X) - \\log_2(X)$. Use the Right Arrow (→) to advance slots inside $\\log_a(b)$ and close roots."
+        "vi": "Chọn chế độ Tính toán (MENU → 1), xóa màn hình bằng AC rồi nhập $\\sqrt{X}\\cdot\\sqrt{X} + \\log_2(4X) - \\log_2(X)$. Lưu ý bấm phím mũi tên phải (►) để thoát khỏi căn hoặc chuyển ô trong $\\log_a(b)$.",
+        "en": "Switch to Calculate mode (MENU → 1), clear with AC, and type $\\sqrt{X}\\cdot\\sqrt{X} + \\log_2(4X) - \\log_2(X)$. Use the Right Arrow (►) to advance slots inside $\\log_a(b)$ and close roots."
       },
       "expectedKeys": [
         "KEY_MODE", "KEY_1", "KEY_AC",

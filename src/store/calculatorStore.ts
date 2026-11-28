@@ -71,16 +71,50 @@ export type IneqStage = 'DEGREE' | 'OP' | 'INPUT' | 'RESULT';
 export type MatrixStage = 'MENU' | 'EDIT' | 'RESULT';
 export type VectorStage = 'MENU' | 'EDIT' | 'RESULT';
 export type DistStage = 'SELECT' | 'INPUT' | 'RESULT';
+export type OptnTab = 'const' | 'units' | 'func' | 'hist';
+
+export const MENU_MODE_ORDER: CalculatorMode[] = [
+  'COMP',
+  'CMPLX',
+  'BASE_N',
+  'MATRIX',
+  'VECTOR',
+  'STAT',
+  'DIST',
+  'TABLE',
+  'EQN',
+  'INEQ',
+  'SPREADSHEET',
+  'RATIO',
+  'VERIFY',
+];
+
+function formatDmsLatex(val: number): string {
+  const sign = val < 0 ? '-' : '';
+  const abs = Math.abs(val);
+  const deg = Math.floor(abs);
+  const minFloat = (abs - deg) * 60;
+  const min = Math.floor(minFloat);
+  const sec = Number(((minFloat - min) * 60).toFixed(2));
+  return `${sign}${deg}^\\circ\\, ${min}'\\, ${sec}''`;
+}
 
 export interface CalculatorState {
   mode: CalculatorMode;
   menuOpen: boolean;
+  menuCursor: number;
+  setupOpen: boolean;
   optnOpen: boolean;
+  optnTab: OptnTab;
   shiftActive: boolean;
   alphaActive: boolean;
   stoPending: boolean;
   angleUnit: AngleUnit;
   preferExact: boolean;
+  dmsDisplay: boolean;
+  soundEnabled: boolean;
+  justEvaluated: boolean;
+  historyCursor: number;
   lastKeyPressed: KeyId | null;
 
   // COMP / CMPLX
@@ -181,13 +215,17 @@ export interface CalculatorState {
   // Actions
   pressKey: (keyId: KeyId) => void;
   setMode: (mode: CalculatorMode) => void;
+  setAngleUnit: (unit: AngleUnit) => void;
   toggleAngleUnit: () => void;
+  toggleSound: () => void;
   setMenuOpen: (open: boolean) => void;
-  setOptnOpen: (open: boolean) => void;
+  setSetupOpen: (open: boolean) => void;
+  setOptnOpen: (open: boolean, tab?: OptnTab) => void;
+  setOptnTab: (tab: OptnTab) => void;
   insertSnippet: (snippet: string) => void;
   resetAll: () => void;
 
-  // Direct UI setters for interactive tables/forms
+  // Direct UI setters
   setTableFields: (fields: Partial<{ fx: string; gx: string; start: string; end: string; step: string }>) => void;
   runTableNow: () => void;
   setEqnSubMode: (subMode: EqnSubMode) => void;
@@ -233,7 +271,6 @@ const MULTI_ARG_ARITY: Record<string, number> = {
 };
 
 function smartAdvanceExpression(expr: string): string {
-  // Find innermost unclosed function call
   const stack: Array<{ fn: string; commas: number }> = [];
   for (let i = 0; i < expr.length; i++) {
     const ch = expr[i];
@@ -258,9 +295,9 @@ function smartAdvanceExpression(expr: string): string {
 
 function getEqnCoeffCount(subMode: EqnSubMode): number {
   switch (subMode) {
-    case 'SIMUL_2': return 6; // 2 rows × 3
-    case 'SIMUL_3': return 12; // 3 rows × 4
-    case 'SIMUL_4': return 20; // 4 rows × 5
+    case 'SIMUL_2': return 6;
+    case 'SIMUL_3': return 12;
+    case 'SIMUL_4': return 20;
     case 'POLY_2': return 3;
     case 'POLY_3': return 4;
     case 'POLY_4': return 5;
@@ -307,9 +344,42 @@ function keyToChar(keyId: KeyId): string | null {
   }
 }
 
-function keyToExpressionToken(keyId: KeyId, shift: boolean, mode: CalculatorMode): string | null {
+const CHAIN_OPERATORS: ReadonlySet<KeyId> = new Set([
+  'KEY_ADD',
+  'KEY_SUB',
+  'KEY_MUL',
+  'KEY_DIV',
+  'KEY_SQR',
+  'KEY_POW',
+]);
+
+function keyToExpressionToken(
+  keyId: KeyId,
+  shift: boolean,
+  alpha: boolean,
+  mode: CalculatorMode
+): string | null {
+  if (alpha) {
+    switch (keyId) {
+      case 'KEY_CALC': return '=';
+      case 'KEY_NEG': return 'A';
+      case 'KEY_ABS': return 'B';
+      case 'KEY_LOG': return 'C';
+      case 'KEY_SIN': return 'D';
+      case 'KEY_COS': return 'E';
+      case 'KEY_TAN': return 'F';
+      case 'KEY_RPAREN': return 'X';
+      case 'KEY_SD': return 'Y';
+      case 'KEY_MPLUS': return 'M';
+      case 'KEY_EXP': return 'e';
+      case 'KEY_I': return 'conj(';
+      default: break;
+    }
+  }
   if (shift) {
     switch (keyId) {
+      case 'KEY_INT': return 'diff(';
+      case 'KEY_LOGBASE': return 'sum(';
       case 'KEY_SIN': return 'asin(';
       case 'KEY_COS': return 'acos(';
       case 'KEY_TAN': return 'atan(';
@@ -317,9 +387,11 @@ function keyToExpressionToken(keyId: KeyId, shift: boolean, mode: CalculatorMode
       case 'KEY_LN': return 'e^(';
       case 'KEY_SQRT': return 'cbrt(';
       case 'KEY_SQR': return '^3';
+      case 'KEY_POW': return '^(-1)';
       case 'KEY_SIGMA': return 'prod(';
-      case 'KEY_I': return 'conj(';
-      case 'KEY_ABS': return 'arg(';
+      case 'KEY_I': return '∠';
+      case 'KEY_LPAREN': return 'fact(';
+      case 'KEY_RPAREN': return ',';
       case 'KEY_DIV': return 'nCr(';
       case 'KEY_MUL': return 'nPr(';
       case 'KEY_PI': return 'e';
@@ -431,12 +503,19 @@ export function createInitialCalculatorSlice() {
   return {
     mode: 'COMP' as CalculatorMode,
     menuOpen: false,
+    menuCursor: 0,
+    setupOpen: false,
     optnOpen: false,
+    optnTab: 'const' as OptnTab,
     shiftActive: false,
     alphaActive: false,
     stoPending: false,
     angleUnit: 'RAD' as AngleUnit,
     preferExact: true,
+    dmsDisplay: false,
+    soundEnabled: true,
+    justEvaluated: false,
+    historyCursor: -1,
     lastKeyPressed: null as KeyId | null,
 
     expression: '',
@@ -537,20 +616,42 @@ export function createInitialCalculatorSlice() {
 export const useCalculatorStore = create<CalculatorState>((set, get) => ({
   ...createInitialCalculatorSlice(),
 
-  resetAll: () => set(createInitialCalculatorSlice()),
+  resetAll: () => set((s) => ({ ...createInitialCalculatorSlice(), soundEnabled: s.soundEnabled })),
 
-  setMenuOpen: (open) => set({ menuOpen: open, optnOpen: false }),
-  setOptnOpen: (open) => set({ optnOpen: open, menuOpen: false }),
+  setMenuOpen: (open) =>
+    set((s) => ({
+      menuOpen: open,
+      menuCursor: Math.max(0, MENU_MODE_ORDER.indexOf(s.mode)),
+      optnOpen: false,
+      setupOpen: false,
+    })),
+
+  setSetupOpen: (open) => set({ setupOpen: open, menuOpen: false, optnOpen: false }),
+
+  setOptnOpen: (open, tab) =>
+    set((s) => ({
+      optnOpen: open,
+      optnTab: tab ?? s.optnTab,
+      menuOpen: false,
+      setupOpen: false,
+    })),
+
+  setOptnTab: (tab) => set({ optnTab: tab }),
+
+  setAngleUnit: (unit) => set({ angleUnit: unit, setupOpen: false }),
 
   toggleAngleUnit: () =>
     set((s) => ({
       angleUnit: s.angleUnit === 'RAD' ? 'DEG' : s.angleUnit === 'DEG' ? 'GRAD' : 'RAD',
     })),
 
+  toggleSound: () => set((s) => ({ soundEnabled: !s.soundEnabled })),
+
   setMode: (mode) =>
     set({
       mode,
       menuOpen: false,
+      setupOpen: false,
       optnOpen: false,
       shiftActive: false,
       alphaActive: false,
@@ -558,6 +659,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       promptMode: 'NONE',
       promptInput: '',
       statusMessage: null,
+      justEvaluated: false,
       ...(mode === 'TABLE' ? { tableStage: 'FX' as TableStage } : {}),
       ...(mode === 'EQN' ? { eqnStage: 'SELECT' as EqnStage } : {}),
       ...(mode === 'INEQ' ? { ineqStage: 'DEGREE' as IneqStage } : {}),
@@ -574,7 +676,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       if (s.mode === 'BASE_N') {
         return { baseNExpr: s.baseNExpr + snippet, optnOpen: false };
       }
-      return { expression: s.expression + snippet, optnOpen: false };
+      return { expression: (s.justEvaluated ? '' : s.expression) + snippet, justEvaluated: false, optnOpen: false };
     }),
 
   setTableFields: (fields) =>
@@ -592,15 +694,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       const start = parseFloat(s.tableStart);
       const end = parseFloat(s.tableEnd);
       const step = parseFloat(s.tableStep);
-      const analysis = generateTable(
-        s.tableFx,
-        start,
-        end,
-        step,
-        s.tableGx,
-        s.variables,
-        s.angleUnit
-      );
+      const analysis = generateTable(s.tableFx, start, end, step, s.tableGx, s.variables, s.angleUnit);
       set({
         tableStage: 'VIEW',
         tableRows: analysis.rows,
@@ -656,11 +750,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       set({ eqnStage: 'RESULT', eqnResults: sol.latexLines, eqnExtrema: [] });
     } else {
       const sol = solvePolynomial(nums);
-      set({
-        eqnStage: 'RESULT',
-        eqnResults: sol.latexLines,
-        eqnExtrema: sol.extrema ?? [],
-      });
+      set({ eqnStage: 'RESULT', eqnResults: sol.latexLines, eqnExtrema: sol.extrema ?? [] });
     }
   },
 
@@ -686,11 +776,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     const s = get();
     const nums = s.ineqCoeffs.map((c) => (c.trim() === '' ? 0 : parseFloat(c)));
     const sol = solvePolynomialInequality(nums, s.ineqOp);
-    set({
-      ineqStage: 'RESULT',
-      ineqResultText: sol.text,
-      ineqResultLatex: sol.latex,
-    });
+    set({ ineqStage: 'RESULT', ineqResultText: sol.text, ineqResultLatex: sol.latex });
   },
 
   setMatrixDim: (name, rows, cols) =>
@@ -707,9 +793,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       const values = m.values.map((row, ri) =>
         ri === r ? row.map((v, ci) => (ci === c ? val : v)) : [...row]
       );
-      return {
-        matrices: { ...s.matrices, [name]: { ...m, values } },
-      };
+      return { matrices: { ...s.matrices, [name]: { ...m, values } } };
     }),
 
   runMatrixOp: (op) => {
@@ -727,18 +811,10 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
         });
       } else if (op === 'INV') {
         const inv = matrixInverse(A);
-        set({
-          matrixStage: 'RESULT',
-          matrixResultLabel: `${s.activeMatrix}⁻¹`,
-          matrixResultLatex: matrixToLatex(inv, s.preferExact),
-        });
+        set({ matrixStage: 'RESULT', matrixResultLabel: `${s.activeMatrix}⁻¹`, matrixResultLatex: matrixToLatex(inv, s.preferExact) });
       } else if (op === 'TRN') {
         const tr = matrixTranspose(A);
-        set({
-          matrixStage: 'RESULT',
-          matrixResultLabel: `Trn(${s.activeMatrix})`,
-          matrixResultLatex: matrixToLatex(tr, s.preferExact),
-        });
+        set({ matrixStage: 'RESULT', matrixResultLabel: `Trn(${s.activeMatrix})`, matrixResultLatex: matrixToLatex(tr, s.preferExact) });
       } else if (op === 'RANK') {
         const r = matrixRank(A);
         set({
@@ -748,26 +824,11 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
           variables: { ...s.variables, Ans: r },
         });
       } else if (op === 'MUL_AB') {
-        const p = matrixMul(s.matrices.MatA, B);
-        set({
-          matrixStage: 'RESULT',
-          matrixResultLabel: 'MatA × MatB',
-          matrixResultLatex: matrixToLatex(p, s.preferExact),
-        });
+        set({ matrixStage: 'RESULT', matrixResultLabel: 'MatA × MatB', matrixResultLatex: matrixToLatex(matrixMul(s.matrices.MatA, B), s.preferExact) });
       } else if (op === 'ADD_AB') {
-        const p = matrixAdd(s.matrices.MatA, B);
-        set({
-          matrixStage: 'RESULT',
-          matrixResultLabel: 'MatA + MatB',
-          matrixResultLatex: matrixToLatex(p, s.preferExact),
-        });
+        set({ matrixStage: 'RESULT', matrixResultLabel: 'MatA + MatB', matrixResultLatex: matrixToLatex(matrixAdd(s.matrices.MatA, B), s.preferExact) });
       } else if (op === 'SUB_AB') {
-        const p = matrixSub(s.matrices.MatA, B);
-        set({
-          matrixStage: 'RESULT',
-          matrixResultLabel: 'MatA - MatB',
-          matrixResultLatex: matrixToLatex(p, s.preferExact),
-        });
+        set({ matrixStage: 'RESULT', matrixResultLabel: 'MatA - MatB', matrixResultLatex: matrixToLatex(matrixSub(s.matrices.MatA, B), s.preferExact) });
       }
     } catch (err) {
       set({
@@ -803,63 +864,26 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     const B = s.vectors.VctB;
     try {
       if (op === 'CROSS') {
-        const c = vectorCross(A, B);
-        set({
-          vectorStage: 'RESULT',
-          vectorResultLabel: 'VctA × VctB',
-          vectorResultLatex: vectorToLatex(c, s.preferExact),
-        });
+        set({ vectorStage: 'RESULT', vectorResultLabel: 'VctA × VctB', vectorResultLatex: vectorToLatex(vectorCross(A, B), s.preferExact) });
       } else if (op === 'DOT') {
         const d = vectorDot(A, B);
-        set({
-          vectorStage: 'RESULT',
-          vectorResultLabel: 'VctA · VctB',
-          vectorResultLatex: `${toExactLatex(d) ?? formatNumberLatex(d)}`,
-          variables: { ...s.variables, Ans: d },
-        });
+        set({ vectorStage: 'RESULT', vectorResultLabel: 'VctA · VctB', vectorResultLatex: `${toExactLatex(d) ?? formatNumberLatex(d)}`, variables: { ...s.variables, Ans: d } });
       } else if (op === 'ANGLE') {
         const ang = vectorAngle(A, B, s.angleUnit);
         const u = s.angleUnit === 'DEG' ? '^\\circ' : s.angleUnit === 'GRAD' ? '^g' : '\\text{ rad}';
-        set({
-          vectorStage: 'RESULT',
-          vectorResultLabel: 'Angle(VctA, VctB)',
-          vectorResultLatex: `${formatNumberLatex(ang, 6)}${u}`,
-          variables: { ...s.variables, Ans: ang },
-        });
+        set({ vectorStage: 'RESULT', vectorResultLabel: 'Angle(VctA, VctB)', vectorResultLatex: `${formatNumberLatex(ang, 6)}${u}`, variables: { ...s.variables, Ans: ang } });
       } else if (op === 'NORM_A') {
         const n = vectorNorm(A);
-        set({
-          vectorStage: 'RESULT',
-          vectorResultLabel: '|VctA|',
-          vectorResultLatex: `${toExactLatex(n) ?? formatNumberLatex(n)} \\approx ${formatNumberLatex(n)}`,
-          variables: { ...s.variables, Ans: n },
-        });
+        set({ vectorStage: 'RESULT', vectorResultLabel: '|VctA|', vectorResultLatex: `${toExactLatex(n) ?? formatNumberLatex(n)} \\approx ${formatNumberLatex(n)}`, variables: { ...s.variables, Ans: n } });
       } else if (op === 'UNIT_A') {
-        const u = vectorUnit(A);
-        set({
-          vectorStage: 'RESULT',
-          vectorResultLabel: 'UnitV(VctA)',
-          vectorResultLatex: vectorToLatex(u, s.preferExact),
-        });
+        set({ vectorStage: 'RESULT', vectorResultLabel: 'UnitV(VctA)', vectorResultLatex: vectorToLatex(vectorUnit(A), s.preferExact) });
       } else if (op === 'ADD') {
-        set({
-          vectorStage: 'RESULT',
-          vectorResultLabel: 'VctA + VctB',
-          vectorResultLatex: vectorToLatex(vectorAdd(A, B), s.preferExact),
-        });
+        set({ vectorStage: 'RESULT', vectorResultLabel: 'VctA + VctB', vectorResultLatex: vectorToLatex(vectorAdd(A, B), s.preferExact) });
       } else if (op === 'SUB') {
-        set({
-          vectorStage: 'RESULT',
-          vectorResultLabel: 'VctA - VctB',
-          vectorResultLatex: vectorToLatex(vectorSub(A, B), s.preferExact),
-        });
+        set({ vectorStage: 'RESULT', vectorResultLabel: 'VctA - VctB', vectorResultLatex: vectorToLatex(vectorSub(A, B), s.preferExact) });
       }
     } catch (err) {
-      set({
-        vectorStage: 'RESULT',
-        vectorResultLabel: 'Error',
-        vectorResultLatex: `\\text{${err instanceof Error ? err.message : 'Math ERROR'}}`,
-      });
+      set({ vectorStage: 'RESULT', vectorResultLabel: 'Error', vectorResultLatex: `\\text{${err instanceof Error ? err.message : 'Math ERROR'}}` });
     }
   },
 
@@ -888,57 +912,32 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     });
   },
 
-  setDistParam: (key, val) =>
-    set((s) => ({
-      distParams: { ...s.distParams, [key]: val },
-    })),
+  setDistParam: (key, val) => set((s) => ({ distParams: { ...s.distParams, [key]: val } })),
 
   computeDistNow: () => {
     const s = get();
     try {
       const parsed: Record<string, number> = {};
-      for (const k of s.distParamKeys) {
-        parsed[k] = parseFloat(s.distParams[k] ?? '0');
-      }
+      for (const k of s.distParamKeys) parsed[k] = parseFloat(s.distParams[k] ?? '0');
       const val = computeDistribution(s.distType, parsed);
-      set({
-        distStage: 'RESULT',
-        distResult: val,
-        distError: null,
-        variables: { ...s.variables, Ans: val },
-      });
+      set({ distStage: 'RESULT', distResult: val, distError: null, variables: { ...s.variables, Ans: val } });
     } catch (err) {
-      set({
-        distStage: 'RESULT',
-        distResult: null,
-        distError: err instanceof Error ? err.message : 'Math ERROR',
-      });
+      set({ distStage: 'RESULT', distResult: null, distError: err instanceof Error ? err.message : 'Math ERROR' });
     }
   },
 
-  setBaseN: (base) =>
-    set((s) => ({
-      baseN: base,
-      baseNExpr: '',
-      baseNResult: formatBaseN(s.baseNResult.value32),
-    })),
+  setBaseN: (base) => set((s) => ({ baseN: base, baseNExpr: '', baseNResult: formatBaseN(s.baseNResult.value32) })),
 
   setSheetCell: (ref, val) =>
     set((s) => {
       const next = { ...s.sheetCells, [ref]: val };
-      return {
-        sheetCells: next,
-        sheetEvaluated: evaluateSpreadsheet(next),
-      };
+      return { sheetCells: next, sheetEvaluated: evaluateSpreadsheet(next) };
     }),
 
   fillSheetFormula: (col, startRow, endRow, formula) =>
     set((s) => {
       const next = fillFormulaDown(s.sheetCells, col, startRow, endRow, formula);
-      return {
-        sheetCells: next,
-        sheetEvaluated: evaluateSpreadsheet(next),
-      };
+      return { sheetCells: next, sheetEvaluated: evaluateSpreadsheet(next) };
     }),
 
   setSheetSelectedCell: (ref) => set({ sheetSelectedCell: ref }),
@@ -954,16 +953,8 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
   solveRatioNow: () => {
     const s = get();
     try {
-      const res = solveRatio(
-        s.ratioUnknown,
-        parseFloat(s.ratioA),
-        parseFloat(s.ratioB),
-        parseFloat(s.ratioCOrD)
-      );
-      set({
-        ratioResultLatex: `X = ${res.exactLatex}`,
-        variables: { ...s.variables, Ans: res.value },
-      });
+      const res = solveRatio(s.ratioUnknown, parseFloat(s.ratioA), parseFloat(s.ratioB), parseFloat(s.ratioCOrD));
+      set({ ratioResultLatex: `X = ${res.exactLatex}`, variables: { ...s.variables, Ans: res.value } });
     } catch (err) {
       set({ ratioResultLatex: `\\text{${err instanceof Error ? err.message : 'Math ERROR'}}` });
     }
@@ -980,15 +971,9 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     const s = get();
     try {
       const res = evaluateVerify(s.verifyLeft, s.verifyOp, s.verifyRight, s.variables, s.angleUnit);
-      set({
-        verifyVerdict: res.verdict,
-        verifyDetail: `${res.leftVal} ${s.verifyOp} ${res.rightVal}`,
-      });
+      set({ verifyVerdict: res.verdict, verifyDetail: `${res.leftVal} ${s.verifyOp} ${res.rightVal}` });
     } catch (err) {
-      set({
-        verifyVerdict: null,
-        verifyDetail: err instanceof Error ? err.message : 'Syntax ERROR',
-      });
+      set({ verifyVerdict: null, verifyDetail: err instanceof Error ? err.message : 'Syntax ERROR' });
     }
   },
 
@@ -997,12 +982,10 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     const num = typeof s.result?.raw === 'number' ? s.result.raw : s.variables.Ans;
     const fact = primeFactorize(num);
     set({
-      result: {
-        raw: num,
-        decimal: fact,
-        displayLatex: fact.replace(/×/g, '\\times '),
-      },
+      result: { raw: num, decimal: fact, displayLatex: fact.replace(/×/g, '\\times ') },
       optnOpen: false,
+      shiftActive: false,
+      statusMessage: 'FACT',
     });
   },
 
@@ -1010,36 +993,109 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     const s = get();
     set({ lastKeyPressed: keyId, statusMessage: null });
 
+    // Hardware ON button: wake/clear to clean COMP screen (preserves memory registers like real hardware)
+    if (keyId === 'KEY_ON') {
+      set({
+        mode: 'COMP',
+        menuOpen: false,
+        setupOpen: false,
+        optnOpen: false,
+        shiftActive: false,
+        alphaActive: false,
+        stoPending: false,
+        promptMode: 'NONE',
+        promptInput: '',
+        expression: '',
+        result: null,
+        justEvaluated: false,
+        dmsDisplay: false,
+      });
+      return;
+    }
+
     // Global modifiers
     if (keyId === 'KEY_SHIFT') {
-      set({ shiftActive: !s.shiftActive, alphaActive: false });
+      set({ shiftActive: !s.shiftActive, alphaActive: false, stoPending: false });
       return;
     }
     if (keyId === 'KEY_ALPHA') {
-      set({ alphaActive: !s.alphaActive, shiftActive: false });
+      set({ alphaActive: !s.alphaActive, shiftActive: false, stoPending: false });
       return;
     }
 
-    // SHIFT + MODE = toggle DEG/RAD/GRAD
+    // SHIFT + MENU => SETUP screen
     if (keyId === 'KEY_MODE' && s.shiftActive) {
-      s.toggleAngleUnit();
-      set({ shiftActive: false });
+      set({ setupOpen: !s.setupOpen, menuOpen: false, optnOpen: false, shiftActive: false });
       return;
     }
 
-    // MODE menu toggle
+    // SHIFT + 7 => CONST (47 Constants) | SHIFT + 8 => CONV (40 Conversions)
+    if (s.shiftActive && keyId === 'KEY_7') {
+      set({ optnOpen: true, optnTab: 'const', menuOpen: false, setupOpen: false, shiftActive: false });
+      return;
+    }
+    if (s.shiftActive && keyId === 'KEY_8') {
+      set({ optnOpen: true, optnTab: 'units', menuOpen: false, setupOpen: false, shiftActive: false });
+      return;
+    }
+
+    // SHIFT + Abs => FACT prime factorization
+    if (s.shiftActive && keyId === 'KEY_ABS') {
+      s.runPrimeFactorize();
+      return;
+    }
+
+    // SETUP screen shortcuts
+    if (s.setupOpen) {
+      if (keyId === 'KEY_1') set({ angleUnit: 'DEG', setupOpen: false });
+      else if (keyId === 'KEY_2') set({ angleUnit: 'RAD', setupOpen: false });
+      else if (keyId === 'KEY_3') set({ angleUnit: 'GRAD', setupOpen: false });
+      else if (keyId === 'KEY_4') set({ preferExact: !s.preferExact, setupOpen: false });
+      else if (keyId === 'KEY_5') set({ soundEnabled: !s.soundEnabled, setupOpen: false });
+      else if (keyId === 'KEY_AC' || keyId === 'KEY_MODE') set({ setupOpen: false });
+      return;
+    }
+
+    // MENU toggle
     if (keyId === 'KEY_MODE') {
-      set({ menuOpen: !s.menuOpen, optnOpen: false, shiftActive: false, alphaActive: false });
+      set({
+        menuOpen: !s.menuOpen,
+        menuCursor: Math.max(0, MENU_MODE_ORDER.indexOf(s.mode)),
+        optnOpen: false,
+        setupOpen: false,
+        shiftActive: false,
+        alphaActive: false,
+      });
       return;
     }
 
     if (keyId === 'KEY_OPTN') {
-      set({ optnOpen: !s.optnOpen, menuOpen: false, shiftActive: false });
+      set({ optnOpen: !s.optnOpen, menuOpen: false, setupOpen: false, shiftActive: false });
       return;
     }
 
-    // Mode Menu selection via keypad
+    // Icon-grid MENU navigation via keypad OR D-pad + EXE
     if (s.menuOpen) {
+      if (keyId === 'KEY_RIGHT') {
+        set({ menuCursor: (s.menuCursor + 1) % MENU_MODE_ORDER.length });
+        return;
+      }
+      if (keyId === 'KEY_LEFT') {
+        set({ menuCursor: (s.menuCursor - 1 + MENU_MODE_ORDER.length) % MENU_MODE_ORDER.length });
+        return;
+      }
+      if (keyId === 'KEY_DOWN') {
+        set({ menuCursor: Math.min(MENU_MODE_ORDER.length - 1, s.menuCursor + 4) });
+        return;
+      }
+      if (keyId === 'KEY_UP') {
+        set({ menuCursor: Math.max(0, s.menuCursor - 4) });
+        return;
+      }
+      if (keyId === 'KEY_EXE') {
+        s.setMode(MENU_MODE_ORDER[s.menuCursor] ?? 'COMP');
+        return;
+      }
       const modeMap: Partial<Record<KeyId, CalculatorMode>> = {
         KEY_1: 'COMP',
         KEY_2: 'CMPLX',
@@ -1051,9 +1107,13 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
         KEY_8: 'TABLE',
         KEY_9: 'EQN',
         KEY_A: 'INEQ',
+        KEY_NEG: 'INEQ', // Real 580 key labeled A
         KEY_B: 'SPREADSHEET',
+        KEY_ABS: 'SPREADSHEET', // Real 580 key labeled B
         KEY_C: 'RATIO',
+        KEY_LOG: 'RATIO', // Real 580 key labeled C
         KEY_D: 'VERIFY',
+        KEY_SIN: 'VERIFY', // Real 580 key labeled D
       };
       const target = modeMap[keyId];
       if (target) {
@@ -1067,8 +1127,22 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       return;
     }
 
-    // S⇔D toggle (global)
-    if (keyId === 'KEY_SD') {
+    // S⇔D / DMS toggle (SHIFT + S⇔D toggles ° ' " DMS format; plain S⇔D toggles EXACT <-> DEC)
+    if (keyId === 'KEY_SD' && !s.alphaActive) {
+      if (s.shiftActive) {
+        const nextDms = !s.dmsDisplay;
+        if (s.result && typeof s.result.raw === 'number' && !s.result.error) {
+          const displayLatex = nextDms
+            ? formatDmsLatex(s.result.raw)
+            : s.preferExact && s.result.exactLatex
+            ? s.result.exactLatex
+            : formatNumberLatex(s.result.raw);
+          set({ dmsDisplay: nextDms, shiftActive: false, result: { ...s.result, displayLatex } });
+        } else {
+          set({ dmsDisplay: nextDms, shiftActive: false });
+        }
+        return;
+      }
       const nextExact = !s.preferExact;
       if (s.result && !s.result.error) {
         const displayLatex = s.result.isComplex
@@ -1080,24 +1154,55 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
           : typeof s.result.raw === 'number'
           ? formatNumberLatex(s.result.raw)
           : s.result.decimal;
-        set({ preferExact: nextExact, result: { ...s.result, displayLatex } });
+        set({ preferExact: nextExact, dmsDisplay: false, result: { ...s.result, displayLatex } });
       } else {
-        set({ preferExact: nextExact });
+        set({ preferExact: nextExact, dmsDisplay: false });
       }
       return;
     }
 
-    // STO pending: store Ans / current numeric result into A-F, X, Y
+    // M+ / M- independent memory register
+    if (keyId === 'KEY_MPLUS' && !s.alphaActive && !s.stoPending) {
+      let val = s.variables.Ans;
+      if (s.expression.trim() && !s.justEvaluated && (s.mode === 'COMP' || s.mode === 'CMPLX')) {
+        const evalRes = evaluateComp(s.expression, s.variables, s.angleUnit, s.preferExact);
+        if (typeof evalRes.raw === 'number' && Number.isFinite(evalRes.raw)) {
+          val = evalRes.raw;
+        }
+      } else if (s.result && typeof s.result.raw === 'number' && Number.isFinite(s.result.raw)) {
+        val = s.result.raw;
+      }
+      const delta = s.shiftActive ? -val : val;
+      const nextM = s.variables.M + delta;
+      set({
+        variables: { ...s.variables, M: nextM, Ans: val },
+        shiftActive: false,
+        justEvaluated: true,
+        statusMessage: `${s.shiftActive ? 'M−' : 'M+'} (${formatNumber(nextM)})`,
+      });
+      return;
+    }
+
+    // STO pending: supports BOTH direct KEY_A..KEY_F AND authentic 580-class keys (-)/Abs/log/sin/cos/tan/)/S⇔D/M+
     if (s.stoPending) {
       const regMap: Partial<Record<KeyId, VariableName>> = {
         KEY_A: 'A',
+        KEY_NEG: 'A',
         KEY_B: 'B',
+        KEY_ABS: 'B',
         KEY_C: 'C',
+        KEY_LOG: 'C',
         KEY_D: 'D',
+        KEY_SIN: 'D',
         KEY_E: 'E',
+        KEY_COS: 'E',
         KEY_F: 'F',
+        KEY_TAN: 'F',
         KEY_X: 'X',
+        KEY_RPAREN: 'X',
         KEY_Y: 'Y',
+        KEY_SD: 'Y',
+        KEY_MPLUS: 'M',
       };
       const reg = regMap[keyId];
       if (reg) {
@@ -1119,7 +1224,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     }
 
     if (keyId === 'KEY_STO') {
-      set({ stoPending: !s.stoPending, shiftActive: false });
+      set({ stoPending: !s.stoPending, shiftActive: false, alphaActive: false });
       return;
     }
 
@@ -1132,13 +1237,9 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
         return;
       }
       if (s.tableStage === 'VIEW') {
-        if (keyId === 'KEY_DOWN') {
-          set({ tableSelectedIdx: Math.min(s.tableRows.length - 1, s.tableSelectedIdx + 1) });
-        } else if (keyId === 'KEY_UP') {
-          set({ tableSelectedIdx: Math.max(0, s.tableSelectedIdx - 1) });
-        } else if (keyId === 'KEY_EXE') {
-          set({ tableStage: 'FX' });
-        }
+        if (keyId === 'KEY_DOWN') set({ tableSelectedIdx: Math.min(s.tableRows.length - 1, s.tableSelectedIdx + 1) });
+        else if (keyId === 'KEY_UP') set({ tableSelectedIdx: Math.max(0, s.tableSelectedIdx - 1) });
+        else if (keyId === 'KEY_EXE') set({ tableStage: 'FX' });
         return;
       }
       if (s.tableStage === 'FX') {
@@ -1154,24 +1255,20 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
           set({ tableFx: smartAdvanceExpression(s.tableFx) });
           return;
         }
-        const tok = keyToExpressionToken(keyId, s.shiftActive, 'COMP');
-        if (tok) set({ tableFx: s.tableFx + tok, shiftActive: false });
+        const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
+        if (tok) set({ tableFx: s.tableFx + tok, shiftActive: false, alphaActive: false });
         return;
       }
-      // START / END / STEP numeric fields
-      const fieldKey =
-        s.tableStage === 'START' ? 'tableStart' : s.tableStage === 'END' ? 'tableEnd' : 'tableStep';
+      const fieldKey = s.tableStage === 'START' ? 'tableStart' : s.tableStage === 'END' ? 'tableEnd' : 'tableStep';
       const curVal = s[fieldKey];
       if (keyId === 'KEY_DEL') {
         set({ [fieldKey]: curVal.slice(0, -1) } as Partial<CalculatorState>);
         return;
       }
       if (keyId === 'KEY_EXE') {
-        if (s.tableStage === 'START') {
-          set({ tableStart: curVal || '0', tableStage: 'END', tableEnd: '' });
-        } else if (s.tableStage === 'END') {
-          set({ tableEnd: curVal || '5', tableStage: 'STEP', tableStep: '' });
-        } else {
+        if (s.tableStage === 'START') set({ tableStart: curVal || '0', tableStage: 'END', tableEnd: '' });
+        else if (s.tableStage === 'END') set({ tableEnd: curVal || '5', tableStage: 'STEP', tableStep: '' });
+        else {
           set({ tableStep: curVal || '1' });
           get().runTableNow();
         }
@@ -1190,12 +1287,8 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       }
       if (s.eqnStage === 'SELECT') {
         const map: Partial<Record<KeyId, EqnSubMode>> = {
-          KEY_1: 'SIMUL_2',
-          KEY_2: 'SIMUL_3',
-          KEY_3: 'SIMUL_4',
-          KEY_4: 'POLY_2',
-          KEY_5: 'POLY_3',
-          KEY_6: 'POLY_4',
+          KEY_1: 'SIMUL_2', KEY_2: 'SIMUL_3', KEY_3: 'SIMUL_4',
+          KEY_4: 'POLY_2', KEY_5: 'POLY_3', KEY_6: 'POLY_4',
         };
         if (map[keyId]) s.setEqnSubMode(map[keyId]!);
         return;
@@ -1204,7 +1297,6 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
         if (keyId === 'KEY_EXE') set({ eqnStage: 'INPUT', eqnActiveIdx: 0 });
         return;
       }
-      // INPUT stage
       const cur = s.eqnCoeffs[s.eqnActiveIdx] ?? '';
       if (keyId === 'KEY_DEL') {
         s.setEqnCoeff(s.eqnActiveIdx, cur.slice(0, -1));
@@ -1212,21 +1304,12 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       }
       if (keyId === 'KEY_EXE') {
         const nextIdx = s.eqnActiveIdx + 1;
-        if (nextIdx >= s.eqnCoeffs.length) {
-          s.solveEqnNow();
-        } else {
-          set({ eqnActiveIdx: nextIdx });
-        }
+        if (nextIdx >= s.eqnCoeffs.length) s.solveEqnNow();
+        else set({ eqnActiveIdx: nextIdx });
         return;
       }
-      if (keyId === 'KEY_LEFT') {
-        set({ eqnActiveIdx: Math.max(0, s.eqnActiveIdx - 1) });
-        return;
-      }
-      if (keyId === 'KEY_RIGHT') {
-        set({ eqnActiveIdx: Math.min(s.eqnCoeffs.length - 1, s.eqnActiveIdx + 1) });
-        return;
-      }
+      if (keyId === 'KEY_LEFT') { set({ eqnActiveIdx: Math.max(0, s.eqnActiveIdx - 1) }); return; }
+      if (keyId === 'KEY_RIGHT') { set({ eqnActiveIdx: Math.min(s.eqnCoeffs.length - 1, s.eqnActiveIdx + 1) }); return; }
       const ch = keyToChar(keyId);
       if (ch) s.setEqnCoeff(s.eqnActiveIdx, cur + ch);
       return;
@@ -1245,12 +1328,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
         return;
       }
       if (s.ineqStage === 'OP') {
-        const opMap: Partial<Record<KeyId, IneqOperator>> = {
-          KEY_1: '>',
-          KEY_2: '<',
-          KEY_3: '>=',
-          KEY_4: '<=',
-        };
+        const opMap: Partial<Record<KeyId, IneqOperator>> = { KEY_1: '>', KEY_2: '<', KEY_3: '>=', KEY_4: '<=' };
         if (opMap[keyId]) s.setIneqConfig(s.ineqDegree, opMap[keyId]!);
         return;
       }
@@ -1259,10 +1337,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
         return;
       }
       const cur = s.ineqCoeffs[s.ineqActiveIdx] ?? '';
-      if (keyId === 'KEY_DEL') {
-        s.setIneqCoeff(s.ineqActiveIdx, cur.slice(0, -1));
-        return;
-      }
+      if (keyId === 'KEY_DEL') { s.setIneqCoeff(s.ineqActiveIdx, cur.slice(0, -1)); return; }
       if (keyId === 'KEY_EXE') {
         const nextIdx = s.ineqActiveIdx + 1;
         if (nextIdx >= s.ineqCoeffs.length) s.solveIneqNow();
@@ -1276,39 +1351,20 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
 
     // 4. MATRIX MODE
     if (s.mode === 'MATRIX') {
-      if (keyId === 'KEY_AC') {
-        set({ matrixStage: 'MENU', matrixCellBuffer: '' });
-        return;
-      }
+      if (keyId === 'KEY_AC') { set({ matrixStage: 'MENU', matrixCellBuffer: '' }); return; }
       if (s.matrixStage === 'MENU' || s.matrixStage === 'RESULT') {
-        if (keyId === 'KEY_1') {
-          set({
-            activeMatrix: 'MatA',
-            matrixStage: 'EDIT',
-            matrixEditCell: { row: 0, col: 0 },
-            matrixCellBuffer: '',
-          });
-        } else if (keyId === 'KEY_2') {
-          set({
-            activeMatrix: 'MatB',
-            matrixStage: 'EDIT',
-            matrixEditCell: { row: 0, col: 0 },
-            matrixCellBuffer: '',
-          });
-        } else if (keyId === 'KEY_3') s.runMatrixOp('DET');
+        if (keyId === 'KEY_1') set({ activeMatrix: 'MatA', matrixStage: 'EDIT', matrixEditCell: { row: 0, col: 0 }, matrixCellBuffer: '' });
+        else if (keyId === 'KEY_2') set({ activeMatrix: 'MatB', matrixStage: 'EDIT', matrixEditCell: { row: 0, col: 0 }, matrixCellBuffer: '' });
+        else if (keyId === 'KEY_3') s.runMatrixOp('DET');
         else if (keyId === 'KEY_4') s.runMatrixOp('INV');
         else if (keyId === 'KEY_5') s.runMatrixOp('MUL_AB');
         else if (keyId === 'KEY_6') s.runMatrixOp('RANK');
         else if (keyId === 'KEY_7') s.runMatrixOp('TRN');
         return;
       }
-      // EDIT stage
       const mat = s.matrices[s.activeMatrix];
       const { row, col } = s.matrixEditCell;
-      if (keyId === 'KEY_DEL') {
-        set({ matrixCellBuffer: s.matrixCellBuffer.slice(0, -1) });
-        return;
-      }
+      if (keyId === 'KEY_DEL') { set({ matrixCellBuffer: s.matrixCellBuffer.slice(0, -1) }); return; }
       if (keyId === 'KEY_EXE') {
         if (s.matrixCellBuffer.trim() !== '') {
           const val = parseFloat(s.matrixCellBuffer);
@@ -1316,11 +1372,8 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
         }
         const nextCol = (col + 1) % mat.cols;
         const nextRow = nextCol === 0 ? row + 1 : row;
-        if (nextRow >= mat.rows) {
-          set({ matrixStage: 'MENU', matrixCellBuffer: '' });
-        } else {
-          set({ matrixEditCell: { row: nextRow, col: nextCol }, matrixCellBuffer: '' });
-        }
+        if (nextRow >= mat.rows) set({ matrixStage: 'MENU', matrixCellBuffer: '' });
+        else set({ matrixEditCell: { row: nextRow, col: nextCol }, matrixCellBuffer: '' });
         return;
       }
       const ch = keyToChar(keyId);
@@ -1330,38 +1383,26 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
 
     // 5. VECTOR MODE
     if (s.mode === 'VECTOR') {
-      if (keyId === 'KEY_AC') {
-        set({ vectorStage: 'MENU', vectorCellBuffer: '' });
-        return;
-      }
+      if (keyId === 'KEY_AC') { set({ vectorStage: 'MENU', vectorCellBuffer: '' }); return; }
       if (s.vectorStage === 'MENU' || s.vectorStage === 'RESULT') {
-        if (keyId === 'KEY_1') {
-          set({ activeVector: 'VctA', vectorStage: 'EDIT', vectorEditIdx: 0, vectorCellBuffer: '' });
-        } else if (keyId === 'KEY_2') {
-          set({ activeVector: 'VctB', vectorStage: 'EDIT', vectorEditIdx: 0, vectorCellBuffer: '' });
-        } else if (keyId === 'KEY_3') s.runVectorOp('CROSS');
+        if (keyId === 'KEY_1') set({ activeVector: 'VctA', vectorStage: 'EDIT', vectorEditIdx: 0, vectorCellBuffer: '' });
+        else if (keyId === 'KEY_2') set({ activeVector: 'VctB', vectorStage: 'EDIT', vectorEditIdx: 0, vectorCellBuffer: '' });
+        else if (keyId === 'KEY_3') s.runVectorOp('CROSS');
         else if (keyId === 'KEY_4') s.runVectorOp('DOT');
         else if (keyId === 'KEY_5') s.runVectorOp('ANGLE');
         else if (keyId === 'KEY_6') s.runVectorOp('NORM_A');
         return;
       }
-      // EDIT stage
       const v = s.vectors[s.activeVector];
-      if (keyId === 'KEY_DEL') {
-        set({ vectorCellBuffer: s.vectorCellBuffer.slice(0, -1) });
-        return;
-      }
+      if (keyId === 'KEY_DEL') { set({ vectorCellBuffer: s.vectorCellBuffer.slice(0, -1) }); return; }
       if (keyId === 'KEY_EXE') {
         if (s.vectorCellBuffer.trim() !== '') {
           const val = parseFloat(s.vectorCellBuffer);
           if (!Number.isNaN(val)) s.setVectorCell(s.activeVector, s.vectorEditIdx, val);
         }
         const nextIdx = s.vectorEditIdx + 1;
-        if (nextIdx >= v.dim) {
-          set({ vectorStage: 'MENU', vectorCellBuffer: '' });
-        } else {
-          set({ vectorEditIdx: nextIdx, vectorCellBuffer: '' });
-        }
+        if (nextIdx >= v.dim) set({ vectorStage: 'MENU', vectorCellBuffer: '' });
+        else set({ vectorEditIdx: nextIdx, vectorCellBuffer: '' });
         return;
       }
       const ch = keyToChar(keyId);
@@ -1371,19 +1412,11 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
 
     // 6. DIST MODE
     if (s.mode === 'DIST') {
-      if (keyId === 'KEY_AC') {
-        set({ distStage: 'SELECT', distResult: null, distError: null });
-        return;
-      }
+      if (keyId === 'KEY_AC') { set({ distStage: 'SELECT', distResult: null, distError: null }); return; }
       if (s.distStage === 'SELECT') {
         const dMap: Partial<Record<KeyId, DistType>> = {
-          KEY_1: 'NORMAL_PD',
-          KEY_2: 'NORMAL_CD',
-          KEY_3: 'INV_NORMAL',
-          KEY_4: 'BINOMIAL_PD',
-          KEY_5: 'BINOMIAL_CD',
-          KEY_6: 'POISSON_PD',
-          KEY_7: 'POISSON_CD',
+          KEY_1: 'NORMAL_PD', KEY_2: 'NORMAL_CD', KEY_3: 'INV_NORMAL',
+          KEY_4: 'BINOMIAL_PD', KEY_5: 'BINOMIAL_CD', KEY_6: 'POISSON_PD', KEY_7: 'POISSON_CD',
         };
         if (dMap[keyId]) s.selectDistType(dMap[keyId]!);
         return;
@@ -1394,10 +1427,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       }
       const paramKey = s.distParamKeys[s.distActiveIdx];
       const cur = s.distParams[paramKey] ?? '';
-      if (keyId === 'KEY_DEL') {
-        s.setDistParam(paramKey, cur.slice(0, -1));
-        return;
-      }
+      if (keyId === 'KEY_DEL') { s.setDistParam(paramKey, cur.slice(0, -1)); return; }
       if (keyId === 'KEY_EXE') {
         const nextIdx = s.distActiveIdx + 1;
         if (nextIdx >= s.distParamKeys.length) s.computeDistNow();
@@ -1409,58 +1439,32 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       return;
     }
 
-    // 7. BASE-N MODE
+    // 7. BASE-N MODE (supports A-F both directly and via 580-class keys (-)/Abs/log/sin/cos/tan)
     if (s.mode === 'BASE_N') {
-      if (keyId === 'KEY_AC') {
-        set({ baseNExpr: '', baseNResult: formatBaseN(0) });
-        return;
-      }
-      if (keyId === 'KEY_DEL') {
-        set({ baseNExpr: s.baseNExpr.slice(0, -1) });
-        return;
-      }
-      if (keyId === 'KEY_EXE') {
-        const res = evaluateBaseN(s.baseNExpr, s.baseN);
-        set({ baseNResult: res });
-        return;
-      }
+      if (keyId === 'KEY_AC') { set({ baseNExpr: '', baseNResult: formatBaseN(0) }); return; }
+      if (keyId === 'KEY_DEL') { set({ baseNExpr: s.baseNExpr.slice(0, -1) }); return; }
+      if (keyId === 'KEY_EXE') { set({ baseNResult: evaluateBaseN(s.baseNExpr, s.baseN) }); return; }
       const bMap: Partial<Record<KeyId, string>> = {
         KEY_0: '0', KEY_1: '1', KEY_2: '2', KEY_3: '3', KEY_4: '4',
         KEY_5: '5', KEY_6: '6', KEY_7: '7', KEY_8: '8', KEY_9: '9',
-        KEY_A: 'A', KEY_B: 'B', KEY_C: 'C', KEY_D: 'D', KEY_E: 'E', KEY_F: 'F',
-        KEY_ADD: '+', KEY_SUB: '-', KEY_MUL: '*', KEY_DIV: '/',
-        KEY_LPAREN: '(', KEY_RPAREN: ')',
+        KEY_A: 'A', KEY_NEG: 'A', KEY_B: 'B', KEY_ABS: 'B', KEY_C: 'C', KEY_LOG: 'C',
+        KEY_D: 'D', KEY_SIN: 'D', KEY_E: 'E', KEY_COS: 'E', KEY_F: 'F', KEY_TAN: 'F',
+        KEY_ADD: '+', KEY_SUB: '-', KEY_MUL: '*', KEY_DIV: '/', KEY_LPAREN: '(', KEY_RPAREN: ')',
       };
       if (bMap[keyId]) set({ baseNExpr: s.baseNExpr + bMap[keyId] });
       return;
     }
 
-    // 8. STAT / RATIO / VERIFY EXE shortcut
-    if (s.mode === 'STAT' && keyId === 'KEY_EXE') {
-      s.computeStatNow();
-      return;
-    }
-    if (s.mode === 'RATIO' && keyId === 'KEY_EXE') {
-      s.solveRatioNow();
-      return;
-    }
-    if (s.mode === 'VERIFY' && keyId === 'KEY_EXE') {
-      s.runVerifyNow();
-      return;
-    }
+    if (s.mode === 'STAT' && keyId === 'KEY_EXE') { s.computeStatNow(); return; }
+    if (s.mode === 'RATIO' && keyId === 'KEY_EXE') { s.solveRatioNow(); return; }
+    if (s.mode === 'VERIFY' && keyId === 'KEY_EXE') { s.runVerifyNow(); return; }
 
     // ===================== COMP & CMPLX MODES =====================
 
-    // Handle active CALC / SOLVE prompt
+    // Active CALC / SOLVE prompt
     if (s.promptMode !== 'NONE') {
-      if (keyId === 'KEY_AC') {
-        set({ promptMode: 'NONE', promptInput: '' });
-        return;
-      }
-      if (keyId === 'KEY_DEL') {
-        set({ promptInput: s.promptInput.slice(0, -1) });
-        return;
-      }
+      if (keyId === 'KEY_AC') { set({ promptMode: 'NONE', promptInput: '' }); return; }
+      if (keyId === 'KEY_DEL') { set({ promptInput: s.promptInput.slice(0, -1) }); return; }
       if (keyId === 'KEY_EXE') {
         const val = s.promptInput.trim() === '' ? 0 : parseFloat(s.promptInput);
         if (Number.isNaN(val)) {
@@ -1469,7 +1473,6 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
         }
         if (s.promptMode === 'CALC_X') {
           const nextVars = { ...s.variables, X: val };
-          // Check if expression also uses Y
           if (/\bY\b/.test(s.expression)) {
             set({ variables: nextVars, promptMode: 'CALC_Y', promptInput: '' });
             return;
@@ -1494,6 +1497,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
             history: [calcEntry, ...s.history].slice(0, 30),
             promptMode: 'NONE',
             promptInput: '',
+            justEvaluated: true,
             statusMessage: `CALC (X = ${formatNumber(val)})`,
           });
           return;
@@ -1517,6 +1521,7 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
             history: [calcYEntry, ...s.history].slice(0, 30),
             promptMode: 'NONE',
             promptInput: '',
+            justEvaluated: true,
             statusMessage: `CALC (X=${formatNumber(nextVars.X)}, Y=${formatNumber(val)})`,
           });
           return;
@@ -1539,25 +1544,53 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
             history: [solveEntry, ...s.history].slice(0, 30),
             promptMode: 'NONE',
             promptInput: '',
+            justEvaluated: true,
             statusMessage: sol.error ? sol.error : `SOLVE (X₀ = ${formatNumber(val)})`,
           });
           return;
         }
       }
-
-      // Allow digits, dot, neg, EXP in prompt input
-      if (keyId === 'KEY_EXP') {
-        set({ promptInput: s.promptInput + 'e' });
-        return;
-      }
+      if (keyId === 'KEY_EXP') { set({ promptInput: s.promptInput + 'e' }); return; }
       const ch = keyToChar(keyId);
       if (ch) set({ promptInput: s.promptInput + ch });
       return;
     }
 
-    // CALC & SOLVE triggers
+    // D-Pad UP / DOWN: Authentic Replay History in COMP / CMPLX
+    if (keyId === 'KEY_UP' && s.history.length > 0) {
+      const nextIdx = Math.min(s.history.length - 1, s.historyCursor + 1);
+      const entry = s.history[nextIdx];
+      if (entry) {
+        const cleanExpr = entry.input.split(' [')[0].replace(/^SOLVE\((.*)\)$/, '$1');
+        set({
+          expression: cleanExpr,
+          historyCursor: nextIdx,
+          justEvaluated: false,
+          statusMessage: `REPLAY (${nextIdx + 1}/${s.history.length})`,
+        });
+      }
+      return;
+    }
+    if (keyId === 'KEY_DOWN' && s.historyCursor > 0) {
+      const nextIdx = s.historyCursor - 1;
+      const entry = s.history[nextIdx];
+      if (entry) {
+        const cleanExpr = entry.input.split(' [')[0].replace(/^SOLVE\((.*)\)$/, '$1');
+        set({
+          expression: cleanExpr,
+          historyCursor: nextIdx,
+          justEvaluated: false,
+          statusMessage: `REPLAY (${nextIdx + 1}/${s.history.length})`,
+        });
+      }
+      return;
+    }
+
+    // CALC / SOLVE / ALPHA+CALC (=)
     if (keyId === 'KEY_CALC') {
-      if (s.shiftActive) {
+      if (s.alphaActive) {
+        set({ expression: (s.justEvaluated ? '' : s.expression) + '=', alphaActive: false, justEvaluated: false });
+      } else if (s.shiftActive) {
         set({ promptMode: 'SOLVE_X0', promptInput: '', shiftActive: false });
       } else {
         set({ promptMode: 'CALC_X', promptInput: '' });
@@ -1571,22 +1604,21 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     }
 
     if (keyId === 'KEY_AC') {
-      set({ expression: '', result: null, shiftActive: false, alphaActive: false, stoPending: false });
+      set({ expression: '', result: null, shiftActive: false, alphaActive: false, stoPending: false, justEvaluated: false, historyCursor: -1, dmsDisplay: false });
       return;
     }
 
     if (keyId === 'KEY_DEL') {
-      // Remove multi-char tokens cleanly
-      const multiTokens = ['logBase(', 'sqrt(', 'cbrt(', 'asin(', 'acos(', 'atan(', 'conj(', 'frac(', 'diff(', 'prod(', 'int(', 'sum(', 'abs(', 'sin(', 'cos(', 'tan(', 'log(', 'ln(', 'Ans', '*10^'];
+      const multiTokens = ['logBase(', 'sqrt(', 'cbrt(', 'asin(', 'acos(', 'atan(', 'conj(', 'frac(', 'diff(', 'prod(', 'int(', 'sum(', 'abs(', 'sin(', 'cos(', 'tan(', 'log(', 'ln(', 'fact(', 'nCr(', 'nPr(', 'Ans', '*10^'];
       let next = s.expression;
       const found = multiTokens.find((t) => next.endsWith(t));
       next = found ? next.slice(0, -found.length) : next.slice(0, -1);
-      set({ expression: next });
+      set({ expression: next, justEvaluated: false });
       return;
     }
 
     if (keyId === 'KEY_RIGHT') {
-      set({ expression: smartAdvanceExpression(s.expression) });
+      set({ expression: smartAdvanceExpression(s.expression), justEvaluated: false });
       return;
     }
 
@@ -1617,17 +1649,30 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
         variables: { ...s.variables, Ans: nextAns },
         history: [entry, ...s.history].slice(0, 30),
         shiftActive: false,
+        alphaActive: false,
+        justEvaluated: true,
+        historyCursor: -1,
+        dmsDisplay: false,
       });
       return;
     }
 
-    // Standard token insertion
-    const token = keyToExpressionToken(keyId, s.shiftActive, s.mode);
+    // Standard token insertion with real-calculator Ans chaining & auto-fresh entry
+    const token = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, s.mode);
     if (token !== null) {
+      let baseExpr = s.expression;
+      if (s.justEvaluated) {
+        if (CHAIN_OPERATORS.has(keyId) && !s.shiftActive && !s.alphaActive) {
+          baseExpr = 'Ans';
+        } else {
+          baseExpr = '';
+        }
+      }
       set({
-        expression: s.expression + token,
+        expression: baseExpr + token,
         shiftActive: false,
         alphaActive: false,
+        justEvaluated: false,
       });
     }
   },

@@ -1,12 +1,13 @@
 import React from 'react';
 import type { KeyId } from '../../types/keyIds';
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
 
 interface KeyDef {
   id: KeyId;
   label: string;
   shiftLabel?: string;
-  variant?: 'fn' | 'num' | 'op' | 'accent' | 'danger' | 'shift' | 'alpha' | 'reg';
+  alphaLabel?: string;
+  topColor?: 'amber' | 'pink' | 'white';
+  styleKind: 'pill' | 'sci' | 'num' | 'op' | 'accent';
 }
 
 interface KeypadProps {
@@ -15,130 +16,155 @@ interface KeypadProps {
   pressedKeyId?: KeyId | null;
 }
 
-const FUNC_ROWS: KeyDef[][] = [
+const HARDWARE_KEY_ALIAS: Partial<Record<KeyId, KeyId>> = {
+  KEY_SOLVE: 'KEY_CALC',
+  KEY_EQ: 'KEY_CALC',
+  KEY_DIFF: 'KEY_INT',
+  KEY_SIGMA: 'KEY_LOGBASE',
+  KEY_A: 'KEY_NEG',
+  KEY_B: 'KEY_ABS',
+  KEY_C: 'KEY_LOG',
+  KEY_D: 'KEY_SIN',
+  KEY_E: 'KEY_COS',
+  KEY_F: 'KEY_TAN',
+  KEY_Y: 'KEY_SD',
+  KEY_PI: 'KEY_EXP',
+  KEY_E_CONST: 'KEY_EXP',
+  KEY_COMMA: 'KEY_RPAREN',
+};
+
+function resolvePhysicalKey(id?: KeyId | null): KeyId | null {
+  if (!id) return null;
+  return HARDWARE_KEY_ALIAS[id] ?? id;
+}
+
+// 3 full rows × 6 columns of matte-black compact scientific keys (580-class muscle memory)
+const SCI_ROWS: KeyDef[][] = [
   [
-    { id: 'KEY_CALC', label: 'CALC', shiftLabel: 'SOLVE', variant: 'fn' },
-    { id: 'KEY_SOLVE', label: 'SOLVE', variant: 'fn' },
-    { id: 'KEY_INT', label: '∫ dx', variant: 'fn' },
-    { id: 'KEY_DIFF', label: 'd/dx', variant: 'fn' },
-    { id: 'KEY_SIGMA', label: '∑', shiftLabel: '∏', variant: 'fn' },
-    { id: 'KEY_STO', label: 'STO', variant: 'fn' },
+    { id: 'KEY_FRAC', label: '□/□', shiftLabel: 'd/c', styleKind: 'sci' },
+    { id: 'KEY_SQRT', label: '√□', shiftLabel: '³√', styleKind: 'sci' },
+    { id: 'KEY_SQR', label: 'x²', shiftLabel: 'x³', styleKind: 'sci' },
+    { id: 'KEY_POW', label: 'x^□', shiftLabel: 'x⁻¹', styleKind: 'sci' },
+    { id: 'KEY_LOGBASE', label: 'logₐ', shiftLabel: '∑', styleKind: 'sci' },
+    { id: 'KEY_LN', label: 'ln', shiftLabel: 'eˣ', styleKind: 'sci' },
   ],
   [
-    { id: 'KEY_FRAC', label: 'a/b', variant: 'fn' },
-    { id: 'KEY_SQRT', label: '√□', shiftLabel: '³√', variant: 'fn' },
-    { id: 'KEY_SQR', label: 'x²', shiftLabel: 'x³', variant: 'fn' },
-    { id: 'KEY_POW', label: 'x^□', variant: 'fn' },
-    { id: 'KEY_LOGBASE', label: 'logₐ', variant: 'fn' },
-    { id: 'KEY_LN', label: 'ln', shiftLabel: 'eˣ', variant: 'fn' },
+    { id: 'KEY_NEG', label: '(−)', alphaLabel: 'A', styleKind: 'sci' },
+    { id: 'KEY_ABS', label: 'Abs', shiftLabel: 'FACT', alphaLabel: 'B', styleKind: 'sci' },
+    { id: 'KEY_LOG', label: 'log', shiftLabel: '10ˣ', alphaLabel: 'C', styleKind: 'sci' },
+    { id: 'KEY_SIN', label: 'sin', shiftLabel: 'sin⁻¹', alphaLabel: 'D', styleKind: 'sci' },
+    { id: 'KEY_COS', label: 'cos', shiftLabel: 'cos⁻¹', alphaLabel: 'E', styleKind: 'sci' },
+    { id: 'KEY_TAN', label: 'tan', shiftLabel: 'tan⁻¹', alphaLabel: 'F', styleKind: 'sci' },
   ],
   [
-    { id: 'KEY_SIN', label: 'sin', shiftLabel: 'sin⁻¹', variant: 'fn' },
-    { id: 'KEY_COS', label: 'cos', shiftLabel: 'cos⁻¹', variant: 'fn' },
-    { id: 'KEY_TAN', label: 'tan', shiftLabel: 'tan⁻¹', variant: 'fn' },
-    { id: 'KEY_LOG', label: 'log', shiftLabel: '10ˣ', variant: 'fn' },
-    { id: 'KEY_ABS', label: 'Abs', shiftLabel: 'Arg', variant: 'fn' },
-    { id: 'KEY_I', label: 'i', shiftLabel: 'Conjg', variant: 'fn' },
-  ],
-  [
-    { id: 'KEY_LPAREN', label: '(', variant: 'fn' },
-    { id: 'KEY_RPAREN', label: ')', variant: 'fn' },
-    { id: 'KEY_X', label: 'X', variant: 'op' },
-    { id: 'KEY_EQ', label: '=', variant: 'fn' },
-    { id: 'KEY_PI', label: 'π', shiftLabel: 'e', variant: 'fn' },
-    { id: 'KEY_SD', label: 'S⇔D', variant: 'op' },
+    { id: 'KEY_STO', label: 'STO', shiftLabel: 'RCL', styleKind: 'sci' },
+    { id: 'KEY_I', label: 'ENG', shiftLabel: '∠', alphaLabel: 'i', styleKind: 'sci' },
+    { id: 'KEY_LPAREN', label: '(', shiftLabel: 'x!', styleKind: 'sci' },
+    { id: 'KEY_RPAREN', label: ')', shiftLabel: ',', alphaLabel: 'x', styleKind: 'sci' },
+    { id: 'KEY_SD', label: 'S⇔D', shiftLabel: '°\'\"', alphaLabel: 'y', styleKind: 'sci' },
+    { id: 'KEY_MPLUS', label: 'M+', shiftLabel: 'M−', alphaLabel: 'M', styleKind: 'sci' },
   ],
 ];
 
-const REGISTER_ROW: KeyDef[] = [
-  { id: 'KEY_A', label: 'A', variant: 'reg' },
-  { id: 'KEY_B', label: 'B', variant: 'reg' },
-  { id: 'KEY_C', label: 'C', variant: 'reg' },
-  { id: 'KEY_D', label: 'D', variant: 'reg' },
-  { id: 'KEY_E', label: 'E', variant: 'reg' },
-  { id: 'KEY_F', label: 'F', variant: 'reg' },
-  { id: 'KEY_NEG', label: '(-)', variant: 'fn' },
-  { id: 'KEY_COMMA', label: ',', variant: 'fn' },
-];
-
+// 4 rows × 5 columns of high-contrast pearl-white numeric & light-gray operator keys
 const NUM_ROWS: KeyDef[][] = [
   [
-    { id: 'KEY_7', label: '7', variant: 'num' },
-    { id: 'KEY_8', label: '8', variant: 'num' },
-    { id: 'KEY_9', label: '9', variant: 'num' },
-    { id: 'KEY_DEL', label: 'DEL', variant: 'danger' },
-    { id: 'KEY_AC', label: 'AC', variant: 'accent' },
+    { id: 'KEY_7', label: '7', shiftLabel: 'CONST', styleKind: 'num' },
+    { id: 'KEY_8', label: '8', shiftLabel: 'CONV', styleKind: 'num' },
+    { id: 'KEY_9', label: '9', shiftLabel: 'CLR', styleKind: 'num' },
+    { id: 'KEY_DEL', label: 'DEL', shiftLabel: 'INS', styleKind: 'accent' },
+    { id: 'KEY_AC', label: 'AC', shiftLabel: 'OFF', styleKind: 'accent' },
   ],
   [
-    { id: 'KEY_4', label: '4', variant: 'num' },
-    { id: 'KEY_5', label: '5', variant: 'num' },
-    { id: 'KEY_6', label: '6', variant: 'num' },
-    { id: 'KEY_MUL', label: '×', shiftLabel: 'nPr', variant: 'op' },
-    { id: 'KEY_DIV', label: '÷', shiftLabel: 'nCr', variant: 'op' },
+    { id: 'KEY_4', label: '4', styleKind: 'num' },
+    { id: 'KEY_5', label: '5', styleKind: 'num' },
+    { id: 'KEY_6', label: '6', styleKind: 'num' },
+    { id: 'KEY_MUL', label: '×', shiftLabel: 'nPr', styleKind: 'op' },
+    { id: 'KEY_DIV', label: '÷', shiftLabel: 'nCr', styleKind: 'op' },
   ],
   [
-    { id: 'KEY_1', label: '1', variant: 'num' },
-    { id: 'KEY_2', label: '2', variant: 'num' },
-    { id: 'KEY_3', label: '3', variant: 'num' },
-    { id: 'KEY_ADD', label: '+', variant: 'op' },
-    { id: 'KEY_SUB', label: '−', variant: 'op' },
+    { id: 'KEY_1', label: '1', styleKind: 'num' },
+    { id: 'KEY_2', label: '2', styleKind: 'num' },
+    { id: 'KEY_3', label: '3', styleKind: 'num' },
+    { id: 'KEY_ADD', label: '+', shiftLabel: 'Pol', styleKind: 'op' },
+    { id: 'KEY_SUB', label: '−', shiftLabel: 'Rec', styleKind: 'op' },
   ],
   [
-    { id: 'KEY_0', label: '0', variant: 'num' },
-    { id: 'KEY_DOT', label: '.', shiftLabel: ',', variant: 'num' },
-    { id: 'KEY_EXP', label: '×10ˣ', shiftLabel: 'π', variant: 'num' },
-    { id: 'KEY_ANS', label: 'Ans', variant: 'op' },
-    { id: 'KEY_EXE', label: 'EXE', variant: 'accent' },
+    { id: 'KEY_0', label: '0', shiftLabel: 'Rnd', styleKind: 'num' },
+    { id: 'KEY_DOT', label: '.', styleKind: 'num' },
+    { id: 'KEY_EXP', label: '×10ˣ', shiftLabel: 'π', alphaLabel: 'e', styleKind: 'num' },
+    { id: 'KEY_ANS', label: 'Ans', styleKind: 'num' },
+    { id: 'KEY_EXE', label: '=', styleKind: 'op' },
   ],
 ];
-
-function getButtonStyle(variant: KeyDef['variant']): React.CSSProperties {
-  switch (variant) {
-    case 'num':
-      return { backgroundColor: 'var(--key-num-bg)', color: 'var(--key-num-text)' };
-    case 'op':
-      return { backgroundColor: 'var(--key-op-bg)', color: 'var(--key-num-text)' };
-    case 'accent':
-      return { backgroundColor: 'var(--accent-orange)', color: '#ffffff', borderColor: '#fb923c' };
-    case 'danger':
-      return { backgroundColor: '#b91c1c', color: '#ffffff', borderColor: '#ef4444' };
-    case 'shift':
-      return { backgroundColor: 'var(--accent-amber)', color: '#111111', borderColor: '#facc15' };
-    case 'alpha':
-      return { backgroundColor: 'var(--accent-coral)', color: '#ffffff', borderColor: '#f87171' };
-    case 'reg':
-      return { backgroundColor: 'var(--key-fn-bg)', color: '#f97316' };
-    default:
-      return { backgroundColor: 'var(--key-fn-bg)', color: 'var(--key-fn-text)' };
-  }
-}
 
 export const Keypad: React.FC<KeypadProps> = ({
   onKeyPress,
   highlightedKeyId,
   pressedKeyId,
 }) => {
-  const renderKey = (k: KeyDef, compact = false) => {
-    const isGuided = highlightedKeyId === k.id;
-    const isPressed = pressedKeyId === k.id;
-    const isBig = k.variant === 'num' || k.variant === 'accent' || k.variant === 'danger';
+  const activeGuidedPhysical = resolvePhysicalKey(highlightedKeyId);
+  const activePressedPhysical = resolvePhysicalKey(pressedKeyId);
+
+  const renderPillKey = (
+    id: KeyId,
+    topLabel: string,
+    topClass: string,
+    subShift?: string
+  ) => {
+    const isGuided = activeGuidedPhysical === id;
+    const isPressed = activePressedPhysical === id;
     return (
-      <div key={k.id} className="flex flex-col items-center">
-        {k.shiftLabel ? (
-          <span className="text-[8.5px] font-mono-tech leading-none mb-0.5 text-amber-500 font-semibold select-none">
-            {k.shiftLabel}
+      <div className="flex flex-col items-center">
+        <div className="h-[12px] flex items-end justify-center gap-0.5 leading-none select-none mb-0.5">
+          <span className={`text-[8px] font-mono-tech font-extrabold tracking-tight ${topClass}`}>
+            {topLabel}
           </span>
-        ) : (
-          !compact && <span className="h-[10px]" />
-        )}
+          {subShift && (
+            <span className="text-[7.5px] font-mono-tech font-bold text-amber-400">
+              {subShift}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          data-key-id={id}
+          aria-label={topLabel}
+          onClick={() => onKeyPress(id)}
+          className={`hw-key hw-key-pill w-full h-[18px] text-[8px] font-mono-tech font-bold ${
+            isGuided ? 'keycap-guided' : ''
+          } ${isPressed ? 'keycap-pressed' : ''}`}
+        />
+      </div>
+    );
+  };
+
+  const renderKey = (k: KeyDef) => {
+    const isGuided = activeGuidedPhysical === k.id;
+    const isPressed = activePressedPhysical === k.id;
+    const kindClass =
+      k.styleKind === 'num'
+        ? 'hw-key-num h-[32px] text-[15px] font-bold'
+        : k.styleKind === 'op'
+        ? 'hw-key-op h-[32px] text-[16px] font-bold'
+        : k.styleKind === 'accent'
+        ? 'hw-key-accent h-[32px] text-[12px] font-extrabold tracking-wide'
+        : 'hw-key-sci h-[24px] text-[10.5px] font-semibold';
+
+    return (
+      <div key={k.id} className="flex flex-col items-stretch">
+        <div className="flex items-end justify-between px-0.5 h-[11px] leading-none text-[8px] font-mono-tech font-bold select-none mb-0.5">
+          <span className="text-amber-400 truncate">{k.shiftLabel ?? ''}</span>
+          <span className="text-rose-400 truncate">{k.alphaLabel ?? ''}</span>
+          {!k.shiftLabel && !k.alphaLabel && <span>&nbsp;</span>}
+        </div>
         <button
           type="button"
           data-key-id={k.id}
           onClick={() => onKeyPress(k.id)}
-          style={getButtonStyle(k.variant)}
-          className={`keycap w-full font-mono-tech font-semibold cursor-pointer flex items-center justify-center ${
-            compact ? 'h-6 text-[10.5px]' : isBig ? 'h-8 text-sm' : 'h-[26px] text-[11px]'
-          } ${isGuided ? 'keycap-guided' : ''} ${isPressed ? 'keycap-pressed' : ''}`}
+          className={`hw-key w-full font-mono-tech ${kindClass} ${
+            isGuided ? 'keycap-guided' : ''
+          } ${isPressed ? 'keycap-pressed' : ''}`}
         >
           {k.label}
         </button>
@@ -146,73 +172,88 @@ export const Keypad: React.FC<KeypadProps> = ({
     );
   };
 
-  const renderDirBtn = (id: KeyId, icon: React.ReactNode, ariaLabel: string) => {
-    const isGuided = highlightedKeyId === id;
-    const isPressed = pressedKeyId === id;
+  const renderDpadDir = (
+    id: KeyId,
+    symbol: string,
+    ariaLabel: string,
+    posClass: string
+  ) => {
+    const isGuided = activeGuidedPhysical === id;
+    const isPressed = activePressedPhysical === id;
     return (
       <button
         type="button"
         data-key-id={id}
         aria-label={ariaLabel}
         onClick={() => onKeyPress(id)}
-        style={{ backgroundColor: 'var(--key-fn-bg)', color: 'var(--key-fn-text)' }}
-        className={`keycap h-6 w-full flex items-center justify-center cursor-pointer ${
-          isGuided ? 'keycap-guided' : ''
-        } ${isPressed ? 'keycap-pressed' : ''}`}
+        className={`absolute flex items-center justify-center rounded-full cursor-pointer text-[10px] font-bold text-[#272c35] transition-transform active:scale-90 ${posClass} ${
+          isGuided
+            ? 'ring-2 ring-orange-500 bg-orange-500/45 text-white animate-pulse z-20'
+            : 'hover:bg-black/10'
+        } ${isPressed ? 'scale-90 bg-black/15' : ''}`}
       >
-        {icon}
+        {symbol}
       </button>
     );
   };
 
   return (
-    <div className="space-y-1.5 select-none">
-      {/* Row 0: System Controls + Industrial 4-Way D-Pad */}
-      <div className="grid grid-cols-5 gap-1.5 items-center">
-        <div className="space-y-1">
-          {renderKey({ id: 'KEY_SHIFT', label: 'SHIFT', variant: 'shift' }, true)}
-          {renderKey({ id: 'KEY_OPTN', label: 'OPTN', variant: 'fn' }, true)}
-        </div>
-        <div className="space-y-1">
-          {renderKey({ id: 'KEY_ALPHA', label: 'ALPHA', variant: 'alpha' }, true)}
-          {renderKey({ id: 'KEY_Y', label: 'Y', variant: 'fn' }, true)}
-        </div>
-
-        {/* Center D-Pad */}
-        <div className="grid grid-cols-3 gap-0.5 items-center justify-items-center">
-          <div />
-          {renderDirBtn('KEY_UP', <ChevronUp className="w-3.5 h-3.5" />, 'Up')}
-          <div />
-          {renderDirBtn('KEY_LEFT', <ChevronLeft className="w-3.5 h-3.5" />, 'Left')}
-          <div className="w-2 h-2 rounded-full bg-orange-500/40 border border-orange-500/70" />
-          {renderDirBtn('KEY_RIGHT', <ChevronRight className="w-3.5 h-3.5" />, 'Right')}
-          <div />
-          {renderDirBtn('KEY_DOWN', <ChevronDown className="w-3.5 h-3.5" />, 'Down')}
-          <div />
+    <div className="space-y-1 select-none">
+      {/* TOP HARDWARE CLUSTER: Metallic Oval Pills + Big Metallic Circular 4-Way D-Pad + Flanking Function Keys */}
+      <div className="grid grid-cols-6 gap-1.5 items-center">
+        {/* Left Flanking Block (Cols 1-2) */}
+        <div className="col-span-2 space-y-1.5">
+          <div className="grid grid-cols-2 gap-1.5">
+            {renderPillKey('KEY_SHIFT', 'SHIFT', 'text-amber-400')}
+            {renderPillKey('KEY_ALPHA', 'ALPHA', 'text-rose-400')}
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {renderKey({ id: 'KEY_OPTN', label: 'OPTN', styleKind: 'sci' })}
+            {renderKey({ id: 'KEY_CALC', label: 'CALC', shiftLabel: 'SOLVE', alphaLabel: '=', styleKind: 'sci' })}
+          </div>
         </div>
 
-        <div className="col-span-2 grid grid-cols-2 gap-1.5">
-          {renderKey({ id: 'KEY_MODE', label: 'MODE', shiftLabel: 'SETUP', variant: 'op' }, false)}
-          {renderKey({ id: 'KEY_E_CONST', label: 'e', shiftLabel: 'CONST', variant: 'fn' }, false)}
+        {/* Center Metallic Silver Circular D-Pad (Cols 3-4) */}
+        <div className="col-span-2 flex items-center justify-center pt-1">
+          <div className="hw-dpad relative w-[84px] h-[72px] rounded-[42px/36px] flex items-center justify-center">
+            {renderDpadDir('KEY_UP', '▲', 'Up', 'top-0.5 left-1/2 -translate-x-1/2 w-8 h-6')}
+            {renderDpadDir('KEY_DOWN', '▼', 'Down', 'bottom-0.5 left-1/2 -translate-x-1/2 w-8 h-6')}
+            {renderDpadDir('KEY_LEFT', '◄', 'Left', 'left-0.5 top-1/2 -translate-y-1/2 w-6 h-8')}
+            {renderDpadDir('KEY_RIGHT', '►', 'Right', 'right-0.5 top-1/2 -translate-y-1/2 w-6 h-8')}
+            <div
+              className="w-5 h-5 rounded-full border border-[#848c99] pointer-events-none"
+              style={{
+                background: 'radial-gradient(circle at 35% 30%, #d5dae2, #9aa2af)',
+                boxShadow: 'inset 0 1px 2px rgba(0,0,0,0.28)',
+              }}
+            />
+          </div>
+        </div>
+
+        {/* Right Flanking Block (Cols 5-6) */}
+        <div className="col-span-2 space-y-1.5">
+          <div className="grid grid-cols-2 gap-1.5">
+            {renderPillKey('KEY_MODE', 'MENU', 'text-zinc-200', 'SET')}
+            {renderPillKey('KEY_ON', 'ON', 'text-zinc-200')}
+          </div>
+          <div className="grid grid-cols-2 gap-1.5">
+            {renderKey({ id: 'KEY_INT', label: '∫□', shiftLabel: 'd/dx', styleKind: 'sci' })}
+            {renderKey({ id: 'KEY_X', label: 'x', styleKind: 'sci' })}
+          </div>
         </div>
       </div>
 
-      {/* Scientific Function Cluster (6x4) */}
-      <div className="space-y-0.5">
-        {FUNC_ROWS.map((row, rIdx) => (
+      {/* JET-BLACK SCIENTIFIC FUNCTION DECK (3 rows × 6 cols) */}
+      <div className="space-y-0.5 pt-0.5">
+        {SCI_ROWS.map((row, rIdx) => (
           <div key={rIdx} className="grid grid-cols-6 gap-1.5">
             {row.map((k) => renderKey(k))}
           </div>
         ))}
       </div>
 
-      {/* Quick Memory Register Strip (A-F, (-), comma) */}
-      <div className="grid grid-cols-8 gap-1 pt-0.5">
-        {REGISTER_ROW.map((k) => renderKey(k, true))}
-      </div>
-
-      {/* Main Numeric & Operator Deck (5x4) */}
-      <div className="space-y-1 pt-1 border-t" style={{ borderColor: 'var(--chassis-border)' }}>
+      {/* PEARL-WHITE NUMERIC & OPERATOR DECK (4 rows × 5 cols) */}
+      <div className="space-y-1 pt-2 mt-1 border-t border-white/10">
         {NUM_ROWS.map((row, rIdx) => (
           <div key={rIdx} className="grid grid-cols-5 gap-1.5">
             {row.map((k) => renderKey(k))}

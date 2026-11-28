@@ -23,6 +23,7 @@ export const DEFAULT_VARIABLES: VariableScope = {
   D: 0,
   E: 0,
   F: 0,
+  M: 0,
   X: 0,
   Y: 0,
   Ans: 0,
@@ -134,8 +135,8 @@ export function preprocessExpression(raw: string): string {
   });
 
   // Single-letter variable adjacency: e.g., AX -> A*X, X(2) -> X*(2)
-  expr = expr.replace(/([A-FXYe])(?=[A-FXY(§])/g, '$1*');
-  expr = expr.replace(/(§\d+§)(?=[A-FXY0-9(])/g, (match, token) => {
+  expr = expr.replace(/([A-FMXYe])(?=[A-FMXY(§])/g, '$1*');
+  expr = expr.replace(/(§\d+§)(?=[A-FMXY0-9(])/g, (match, token) => {
     const idx = parseInt(token.slice(1, -1), 10);
     const name = placeholders[idx];
     if (name === 'pi' || name === 'Ans') {
