@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
+import katex from 'katex';
 import { PROBLEMS } from '../src/data/problems';
 import { CALCULATOR_TRICKS } from '../src/data/tricks';
 import { ALL_KEY_IDS } from '../src/types/keyIds';
 import { useCalculatorStore } from '../src/store/calculatorStore';
+import { exprToLatex } from '../src/engine';
 
 const VALID_KEY_SET = new Set<string>(ALL_KEY_IDS);
 
@@ -72,6 +74,22 @@ describe('Automated Keystroke Replay Verification for All 20 JSON Problems & 18 
         for (const keyId of step.expectedKeys) {
           expect(VALID_KEY_SET.has(keyId), `Invalid keyId "${keyId}" in ${problem.id}`).toBe(true);
           useCalculatorStore.getState().pressKey(keyId);
+
+          // Regression guard: EVERY intermediate LCD expression (with cursor!) MUST compile cleanly in KaTeX (0 red errors!)
+          const cur = useCalculatorStore.getState();
+          const activeExpr =
+            cur.mode === 'TABLE'
+              ? cur.tableStage === 'GX'
+                ? cur.tableGx
+                : cur.tableFx
+              : cur.expression;
+          if (activeExpr) {
+            const latexWithCursor = exprToLatex(activeExpr, true);
+            expect(
+              () => katex.renderToString(latexWithCursor, { throwOnError: true, strict: false }),
+              `KaTeX error on "${activeExpr}" -> "${latexWithCursor}" in ${problem.id}`
+            ).not.toThrow();
+          }
         }
 
         const state = useCalculatorStore.getState();

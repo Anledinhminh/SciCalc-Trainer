@@ -189,8 +189,8 @@ export function exprToLatex(expr: string, showCursor = false): string {
     return `\\overline{${formatSlot(args[0])}}`;
   });
 
-  // Unclosed power exponent: e.g. 2^(X§CUR§ -> 2^{X§CUR§}
-  out = out.replace(/\^\(([^)]*§CUR§[^)]*)$/, (_, exp: string) => `^{${exp}}`);
+  // Format all exponents cleanly (parenthesized, nested, unclosed while typing, or bare number/var)
+  out = formatExponents(out);
 
   // Simple substitutions
   out = out
@@ -208,14 +208,88 @@ export function exprToLatex(expr: string, showCursor = false): string {
     .replace(/÷/g, ' \\div ')
     .replace(/∠/g, '\\angle ')
     .replace(/𝐏/g, '\\mathbf{P}')
-    .replace(/𝐂/g, '\\mathbf{C}')
-    .replace(/\^(\([^)]+\)|[a-zA-Z0-9.-]+)/g, (_, exp: string) => {
-      const clean = exp.startsWith('(') && exp.endsWith(')') ? exp.slice(1, -1) : exp;
-      return `^{${clean}}`;
-    });
+    .replace(/𝐂/g, '\\mathbf{C}');
 
   // Render active slot cursor cleanly inside KaTeX
   out = out.replaceAll(CURSOR_MARKER, '\\,{\\rule[-0.12em]{1.4pt}{1.05em}}');
+
+  return out;
+}
+
+function formatExponents(input: string): string {
+  let out = '';
+  let i = 0;
+
+  while (i < input.length) {
+    if (input[i] !== '^') {
+      out += input[i];
+      i++;
+      continue;
+    }
+
+    // Already braced LaTeX exponent like ^{...} from earlier substitutions (e.g. \int_{a}^{b})
+    if (input[i + 1] === '{') {
+      out += '^';
+      i++;
+      continue;
+    }
+
+    // Parenthesized exponent: ^(...) or unclosed ^(... while typing
+    if (input[i + 1] === '(') {
+      let depth = 1;
+      let j = i + 2;
+      while (j < input.length && depth > 0) {
+        if (input[j] === '(') depth++;
+        else if (input[j] === ')') depth--;
+        j++;
+      }
+      const rawInner = depth === 0 ? input.slice(i + 2, j - 1) : input.slice(i + 2);
+      const formattedInner =
+        rawInner === ''
+          ? '\\square'
+          : rawInner === CURSOR_MARKER
+          ? `\\square${CURSOR_MARKER}`
+          : formatExponents(rawInner);
+      out += `^{${formattedInner}}`;
+      i = depth === 0 ? j : input.length;
+      continue;
+    }
+
+    // Cursor right after ^ (e.g. after pressing ×10ˣ)
+    if (input.startsWith(CURSOR_MARKER, i + 1)) {
+      out += `^{\\square${CURSOR_MARKER}}`;
+      i += 1 + CURSOR_MARKER.length;
+      continue;
+    }
+
+    // Trailing bare ^ at end of string
+    if (i + 1 >= input.length) {
+      out += '^{\\square}';
+      i++;
+      continue;
+    }
+
+    // Bare numeric exponent (optional LEADING minus ONLY, never swallowing infix '-' like ^3-3X!)
+    const rest = input.slice(i + 1);
+    const numMatch = rest.match(/^(-?\d+(?:\.\d+)?)/);
+    if (numMatch) {
+      out += `^{${numMatch[1]}}`;
+      i += 1 + numMatch[1].length;
+      continue;
+    }
+
+    // Bare single-variable exponent (e.g., ^x, ^n)
+    const varMatch = rest.match(/^([a-zA-Z])/);
+    if (varMatch) {
+      out += `^{${varMatch[1]}}`;
+      i += 2;
+      continue;
+    }
+
+    // Fallback: wrap single char
+    out += `^{${input[i + 1]}}`;
+    i += 2;
+  }
 
   return out;
 }
