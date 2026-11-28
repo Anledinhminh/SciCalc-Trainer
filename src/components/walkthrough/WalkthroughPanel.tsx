@@ -1,5 +1,9 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PROBLEMS } from '../../data/problems';
+import {
+  PROCEDURAL_TEMPLATES,
+  generateProceduralProblem,
+} from '../../data/proceduralGenerator';
 import { useTrainerStore, type AutoPlaySpeed } from '../../store/trainerStore';
 import { vi } from '../../i18n/vi';
 import { en } from '../../i18n/en';
@@ -16,6 +20,8 @@ import {
   ChevronRight,
   Search,
   Check,
+  Shuffle,
+  X,
 } from 'lucide-react';
 
 interface WalkthroughPanelProps {
@@ -71,10 +77,13 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
     return Array.from(map.entries());
   }, [t.levelFilter, t.locale]);
 
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('any');
+
   const hsCount = PROBLEMS.filter((p) => p.level === 'high_school').length;
   const uniCount = PROBLEMS.filter((p) => p.level === 'university').length;
 
-  const problem = PROBLEMS.find((p) => p.id === t.activeProblemId) ?? PROBLEMS[0];
+  const isDynamic = t.dynamicProblem !== null;
+  const problem = t.dynamicProblem ?? PROBLEMS.find((p) => p.id === t.activeProblemId) ?? PROBLEMS[0];
   const problemGlobalIdx = PROBLEMS.findIndex((p) => p.id === problem.id);
   const currentFilteredIdx = filteredProblems.findIndex((p) => p.id === problem.id);
   const activeStep = problem.steps[t.activeStepIndex] ?? problem.steps[0];
@@ -90,6 +99,13 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
 
   const handleSelectProblem = (id: string) => {
     t.selectProblem(id);
+    onSyncToStepStart(0);
+  };
+
+  const handleGenerateRandom = (templateOverride?: string) => {
+    const tpl = templateOverride ?? selectedTemplateId;
+    const generated = generateProceduralProblem(tpl === 'any' ? undefined : tpl);
+    t.setDynamicProblem(generated);
     onSyncToStepStart(0);
   };
 
@@ -238,6 +254,69 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
             </div>
           )}
         </div>
+
+        {/* Infinite Procedural Practice Generator Strip (#2) */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t"
+          style={{ borderColor: 'var(--border-hairline)' }}
+        >
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <span
+              className="font-mono-tech text-[10px] font-bold uppercase tracking-[0.1em] shrink-0"
+              style={{ color: 'var(--accent)' }}
+            >
+              ∞ {t.locale === 'vi' ? 'Đề vô hạn' : 'Infinite Drill'}
+            </span>
+            <select
+              aria-label={t.locale === 'vi' ? 'Chọn dạng sinh đề ngẫu nhiên' : 'Select procedural template'}
+              value={selectedTemplateId}
+              onChange={(e) => setSelectedTemplateId(e.target.value)}
+              className="px-2 py-1 rounded-md text-xs border outline-none cursor-pointer min-w-0 flex-1 sm:max-w-[230px]"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-hairline)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <option value="any">
+                {t.locale === 'vi' ? 'Ngẫu nhiên tất cả (10 dạng THPT & ĐH)' : 'Random Any (10 HS & Uni Templates)'}
+              </option>
+              {PROCEDURAL_TEMPLATES.map((tpl) => (
+                <option key={tpl.id} value={tpl.id}>
+                  [{tpl.level === 'high_school' ? (t.locale === 'vi' ? 'THPT' : 'HS') : (t.locale === 'vi' ? 'ĐH' : 'UNI')}] {tpl.label[t.locale]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleGenerateRandom()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold text-white cursor-pointer transition hover:opacity-90"
+              style={{ backgroundColor: 'var(--accent)' }}
+            >
+              <Shuffle className="w-3.5 h-3.5" />
+              {t.locale === 'vi' ? 'Sinh đề mới' : 'New Random'}
+            </button>
+            {isDynamic && (
+              <button
+                type="button"
+                onClick={() => handleSelectProblem(PROBLEMS[0].id)}
+                title={t.locale === 'vi' ? 'Quay về 26 bài mẫu gốc' : 'Back to 26 curated problems'}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs border cursor-pointer hover:opacity-80"
+                style={{
+                  borderColor: 'var(--border-hairline)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <X className="w-3 h-3" />
+                {t.locale === 'vi' ? '26 bài gốc' : '26 Core'}
+              </button>
+            )}
+          </div>
+        </div>
       </section>
 
       {/* 2. EDITORIAL EXAM MONOGRAPH SHEET */}
@@ -246,7 +325,13 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[10.5px] uppercase tracking-[0.1em]">
           <div className="flex items-center gap-2 flex-wrap">
             <span style={{ color: 'var(--accent)' }} className="font-bold">
-              {String(problemGlobalIdx + 1).padStart(2, '0')} / {String(PROBLEMS.length).padStart(2, '0')}
+              {isDynamic
+                ? problem.id.startsWith('custom-')
+                  ? t.locale === 'vi'
+                    ? 'SHARED RECIPE'
+                    : 'SHARED RECIPE'
+                  : '∞ RANDOM'
+                : `${String(problemGlobalIdx + 1).padStart(2, '0')} / ${String(PROBLEMS.length).padStart(2, '0')}`}
             </span>
             <span className="opacity-30">·</span>
             <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>

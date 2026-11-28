@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { EducationLevel, Locale } from '../types/problem';
+import type { EducationLevel, Locale, MathProblem } from '../types/problem';
 
 export type ThemeMode = 'dark' | 'light';
 export type AutoPlaySpeed = 0.25 | 0.5 | 1 | 1.5;
@@ -57,6 +57,7 @@ export interface TrainerState {
 
   // Active Problem & Walkthrough
   activeProblemId: string;
+  dynamicProblem: MathProblem | null;
   activeStepIndex: number;
   currentKeyIndex: number;
   completedSteps: number[]; // step indices completed in active problem
@@ -79,6 +80,7 @@ export interface TrainerState {
   setTopicFilter: (topic: string) => void;
   setSearchQuery: (q: string) => void;
   selectProblem: (id: string) => void;
+  setDynamicProblem: (problem: MathProblem | null) => void;
   selectStep: (stepIdx: number) => void;
   advanceKey: (totalKeysInStep: number, totalSteps: number) => void;
   resetCurrentStep: () => void;
@@ -101,6 +103,7 @@ export const useTrainerStore = create<TrainerState>((set, get) => ({
   searchQuery: '',
 
   activeProblemId: 'hs-01-calc-log',
+  dynamicProblem: null,
   activeStepIndex: 0,
   currentKeyIndex: 0,
   completedSteps: [],
@@ -144,11 +147,22 @@ export const useTrainerStore = create<TrainerState>((set, get) => ({
   selectProblem: (id) =>
     set({
       activeProblemId: id,
+      dynamicProblem: null,
       activeStepIndex: 0,
       currentKeyIndex: 0,
       completedSteps: [],
       isAutoPlaying: false,
     }),
+
+  setDynamicProblem: (problem) =>
+    set((s) => ({
+      dynamicProblem: problem,
+      activeProblemId: problem ? problem.id : s.activeProblemId,
+      activeStepIndex: 0,
+      currentKeyIndex: 0,
+      completedSteps: [],
+      isAutoPlaying: false,
+    })),
 
   selectStep: (stepIdx) =>
     set({

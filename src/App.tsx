@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { PROBLEMS } from './data/problems';
 import { useCalculatorStore } from './store/calculatorStore';
 import { useTrainerStore } from './store/trainerStore';
@@ -9,8 +9,23 @@ import { Header } from './components/layout/Header';
 import { LegalFooter } from './components/layout/LegalFooter';
 import { Calculator } from './components/calculator/Calculator';
 import { WalkthroughPanel } from './components/walkthrough/WalkthroughPanel';
-import { TrickVault } from './components/tricks/TrickVault';
 import { KEY_LABELS } from './components/walkthrough/keyLabels';
+import { KeystrokeRecorderBar } from './components/recorder/KeystrokeRecorderBar';
+import { parseRecipeFromHash, recipeToMathProblemJson } from './utils/recipeCodec';
+
+const TrickVault = lazy(() =>
+  import('./components/tricks/TrickVault').then((m) => ({ default: m.TrickVault }))
+);
+const VisualMathInspector = lazy(() =>
+  import('./components/visuals/VisualMathInspector').then((m) => ({
+    default: m.VisualMathInspector,
+  }))
+);
+
+function getActiveProblem() {
+  const t = useTrainerStore.getState();
+  return t.dynamicProblem ?? PROBLEMS.find((p) => p.id === t.activeProblemId) ?? PROBLEMS[0];
+}
 
 export function App() {
   const trainer = useTrainerStore();
@@ -22,11 +37,22 @@ export function App() {
   const autoTimerRef = useRef<number | null>(null);
   const wrongTimerRef = useRef<number | null>(null);
 
-  const problem = PROBLEMS.find((p) => p.id === trainer.activeProblemId) ?? PROBLEMS[0];
+  // Feature #1: Keystroke Recorder & Shareable Link state
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordedKeys, setRecordedKeys] = useState<KeyId[]>([]);
+  const [recipeTitle, setRecipeTitle] = useState('');
+  const [recipeNote, setRecipeNote] = useState('');
+  const [isRecorderReplaying, setIsRecorderReplaying] = useState(false);
+  const recorderTimerRef = useRef<number | null>(null);
+
+  const problem =
+    trainer.dynamicProblem ?? PROBLEMS.find((p) => p.id === trainer.activeProblemId) ?? PROBLEMS[0];
   const activeStep = problem.steps[trainer.activeStepIndex] ?? problem.steps[0];
 
   const highlightedKeyId: KeyId | null =
-    trainer.activeView === 'guided' && trainer.currentKeyIndex < activeStep.expectedKeys.length
+    trainer.activeView === 'guided' &&
+    !isRecording &&
+    trainer.currentKeyIndex < activeStep.expectedKeys.length
       ? activeStep.expectedKeys[trainer.currentKeyIndex]
       : null;
 
@@ -34,7 +60,12 @@ export function App() {
     const root = document.documentElement;
     root.classList.remove('dark', 'light');
     root.classList.add(trainer.theme);
-  }, [trainer.theme]);
+    root.lang = trainer.locale;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', trainer.theme === 'dark' ? '#0d0f12' : '#f5f2ea');
+    }
+  }, [trainer.theme, trainer.locale]);
 
   const stopAutoPlay = useCallback(() => {
     if (autoTimerRef.current !== null) {
@@ -45,14 +76,23 @@ export function App() {
     useTrainerStore.getState().setAutoPlaying(false);
   }, []);
 
+  const stopRecorderReplay = useCallback(() => {
+    if (recorderTimerRef.current !== null) {
+      window.clearTimeout(recorderTimerRef.current);
+      recorderTimerRef.current = null;
+    }
+    setAutoPressedKey(null);
+    setIsRecorderReplaying(false);
+  }, []);
+
   const syncToStepStart = useCallback(
     (targetStepIdx: number) => {
       stopAutoPlay();
+      stopRecorderReplay();
       setWrongKeyNotice(null);
       const calc = useCalculatorStore.getState();
       calc.resetAll();
-      const currentProblem =
-        PROBLEMS.find((p) => p.id === useTrainerStore.getState().activeProblemId) ?? PROBLEMS[0];
+      const currentProblem = getActiveProblem();
       for (let i = 0; i < targetStepIdx; i++) {
         for (const kId of currentProblem.steps[i].expectedKeys) {
           useCalculatorStore.getState().pressKey(kId);
@@ -60,36 +100,103 @@ export function App() {
       }
       useTrainerStore.getState().resetCurrentStep();
     },
-    [stopAutoPlay]
+    [stopAutoPlay, stopRecorderReplay]
   );
+
+  // Decode shared #recipe=<token> link on load / hashchange
+  useEffect(() => {
+    const loadFromHash = () => {
+      const recipe = parseRecipeFromHash(window.location.hash);
+      if (!recipe) return;
+      setRecipeTitle(recipe.title);
+      setRecipeNote(recipe.note ?? '');
+      setRecordedKeys(recipe.keys);
+      const sharedProblem = recipeToMathProblemJson(recipe);
+      useTrainerStore.getState().setDynamicProblem(sharedProblem);
+      useTrainerStore.getState().setActiveView('guided');
+      useCalculatorStore.getState().resetAll();
+    };
+    loadFromHash();
+    window.addEventListener('hashchange', loadFromHash);
+    return () => window.removeEventListener('hashchange', loadFromHash);
+  }, []);
 
   const handleReplayStep = useCallback(() => {
     syncToStepStart(useTrainerStore.getState().activeStepIndex);
   }, [syncToStepStart]);
 
-  const handleUserKeyPress = useCallback((keyId: KeyId) => {
-    const t = useTrainerStore.getState();
-    if (t.activeView !== 'guided') return;
-    const prob = PROBLEMS.find((p) => p.id === t.activeProblemId) ?? PROBLEMS[0];
-    const step = prob.steps[t.activeStepIndex];
-    if (!step) return;
-    const expected = step.expectedKeys[t.currentKeyIndex];
-    if (!expected) return;
+  const handleUserKeyPress = useCallback(
+    (keyId: KeyId) => {
+      if (isRecording) {
+        setRecordedKeys((prev) => (prev.length < 180 ? [...prev, keyId] : prev));
+        return;
+      }
 
-    if (keyId === expected) {
-      setWrongKeyNotice(null);
-      t.advanceKey(step.expectedKeys.length, prob.steps.length);
-    } else {
-      const currentDict = t.locale === 'vi' ? vi : en;
-      setWrongKeyNotice(`${currentDict.wrongKeyHint} [${KEY_LABELS[expected]}]`);
-      if (wrongTimerRef.current !== null) window.clearTimeout(wrongTimerRef.current);
-      wrongTimerRef.current = window.setTimeout(() => setWrongKeyNotice(null), 2600);
-    }
-  }, []);
+      const t = useTrainerStore.getState();
+      if (t.activeView !== 'guided') return;
+      const prob = getActiveProblem();
+      const step = prob.steps[t.activeStepIndex];
+      if (!step) return;
+      const expected = step.expectedKeys[t.currentKeyIndex];
+      if (!expected) return;
+
+      if (keyId === expected) {
+        setWrongKeyNotice(null);
+        t.advanceKey(step.expectedKeys.length, prob.steps.length);
+      } else {
+        const currentDict = t.locale === 'vi' ? vi : en;
+        setWrongKeyNotice(`${currentDict.wrongKeyHint} [${KEY_LABELS[expected]}]`);
+        if (wrongTimerRef.current !== null) window.clearTimeout(wrongTimerRef.current);
+        wrongTimerRef.current = window.setTimeout(() => setWrongKeyNotice(null), 2600);
+      }
+    },
+    [isRecording]
+  );
+
+  const handleToggleRecord = useCallback(() => {
+    stopAutoPlay();
+    stopRecorderReplay();
+    setIsRecording((prev) => {
+      const next = !prev;
+      if (next) {
+        useCalculatorStore.getState().resetAll();
+        setRecordedKeys([]);
+      }
+      return next;
+    });
+  }, [stopAutoPlay, stopRecorderReplay]);
+
+  const handleReplayRecorded = useCallback(() => {
+    if (recordedKeys.length === 0) return;
+    stopAutoPlay();
+    stopRecorderReplay();
+    setIsRecording(false);
+    useCalculatorStore.getState().resetAll();
+    setIsRecorderReplaying(true);
+
+    let idx = 0;
+    const keysCopy = [...recordedKeys];
+    const stepTick = () => {
+      if (idx >= keysCopy.length) {
+        stopRecorderReplay();
+        return;
+      }
+      const nextKey = keysCopy[idx++];
+      setAutoPressedKey(nextKey);
+      useCalculatorStore.getState().pressKey(nextKey);
+      window.setTimeout(() => {
+        setAutoPressedKey((prev) => (prev === nextKey ? null : prev));
+      }, 190);
+      recorderTimerRef.current = window.setTimeout(stepTick, 520);
+    };
+    recorderTimerRef.current = window.setTimeout(stepTick, 280);
+  }, [recordedKeys, stopAutoPlay, stopRecorderReplay]);
 
   const startAutoPlay = useCallback(() => {
+    stopRecorderReplay();
+    setIsRecording(false);
     const t = useTrainerStore.getState();
-    const prob = PROBLEMS.find((p) => p.id === t.activeProblemId) ?? PROBLEMS[0];
+    const prob = getActiveProblem();
     const step = prob.steps[t.activeStepIndex];
     if (!step) return;
 
@@ -104,7 +211,7 @@ export function App() {
     const tick = () => {
       const state = useTrainerStore.getState();
       if (!state.isAutoPlaying) return;
-      const p = PROBLEMS.find((item) => item.id === state.activeProblemId) ?? PROBLEMS[0];
+      const p = getActiveProblem();
       const st = p.steps[state.activeStepIndex];
       if (!st || state.currentKeyIndex >= st.expectedKeys.length) {
         stopAutoPlay();
@@ -134,7 +241,7 @@ export function App() {
     };
 
     autoTimerRef.current = window.setTimeout(tick, 350);
-  }, [stopAutoPlay, syncToStepStart]);
+  }, [stopAutoPlay, stopRecorderReplay, syncToStepStart]);
 
   const handlePracticeFromTrick = useCallback(
     (problemId: string) => {
@@ -149,9 +256,10 @@ export function App() {
   useEffect(
     () => () => {
       stopAutoPlay();
+      stopRecorderReplay();
       if (wrongTimerRef.current !== null) window.clearTimeout(wrongTimerRef.current);
     },
-    [stopAutoPlay]
+    [stopAutoPlay, stopRecorderReplay]
   );
 
   return (
@@ -198,8 +306,47 @@ export function App() {
 
       <main className="flex-1 max-w-[1360px] w-full mx-auto px-5">
         {trainer.activeView === 'sandbox' ? (
-          <div className="drafting-stage py-8 min-h-[calc(100vh-8rem)] flex items-center justify-center rounded-xl my-4 border" style={{ borderColor: 'var(--border-hairline)' }}>
-            <Calculator />
+          <div
+            className="drafting-stage py-6 px-4 sm:px-6 min-h-[calc(100vh-8rem)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-start rounded-xl my-4 border"
+            style={{ borderColor: 'var(--border-hairline)' }}
+          >
+            <div className="lg:col-span-5 flex justify-center">
+              <Calculator
+                onUserKeyPress={handleUserKeyPress}
+                externalPressedKeyId={autoPressedKey}
+              />
+            </div>
+            <div className="lg:col-span-7 space-y-4">
+              <Suspense
+                fallback={
+                  <div
+                    className="rounded-lg border p-4 text-xs font-mono-tech opacity-60"
+                    style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
+                  >
+                    Loading Visual Inspector...
+                  </div>
+                }
+              >
+                <VisualMathInspector defaultOpen />
+              </Suspense>
+              <KeystrokeRecorderBar
+                isRecording={isRecording}
+                recordedKeys={recordedKeys}
+                recipeTitle={recipeTitle}
+                recipeNote={recipeNote}
+                isReplaying={isRecorderReplaying}
+                onToggleRecord={handleToggleRecord}
+                onTitleChange={setRecipeTitle}
+                onNoteChange={setRecipeNote}
+                onUndoKey={() => setRecordedKeys((prev) => prev.slice(0, -1))}
+                onClearKeys={() => {
+                  stopRecorderReplay();
+                  setRecordedKeys([]);
+                }}
+                onReplay={handleReplayRecorded}
+                onStopReplay={stopRecorderReplay}
+              />
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
@@ -211,7 +358,18 @@ export function App() {
               style={{ borderColor: 'var(--border-hairline)' }}
             >
               {trainer.activeView === 'tricks' ? (
-                <TrickVault onPracticeProblem={handlePracticeFromTrick} />
+                <Suspense
+                  fallback={
+                    <div
+                      className="rounded-lg border p-6 text-xs font-mono-tech opacity-60"
+                      style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
+                    >
+                      {trainer.locale === 'vi' ? 'Đang tải Kho 132 Trick Lỏ...' : 'Loading 132 Trick Vault...'}
+                    </div>
+                  }
+                >
+                  <TrickVault onPracticeProblem={handlePracticeFromTrick} />
+                </Suspense>
               ) : (
                 <WalkthroughPanel
                   onSyncToStepStart={syncToStepStart}
@@ -223,7 +381,7 @@ export function App() {
               )}
             </div>
 
-            {/* Right Column: Architectural Drafting Stage with Sticky Handheld SC-X1 */}
+            {/* Right Column: Architectural Drafting Stage with Sticky Handheld SC-X1 + Visual Inspector */}
             <div
               className={`lg:col-span-5 drafting-stage relative py-5 lg:pl-8 ${
                 mobileTab === 'problem' ? 'hidden lg:block' : 'block'
@@ -233,11 +391,31 @@ export function App() {
               <span className="hidden lg:block absolute top-3 left-3 font-mono-tech text-[10px] opacity-25 select-none" aria-hidden="true">+</span>
               <span className="hidden lg:block absolute top-3 right-3 font-mono-tech text-[10px] opacity-25 select-none" aria-hidden="true">+</span>
 
-              <div className="lg:sticky lg:top-[4.25rem]">
+              <div className="lg:sticky lg:top-[4.25rem] space-y-3 max-w-[380px] mx-auto">
                 <Calculator
                   highlightedKeyId={highlightedKeyId}
                   onUserKeyPress={handleUserKeyPress}
                   externalPressedKeyId={autoPressedKey}
+                />
+                <Suspense fallback={null}>
+                  <VisualMathInspector defaultOpen={false} compact />
+                </Suspense>
+                <KeystrokeRecorderBar
+                  isRecording={isRecording}
+                  recordedKeys={recordedKeys}
+                  recipeTitle={recipeTitle}
+                  recipeNote={recipeNote}
+                  isReplaying={isRecorderReplaying}
+                  onToggleRecord={handleToggleRecord}
+                  onTitleChange={setRecipeTitle}
+                  onNoteChange={setRecipeNote}
+                  onUndoKey={() => setRecordedKeys((prev) => prev.slice(0, -1))}
+                  onClearKeys={() => {
+                    stopRecorderReplay();
+                    setRecordedKeys([]);
+                  }}
+                  onReplay={handleReplayRecorded}
+                  onStopReplay={stopRecorderReplay}
                 />
               </div>
             </div>
