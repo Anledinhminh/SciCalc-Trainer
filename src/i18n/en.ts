@@ -110,10 +110,10 @@ export const en: I18nDict = {
   },
   tricks: {
     kicker: 'HIGH SCHOOL & UNIVERSITY FAST-SOLVE COMPENDIUM',
-    heading: 'Calculator Trick Vault (132 Recipes: High School 9+ & University STEM)',
+    heading: 'Calculator Trick Vault (212 Recipes: High School 9+ & University STEM)',
     subtitle:
-      '132 battle-tested High School (49 9+ Advanced) & 40 University STEM calculator workflows: Linear Algebra (eigenvalues, eigenvectors, Gram–Schmidt, Sylvester), Multivariable Calculus, ODEs, Laplace/Fourier, Numerical Analysis, Stats, Finance & Engineering.',
-    searchPlaceholder: 'Search tricks, 10^6, Det...',
+      '212 battle-tested workflows (119 High School, 52 9+ Advanced & 93 University STEM): Rref nullspace & plane intersections, VECTOR Proj/UnitV, 45-row SPREADSHEET $A$1, 3-page DIST + Tail, 9-model STAT + Tukey IQR, mixed-prefix BASE-N, Tanh-Sinh singularities, Quantitative Finance & Engineering.',
+    searchPlaceholder: 'Search tricks, Rref, Proj...',
     whenToUse: 'When to use',
     magicProbes: 'Key probes / Commands',
     trapLabel: 'Exam trap',

@@ -108,10 +108,10 @@ export const vi = {
   },
   tricks: {
     kicker: 'CẨM NANG BẤM MÁY GIẢI NHANH THPT & ĐẠI HỌC',
-    heading: 'Kho Tài Liệu Trick Lỏ (132 Công Thức: THPT 9+ & Đại Học STEM)',
+    heading: 'Kho Tài Liệu Trick Lỏ (212 Công Thức: THPT 9+ & Đại Học STEM)',
     subtitle:
-      'Tổng hợp 132 kỹ thuật bấm máy thực chiến từ 5–10s đến Vận dụng cao 9+ (49 trick VDC) & 40 trick Đại học STEM (Đại số tuyến tính, Giải tích nhiều biến, PTVP, Laplace/Fourier, Phương pháp tính, XSTK, Tài chính & Kỹ thuật). Lọc theo cấp độ hoặc bấm thử trực tiếp bên phải.',
-    searchPlaceholder: 'Tìm trick, 10⁶, m...',
+      'Tổng hợp 212 kỹ thuật bấm máy thực chiến từ 5–10s đến Vận dụng cao 9+ (119 trick THPT, 52 VDC 9+) & 93 trick Đại học STEM (Rref không gian nghiệm, Proj/UnitV, SPREADSHEET 45 dòng $A$1, DIST 3 trang, STAT 9 mô hình, BASE-N hỗn hợp, Tanh-Sinh, Tài chính & Kỹ thuật). Lọc theo cấp độ hoặc bấm thử trực tiếp bên phải.',
+    searchPlaceholder: 'Tìm trick, Rref, Proj, m...',
     whenToUse: 'Khi nào dùng',
     magicProbes: 'Số thử / Lệnh nhanh',
     trapLabel: 'Lưu ý bẫy đề',
