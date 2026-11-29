@@ -8,7 +8,7 @@
 | `vite`, `@vitejs/plugin-react` | MIT | Build tooling and static bundler |
 | `typescript` | Apache-2.0 | Static type checking |
 | `tailwindcss`, `@tailwindcss/vite` | MIT | Utility-first styling & design tokens |
-| `mathjs` | Apache-2.0 | General expression evaluation, complex numbers, matrices, vectors |
+| `decimal.js` | MIT | Arbitrary-precision (24-digit internal / 15-digit mantissa) decimal arithmetic & transcendental math core |
 | `fraction.js` | MIT | Exact rational arithmetic & continued-fraction `S⇔D` conversion |
 | `jstat` | MIT | Statistical distributions (Normal, Binomial, Poisson, Student-t) & regressions |
 | `katex` | MIT | Fast LaTeX mathematical typesetting |

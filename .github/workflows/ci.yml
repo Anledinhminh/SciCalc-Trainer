@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   lint:
-    name: ESLint & Prettier
+    name: ESLint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +39,7 @@ jobs:
       - run: npm run typecheck
 
   test:
-    name: Vitest (Engine, 26 Replay, 132 Tricks & Features)
+    name: Vitest (Engine, Golden Fidelity, Replay & Keypad)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

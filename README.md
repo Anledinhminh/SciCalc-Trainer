@@ -1,149 +1,219 @@
 <p align="center">
-  <img src="./docs/logo-banner.svg" alt="SciCalc-Trainer — SC-X1 13-Mode Scientific Calculator Simulator & 132 Trick Vault" width="100%" />
+  <img src="./docs/logo-banner.svg" alt="SciCalc-Trainer — SC-X1 Gen-2 13-Mode Scientific Calculator Simulator & 132-Recipe Trick Vault" width="100%" />
 </p>
 
 <p align="center">
   <a href="https://scicalc-trainer.minhan6099.workers.dev"><img src="https://img.shields.io/badge/Live%20Demo-Cloudflare%20Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Live Demo on Cloudflare Workers" /></a>
+  <a href="https://github.com/Anledinhminh/SciCalc-Trainer/actions/workflows/ci.yml"><img src="https://github.com/Anledinhminh/SciCalc-Trainer/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Stack-React%2018%20%C2%B7%20TypeScript%20%C2%B7%20Vite%20%C2%B7%20KaTeX-181c22?style=flat-square" alt="Tech Stack" />
-  <img src="https://img.shields.io/badge/Calculator-13%20Modes%20Clean--Room-e85d2a?style=flat-square" alt="13 Modes" />
-  <img src="https://img.shields.io/badge/Guided%20Problems-26%20(VI%2FEN)-2563eb?style=flat-square" alt="26 Guided Problems" />
-  <img src="https://img.shields.io/badge/Trick%20Vault-132%20(49%20VDC%20%C2%B7%2040%20Uni)-dc2626?style=flat-square" alt="132 Tricks" />
-  <img src="https://img.shields.io/badge/Vitest-81%2F81%20Passing-16a34a?style=flat-square" alt="81/81 Tests Passing" />
+  <img src="https://img.shields.io/badge/Stack-React%2018%20%C2%B7%20TypeScript%20%C2%B7%20Vite%207%20%C2%B7%20KaTeX-181c22?style=flat-square" alt="Tech Stack" />
+  <img src="https://img.shields.io/badge/Engine-SC--X1%20Gen--2%20(13%20Modes)-e85d2a?style=flat-square" alt="SC-X1 Gen-2 13 Modes" />
+  <img src="https://img.shields.io/badge/Guided%20Problems-26%20%2B%2010%20Generators-2563eb?style=flat-square" alt="26 Guided Problems and 10 Procedural Generators" />
+  <img src="https://img.shields.io/badge/Trick%20Vault-132%20(49%20Adv%20%C2%B7%2040%20Uni)-dc2626?style=flat-square" alt="132-Recipe Trick Vault" />
+  <img src="https://img.shields.io/badge/Vitest-89%2F89%20Passing-16a34a?style=flat-square" alt="89/89 Vitest Passing" />
+  <img src="https://img.shields.io/badge/vendor--math-14.84%20KiB%20gzip-0ea5e9?style=flat-square" alt="vendor-math 14.84 KiB gzip" />
+</p>
+
+<p align="center">
+  🌐 <strong>English</strong> (<a href="./README.md">README.md</a>) | <strong>Tiếng Việt</strong> (<a href="./README.vi.md">README.vi.md</a>)
 </p>
 
 <br />
 
-> **Tiếng Việt:** **SciCalc-Trainer** là ứng dụng web mã nguồn mở **100% clean-room (MIT)**, chạy tĩnh hoàn toàn trên trình duyệt (không cần backend), kết hợp **máy tính khoa học mô phỏng 13 chế độ (`SC-X1`)**, **hệ thống luyện bấm tương tác 2 chiều (26 bài mẫu + Auto-Play 4 tốc độ)** và **Kho Tài Liệu Trick Lỏ (132 công thức thực chiến từ cơ bản đến VDC 9+ & 40 trick Đại học STEM)**.
->
-> **English:** An independent, 100% clean-room open-source (**MIT**) static web app combining a **13-mode scientific calculator simulator (`SC-X1`)**, **two-way synchronized step-by-step math walkthroughs (26 bilingual problems + 4-speed Auto-Play)**, and a **132-recipe Calculator Trick Vault** covering High School (up to 9+ Advanced) and 40 University STEM workflows.
+**SciCalc-Trainer** is an independent, **100% clean-room open-source (MIT)** static web application — zero backend required — built for mastering modern scientific calculators across High School and University STEM curricula. It combines the **Gen-2 `SC-X1` 13-mode scientific calculator engine**, **two-way synchronized step-by-step math walkthroughs** (26 bilingual problems + 10 infinite procedural generators + 4-speed Auto-Play), **13-mode live visual math plots**, and a **132-recipe bilingual Trick Vault**.
 
 > [!IMPORTANT]
-> **Tuyên bố Độc lập & Miễn trừ Pháp lý / Legal Disclaimer:**
-> Dự án giáo dục mã nguồn mở độc lập, **không liên kết, không được tài trợ hay đại diện cho CASIO Computer Co., Ltd.** hay bất kỳ nhà sản xuất thiết bị phần cứng nào. Toàn bộ lõi tính toán, đồ họa SVG và giao diện được tự viết clean-room — tuyệt đối không chứa ROM, firmware, font chữ hay hình ảnh độc quyền. Xem đầy đủ tại [LEGAL.md](./LEGAL.md).
+> **Clean-Room & Legal Disclaimer:**
+> `SciCalc-Trainer` is an independent educational open-source project and is **not affiliated with, endorsed by, sponsored by, or connected to CASIO Computer Co., Ltd.** or any other hardware calculator manufacturer. All math engines, parsers, SVG artwork, and UI components are written 100% clean-room in TypeScript — containing **zero** proprietary ROMs, firmware dumps, extracted fonts, or copyrighted assets. See [LEGAL.md](./LEGAL.md) and [LICENSE](./LICENSE) for full details.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./docs/screenshot-trainer-dark.png" alt="SciCalc-Trainer Dark Industrial Theme — Split-screen Guided Trainer and SC-X1 2D Definite Integral" width="100%" />
+      <sub><strong>Dark Industrial Theme</strong> — Guided Trainer + 2D Integral &amp; Memory Registers on <code>SC-X1</code></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./docs/screenshot-tricks-light.png" alt="SciCalc-Trainer Light Braun Theme — 132-Recipe Trick Vault and Exact Symbolic Radical sin(15°)" width="100%" />
+      <sub><strong>Light Braun Theme</strong> — 132-Recipe Trick Vault + Exact Radical <code>sin(15°) = (√6−√2)/4</code></sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## 1. Điểm nổi bật cốt lõi / Core Highlights
+## 1. Gen-2 `SC-X1` Clean-Room Engine
 
-### A. Máy tính khoa học 13 chế độ hoạt động thật (`SC-X1` Clean-Room Engine)
-Toàn bộ các chế độ, phím bổ trợ (`SHIFT`, `ALPHA`, `OPTN` ngữ cảnh động, `STO`, `RCL`, `CLR`, `S⇔D`, `d/c`, `DMS`, `M+/M-`, `▲▼ Replay`) đều chạy thực tế trên lõi TypeScript tự xây dựng — hỗ trợ cả **click chuột** lẫn **bàn phím vật lý** (`0-9`, `+-*/`, `Enter`, `Backspace`, `Esc`, phím mũi tên) và âm phím Web Audio tùy chọn.
+Re-architected from the ground up in strict TypeScript to deliver authentic **580-class / natural-textbook** mathematical fidelity with zero `mathjs` runtime overhead:
 
-| Mã `MENU` | Chế độ | Tính năng cốt lõi đã triển khai & kiểm thử |
+- **10-Level Natural-Textbook Precedence Parser:** Implicit multiplication binds tighter than `÷` and `×` (`1÷2π`, `6÷2(1+2) = 1`, `6÷2×10^3 = 0.003`), right-associative exponentiation (`2^3^2 = 512` in both value and 2D KaTeX rendering), `sin²(x)`, `sin 30 cos 60`, sexagesimal DMS input (`° ' "`), `%` suffix, `ENG` / `←ENG` engineering shifts, real odd roots of negatives (`(-8)^(1/3) = -2`), `0^0 → Math ERROR`, and `Stack ERROR` guards (>24 nesting levels).
+- **24-Digit Internal / 15-Digit Mantissa `decimal.js` Core:** Completely eliminates IEEE-754 floating-point artifacts (`(0.1 + 0.2) - 0.3 = 0`, `sin(180°) = 0`, `cos(90°) = 0`, `tan(90°) = Math ERROR`), enforces authentic `±10^100` overflow bounds (`70! → Math ERROR`), and supports `Fix 0~9`, `Sci 0~9`, `Norm 1`, and `Norm 2` display modes plus local `S⇔D` and `ab/c ⇔ d/c` toggling.
+- **Exact Symbolic Radical Field $\mathbb{Q}(\sqrt{d_1}, \sqrt{d_2}) \cup \mathbb{Q}\pi$:** Computes exact surds and multiples of $\pi$ natively — including trig/inverse-trig at $15^\circ$ increments (`sin(15°) = (√6 − √2)/4`, `atan(2 − √3) = π/12`), denominator rationalization (`1/(√2 + 1) = √2 − 1`), and exact quadratic roots (`1 ± √2`).
+- **2D Natural Textbook Cursor & Interactive Error Goto:** Full `◄ ► ▲ ▼` navigation across nested 2D templates (`frac`, `int`, `sum`, `prod`, `logBase`, `^`, `sqrt`, `nthRoot`), smart `KEY_FRAC` numerator lifting, structure-aware `DEL`, `INS/OVR` (`SHIFT + DEL`) cursor toggle, true `OFF` (`SHIFT + AC`) power lock until `ON`, and an interactive `Syntax ERROR → [AC]: Cancel / [◄][►]: Goto` screen that jumps directly to the offending token.
+- **High-Precision Numerical Analysis:**
+  - **Integration (`∫`):** Global **Adaptive Gauss–Kronrod `G7-K15`** priority-queue quadrature with **Tanh–Sinh** endpoint fallback — handles weak singularities (`∫₀¹ 1/√x dx`, `∫₀¹ ln(x) dx`) and non-smooth integrands (`|x − 0.3|`).
+  - **Root Solving (`SOLVE`):** Multivariable **Hybrid Brent–Dekker + Damped Newton–Raphson + Secant** with domain-safe evaluation guards (safely solves domain traps like `ln(X) = 1` from `x₀ = 0.1` and even-multiplicity roots like `(X − 2)² = 0`).
+  - **Differentiation (`d/dx`):** **Ridders' Adaptive Richardson Extrapolation**.
+  - **Multivariable `CALC` & Nested Calculus:** Prompts all active variables (`A–F, X, Y, M`), accepts full expressions (`π/4`, `√2`, `1/3`, `Ans`), loops seamlessly on `=`, and evaluates nested operators outer-first (`sum(int(X^2, 0, X), 1, 3)`).
+
+---
+
+## 2. 13-Mode Deep Fidelity Matrix
+
+All 13 modes, modifier keys (`SHIFT`, `ALPHA`, contextual `OPTN`, `STO`, `RCL`, `CLR`, `S⇔D`, `d/c`, `DMS`, `ENG`, `M+/M-`, `▲▼` Replay), **3-page `SETUP`**, and 1-bit monochrome LCD status indicators (`S A M STO RCL D/R/G Fix/Sci Math OVR ▲▼◄►`) run live in TypeScript — supporting mouse clicks, physical keyboard shortcuts, and optional Web Audio key clicks.
+
+| `MENU` | Mode | Implemented & Tested Capabilities |
 | :---: | :--- | :--- |
-| **`1`** | `COMP` | Hiển thị 2D Natural Textbook (KaTeX), `CALC` 1–2 biến, `SOLVE` (`x = ...` / `L-R = 0`), $\frac{d}{dx}$, $\int_a^b$ (Gauss-Legendre), $\sum$, $\prod$, hậu tố `x!`, trung tố `nPr`/`nCr`, `Pol`/`Rec` (tự lưu `X, Y`), `FACT`, `GCD/LCM`, `Rnd`, `Ran#`, `RanInt`, `S⇔D`, `d/c`, `DMS`, **47 hằng số CODATA** (`SHIFT+7`) & **40 đổi đơn vị** (`SHIFT+8`) |
-| **`2`** | `CMPLX` | Số phức $a+bi \leftrightarrow r\angle\theta$, `ENG` gõ $i$, `OPTN` ngữ cảnh (`1:Arg`, `2:Conjg`, `3:ReP`, `4:ImP`, `5:▶r∠θ`, `6:▶a+bi`), `Abs` |
-| **`3`** | `BASE-N` | Phím cứng đổi nhanh `x²` (`DEC`), `x^□` (`HEX`), `log` (`BIN`), `ln` (`OCT`) + `OPTN` toán tử bit (`AND`, `OR`, `XOR`, `NOT`) |
-| **`4`** | `MATRIX` | Luồng `Tạo (MatA–D)` → `Dòng (1~4)` → `Cột (1~4)` → lưới ngoặc vuông → `AC` Tính toán → `OPTN` 2 trang (`Det`, `Trn`, `Identity`, `Rank`, `MatAns`), nghịch đảo `MatA^(-1)`, nhân/cộng/trừ |
-| **`5`** | `VECTOR` | Luồng `Tạo (VctA–D)` → `2D/3D` → véc-tơ cột dọc → `AC` Tính toán → `OPTN` 2 trang (`VctA×VctB`, `· Dot`, `Angle`, `UnitV`, `Abs`, `VctAns`) |
-| **`6`** | `STAT` | Menu đơn sắc 6 loại: 1 biến thô, **1 biến ghép nhóm `[a; b)` (Toán 12 CT 2018)**, hồi quy 2 biến (tuyến tính, bậc 2, log, mũ) → `OPTN → 2` xuất $\bar{x}, \sigma_x, s_x, Q_1, M_e, Q_3, a, b, r$ |
-| **`7`** | `DIST` | Menu phân trang `▼/▲` (8 phân phối: `Normal PD/CD`, `Inverse Normal`, `Binomial PD/CD`, `Poisson PD/CD`, `Student-t CD`) dùng `jstat` |
-| **`8`** | `TABLE` | Luồng `f(x)` → `g(x)` (`=` bỏ qua hoặc quét 2 hàm song song) → `Phạm vi bảng (Start/End/Step)` → tự đánh dấu `MAX / MIN` & đếm số lần đổi dấu |
-| **`9`** | `EQN` | `1: Hệ PT (2~4 ẩn)` / `2: PT đa thức (bậc 2~4)` → khung phương trình thật → duyệt từng nghiệm bằng `=`/`▼`/`▲` + tự in tọa độ **Cực đại / Cực tiểu** bậc 2–3 |
-| **`A`** | `INEQ` | Bất phương trình đa thức bậc 2, 3, 4 (`>`, `<`, `≥`, `≤`) xuất tập nghiệm khoảng KaTeX |
-| **`B`** | `SPREADSHEET` | Bảng tính 5 cột × 45 dòng, công thức truy hồi (`=2*A1+1`, `=SUM(A1:A5)`), điều hướng D-pad + `OPTN` |
-| **`C`** | `RATIO` | Chọn dạng `1: A:B = X:D` / `2: A:B = C:X`, nhập phím số trực tiếp giải tỉ lệ thức |
-| **`D`** | `VERIFY` | Chọn dấu quan hệ `=, ≠, >, <, ≥, ≤` bằng `OPTN`, kiểm chứng `TRUE / FALSE` |
+| **`1`** | `COMP` | 2D Natural Textbook display (KaTeX), multivariable `CALC`, `SOLVE` (`X = …` / `L−R = 0`), `d/dx` (Ridders), `∫` (`G7-K15` + Tanh–Sinh), `∑`, `∏`, `x!`, `nPr`/`nCr`, `Pol`/`Rec`, `FACT`, `GCD/LCM`, `Rnd`, `Ran#`, `RanInt`, `S⇔D`, `ab/c ⇔ d/c`, DMS `°'"`, `%`, `ENG/←ENG`, **47 CODATA constants** (`SHIFT+7`) & **40 unit conversions** (`SHIFT+8`) |
+| **`2`** | `CMPLX` | Complex arithmetic $a+bi \leftrightarrow r\angle\theta$, stores complex values directly into memory variables (`A–F, X, Y, M, Ans`), general `r∠θ` parser operator (`√2∠(45)`), contextual `OPTN` (`Arg`, `Conjg`, `ReP`, `ImP`, `▶r∠θ`, `▶a+bi`), `Abs` |
+| **`3`** | `BASE-N` | Hardware radix switches (`DEC`/`HEX`/`BIN`/`OCT`), mixed-radix prefixes (`d`/`h`/`b`/`o`, e.g., `hFF + b1010 + d5`), bitwise `AND`, `OR`, `XOR`, `XNOR`, `Not`, `Neg`, strict signed 32-bit overflow checking (`Math ERROR`), `Ans` |
+| **`4`** | `MATRIX` | 1×1 to 4×4 `MatA–D`, expression input inside cells (`1/3`, `√2`, `sin(30)`), 2-page `OPTN` (`Det`, `Trn`, `Identity`, `Rank`, **`Rref`** Gauss–Jordan, `MatAns`), inverse `MatA^(-1)`, and mixed scalar–matrix expressions (`2*Det(MatA)+1`, `(1/2)*MatA`) |
+| **`5`** | `VECTOR` | 2D/3D `VctA–D`, expression input inside coordinates, 2-page `OPTN` (`VctA×VctB`, `· Dot`, `Angle`, `UnitV`, **`Proj`**, `Abs`, `VctAns`), and mixed scalar–vector expressions (`(VctA·VctB)*VctC`) |
+| **`6`** | `STAT` | **9 statistical models** (1-Var raw, **1-Var grouped `[a; b)` for Vietnam 2018 Grade 12 Math**, plus 7 two-variable regressions: linear, quadratic, log, $ae^{bx}$, $ab^x$, $ax^b$, $a+b/x$), `Freq ON/OFF`, full sums (`Σy`, `Σy²`, `Σxy`, `ȳ`, `σy`, `sy`), regression forecasting `ŷ(x)` / `x̂(y)`, and Tukey quartiles `Q1/Q3` |
+| **`7`** | `DIST` | **9 distributions across 3 pages** (`Normal PD/CD`, `Inverse Normal`, `Binomial PD/CD`, `Poisson PD/CD`, `Student-t CD`, **`Student-t Inv`**) powered by `jstat`, with **`Tail: Left / Center / Right`** selection for inverse distributions |
+| **`8`** | `TABLE` | `f(x)` & optional `g(x)`, expression support for `Start/End/Step`, **live in-place `x`-column editing** in `VIEW`, automatic `MAX / MIN` highlighting & sign-change counter |
+| **`9`** | `EQN` | Linear systems (2–4 unknowns) & polynomial equations (degree 2–4) with expression coefficients; exact quadratic radical roots (`1 ± √2`), **Cardano/Vieta + Rational Root + Aberth–Ehrlich** for degree 3–4 (clean multiple roots), and exact degree 2–3 extrema |
+| **`A`** | `INEQ` | Polynomial inequalities (degree 2–4, `>`, `<`, `≥`, `≤`) backed by Cardano + Aberth–Ehrlich, outputting clean KaTeX interval sets (preserving isolated roots such as `(x − 1)⁴ ≤ 0 → {1}`) |
+| **`B`** | `SPREADSHEET` | **5 columns × 45 scrollable rows**, absolute/mixed cell references (`$A$1`, `$A1`, `A$1`), dynamic `OPTN → Fill Formula` & `Fill Value`, recursive formulas (`=2*A1+1`, `=SUM(A1:A5)`), and empty-cell-safe `MEAN`/`MIN`/`MAX` |
+| **`C`** | `RATIO` | Proportion solver (`1: A:B = X:D`, `2: A:B = C:X`) with direct expression input |
+| **`D`** | `VERIFY` | Relation checker (`=`, `≠`, `>`, `<`, `≥`, `≤`) supporting **chained two-operator inequalities** (e.g., `1 < √2 < 2`) → `TRUE / FALSE` |
 
 ---
 
-### B. Luyện tập tương tác 2 chiều, Sinh đề vô hạn & Chia sẻ chuỗi phím
-- **Đồng bộ 2 chiều (Pulse Highlight):** Chọn bước giải bên trái → phím tiếp theo trong `expectedKeys` tự động phát sáng trên máy tính bên phải; bấm đúng sẽ tự chuyển sang phím kế tiếp.
-- **Bấm mẫu tự động (Auto-Play):** Hỗ trợ **4 tốc độ** **`0.25×`** *(1.8s/phím — siêu chậm cho người mới)*, **`0.5×`**, **`1×`** và **`1.5×`**, kèm nút **Bấm lại bước** và **Đồng bộ về đầu bước**.
-- **26 bài tập nguyên bản (16 THPT + 10 Đại học) + 10 Bộ sinh đề vô hạn (`∞ Đề vô hạn`):** Tự động sinh hệ số sạch, 4 đáp án và chuỗi phím `expectedKeys` đã kiểm định cho cực trị bậc 3, BPT bậc 2, số phức, Oxyz, tích phân, định thức 3×3, hệ 3 ẩn, phân phối nhị thức, giới hạn `0/0`, và Bitwise HEX.
-- **Trực quan hóa đồng bộ 13 chế độ (`Live Visual Inspector`):** Tự động vẽ SVG động theo state máy tính (diện tích tích phân, tiếp tuyến đạo hàm, đồ thị `TABLE`/`EQN`, trục xét dấu `INEQ`, đường cong Gauss/PMF `DIST`, Histogram + Box Plot + hồi quy OLS `STAT`, mặt phẳng Argand, không gian 3D Oxyz xoay 360°, biến hình 2×2 `MATRIX`, thanh ghi 32-bit `BASE-N`).
-- **Ghi & Chia sẻ chuỗi phím (`Keystroke Recorder & #recipe`):** Bấm ghi trực tiếp trên `SC-X1`, phát lại, nén thành link URL `#recipe=...` (không cần backend) hoặc xuất JSON chuẩn để đóng góp PR.
+## 3. Interactive Trainer, Visuals & 132-Recipe Trick Vault
 
----
+### A. Two-Way Guided Practice, Infinite Generators & Keystroke Sharing
+- **Two-Way Pulse Sync:** Selecting any step on the left highlights the exact next key in `expectedKeys` on the `SC-X1` keypad on the right; pressing the right key automatically advances the guide.
+- **4-Speed Auto-Play:** Watch keystroke sequences execute live at **`0.25×`** *(1.8 s/key — beginner pace)*, **`0.5×`**, **`1×`**, or **`1.5×`**, with instant **Replay Step** and **Sync to Step Start** controls.
+- **26 Original Bilingual Problems + 10 Infinite Procedural Generators (`∞`):** 16 High School + 10 University static walkthroughs plus 10 seeded generators producing fresh clean coefficients, 4 options, and verified `expectedKeys` on demand (cubic extrema, quadratic inequalities, complex ops, 3D Oxyz, definite integrals, 3×3 determinants, 3×3 linear systems, binomial probability, `0/0` limits, and HEX bitwise ops).
+- **13-Mode Live Visual Math Inspector:** Real-time SVG visualizations synchronized to calculator state (definite integral area, tangent lines, `TABLE`/`EQN` plots, `INEQ` sign axis, `DIST` Gaussian/PMF, `STAT` histogram + box plot + OLS regression, Argand plane, interactive 360° 3D Oxyz, 2×2 matrix linear transforms, and 32-bit `BASE-N` registers).
+- **Zero-Backend Keystroke Recorder (`#recipe=...`):** Record any keystroke sequence directly on `SC-X1`, replay it, share it via a compressed URL hash `#recipe=...`, or export structured JSON for Pull Requests.
 
-### C. Kho Tài Liệu Trick Lỏ — 132 Công Thức Thực Chiến (Song ngữ VI / EN)
-Đặt ngay tại tab **`Kho Trick Lỏ`** song song với máy tính `SC-X1` cố định bên phải để đọc mẹo và bấm thử tức thì:
+### B. 132-Recipe Calculator Trick Vault (Bilingual EN / VI)
+Docked alongside the pinned `SC-X1` simulator so learners can read a technique and practice every keystroke immediately:
 
-| Cấp độ lọc | Số lượng | Tiêu biểu |
+| Filter Tier | Count | Representative Workflows |
 | :--- | :---: | :--- |
-| **`VDC 9+`** *(Vận dụng cao)* | **49** | Hàm đặc trưng gán `Y = 100` dịch số, chia nghiệm `f(x)/(X-A)`, đếm cặp nguyên `(x; y)`, phá tích phân 3 tham số `e^A + FACT`, chọn hàm tích phân hàm ẩn, PTVP tuyến tính thừa số tích phân, cực trị số phức lượng giác hóa đường tròn/elip, tọa độ hóa Oxyz, mặt cầu ngoại tiếp hệ 4 ẩn, phân tích đa thức bậc 4 vô nghiệm thực... |
-| **`Vận dụng 8+`** | **12** | Cô lập tham số `m`, lãi suất kép gửi đều `∑`, Nhị thức Newton 2 hàm `TABLE`, Bayes CT 2018, hình chiếu & điểm đối xứng Oxyz, đếm nghiệm lượng giác `DEG Step 15°`... |
-| **`Nhanh 5–10s`** | **31** | Đạo hàm ngược dò nguyên hàm, quét tiệm cận `±10⁶ / x₀±10⁻⁵`, đọc cực trị bậc 3, tổ hợp 1 dòng, thống kê ghép nhóm `STAT`, nhận diện đồ thị 3 điểm... |
-| **`Đại học STEM`** | **40** | Giá trị riêng & véc-tơ riêng, chuyển cơ sở, Sylvester dạng toàn phương, Gram–Schmidt, Hessian cực trị 2 biến, tích phân kép/đường, PTVP cấp 2 & Euler `SPREADSHEET`, Laplace/Fourier, Newton–Raphson `Ans`, nội suy Lagrange `EQN`, Simpson/Hình thang, $B(n,p)$/Poisson/CI/OLS, NPV & IRR `SOLVE`, nghịch đảo modular RSA, bù 2 `BASE-N`, mạch 2 vòng phức $S=UI^*$, cân bằng pH $K_a$ & sai số thí nghiệm $s_x$ |
+| **Advanced 9+ (`VDC 9+`)** | **49** | Characteristic-function base-100 decoding (`Y = 100`), root deflation `f(x)/(X−A)`, integer-pair counting, 3-parameter integral extraction (`e^A + FACT`), implicit-function trial selection, integrating factors for linear ODEs, complex-modulus trigonometric parameterization, 3D Oxyz coordinate embedding, 4-unknown circumsphere systems, real-root-free quartic factorization |
+| **Applied 8+ (`VD 8+`)** | **12** | Parameter isolation, compound annuity series (`∑`), dual-function `TABLE` binomial expansion, 2018-curriculum Bayes formula, 3D projections & reflections, trigonometric root counting (`DEG Step 15°`) |
+| **Quick 5–10s** | **31** | Derivative-vs-antiderivative matching, asymptote probing (`±10⁶ / x₀±10⁻⁵`), instant cubic extrema readout, single-line combinatorics, grouped-data `STAT`, 3-point graph identification |
+| **University STEM** | **40** | Eigenvalues & eigenvectors, change of basis, Sylvester's criterion, Gram–Schmidt, 2-variable Hessian extrema, double/line integrals, 2nd-order ODEs & Euler method in `SPREADSHEET`, Laplace/Fourier checks, `Ans`-loop Newton–Raphson, Lagrange interpolation via `EQN`, Simpson/Trapezoid rules, $B(n,p)$/Poisson/CI/OLS, NPV & IRR via `SOLVE`, RSA modular inverse, two's-complement `BASE-N`, AC phasor circuits ($S = UI^*$), $K_a$ pH equilibrium & experimental error $s_x$ |
 
 ---
 
-## 2. Cấu trúc dự án / Project Architecture
+## 4. Production Quality, Offline PWA & Bundle Engineering
+
+Every commit is gated by `npm run check` (`eslint` + `tsc -b` + `vitest` + `vite build` + `check-bundle-size.mjs`). Full audit and fidelity benchmarks are documented in [docs/SIMULATOR_FIDELITY_RESEARCH.md](./docs/SIMULATOR_FIDELITY_RESEARCH.md) and [docs/V1_1_ARCHITECTURE_PWA_PLAN.md](./docs/V1_1_ARCHITECTURE_PWA_PLAN.md).
+
+- **89 / 89 Vitest Passing (5 suites):** 58 core regression tests (13-mode engine, automated keystroke replay of all 26 problems, strict KaTeX validation across all 132 tricks, 10 procedural generators × multiple seeds, 13 visual adapters) + **23 Golden Fidelity suites** (`tests/fidelity-golden.test.ts`, 75+ hardware-parity assertions) + **8 mobile & full virtual keypad tests** (`tests/mobile-keypad-modes.test.ts`).
+- **Offline-First PWA & Mobile UX:** Same-origin Service Worker (`public/sw.js`) under strict CSP (`script-src 'self'; connect-src 'self'`), 4-tab mobile bottom navigation, and full virtual keypad entry across all 13 modes (including `STAT`, `SPREADSHEET`, and `VERIFY`).
+- **Ultra-Lean Bundle Size:** Eliminating `mathjs` in favor of the clean-room parser + `decimal.js` cut `vendor-math` by **−92.0%** (budget tightened from `225 KiB` to `45 KiB`) and total Initial JS by **−36.0%**:
+
+| Chunk (`dist/assets`) | Before Gen-2 | v1.1.0 (Gzip) | Budget | Delta |
+| :--- | ---: | ---: | ---: | :--- |
+| `vendor-math-*.js` | `184.68 KiB` | **`14.84 KiB`** | `45 KiB` | **−169.84 KiB (−92.0%)** |
+| `index-*.js` | `85.07 KiB` | **`107.63 KiB`** | `120 KiB` | `+22.56 KiB` |
+| `vendor-katex-*.js` | `75.29 KiB` | **`75.28 KiB`** | `90 KiB` | `−0.01 KiB` |
+| `vendor-react-*.js` | `47.88 KiB` | **`47.50 KiB`** | `65 KiB` | `−0.38 KiB` |
+| `vendor-dist-*.js` | `17.30 KiB` | **`17.30 KiB`** | `35 KiB` | `0 KiB` |
+| **Total Initial JS (gzip)** | **`410.22 KiB`** | **`262.55 KiB`** | — | **−147.67 KiB (−36.0%)** |
+
+---
+
+## 5. Architecture Overview
 
 ```text
 SciCalc-Trainer/
-├── public/
-│   ├── favicon.svg              # Clean-room SVG favicon
-│   └── logo.svg                 # 128×128 clean-room brand emblem
+├── public/                        # Static assets, PWA manifest, offline sw.js, strict CSP _headers
 ├── docs/
-│   ├── logo-banner.svg          # README hero banner
-│   ├── RESEARCH.md              # Architecture & open-source stack research
-│   └── DESIGN.md                # Visual & interaction design spec
+│   ├── logo-banner.svg            # Repository hero banner
+│   ├── SIMULATOR_FIDELITY_RESEARCH.md  # Gen-2 fidelity audit, 7-axis rubric & benchmarks
+│   ├── V1_1_ARCHITECTURE_PWA_PLAN.md   # v1.1 modular store/LCD refactor & PWA design
+│   ├── RESEARCH.md                # Clean-room stack & architecture notes
+│   └── DESIGN.md                  # Visual & interaction design specification
+├── scripts/
+│   └── check-bundle-size.mjs      # Enforced gzip bundle budget gate
 ├── src/
-│   ├── engine/                  # 13-mode clean-room math engine (mathjs + fraction.js + jstat)
-│   ├── store/                   # Zustand state machines (calculatorStore.ts, trainerStore.ts)
+│   ├── engine/
+│   │   ├── ast/expressionEditor.ts     # 2D Natural Textbook cursor, smart DEL/FRAC, INS/OVR, Goto
+│   │   ├── parser/                     # tokenizer.ts, 10-level precedenceParser.ts, CalcError taxonomy
+│   │   ├── exact/                      # 24-digit decimalMath.ts & exactField.ts Q(√d1, √d2) ∪ Qπ
+│   │   ├── calculus.ts                 # Adaptive G7-K15 + Tanh-Sinh, Hybrid Brent–Newton, Ridders d/dx
+│   │   ├── evaluator.ts & formatting.ts
+│   │   └── {complex,baseN,matrix,vector,equations,stats,distributions,table,spreadsheet,utilities}.ts
+│   ├── store/
+│   │   ├── calculatorStore.ts     # Public Zustand barrel & pressKey dispatcher
+│   │   ├── handlers/              # 10 modular domain key handlers & typed state slices
+│   │   └── trainerStore.ts        # Walkthrough & Auto-Play state machine
+│   ├── visuals/adapters.ts        # Live 13-mode SVG visual adapters
 │   ├── components/
-│   │   ├── calculator/          # SC-X1 chassis, monochrome LcdScreen, Keypad, LcdIcons
-│   │   ├── walkthrough/         # Split-screen guided problem panel & keycap chip map
-│   │   ├── tricks/              # 132-recipe interactive TrickVault
-│   │   ├── layout/              # Header (with logo & theme/locale toggles), LegalFooter
-│   │   └── common/              # KatexMath & MixedLatexText ($...$, **bold**, `code`)
+│   │   ├── calculator/            # Chassis, Keypad, LcdScreen + screens/ (11 modular LCD views)
+│   │   └── {walkthrough,tricks,visuals,recorder,layout,common}/
 │   ├── data/
-│   │   ├── problems/            # 26 static bilingual JSON problems (16 HS + 10 Uni)
-│   │   └── tricks/              # 8 modular trick packs totaling 132 recipes (40 Uni STEM)
-│   ├── i18n/                    # Vietnamese (vi.ts) & English (en.ts) dictionaries
-│   └── types/                   # Strict TypeScript schemas (keyIds, calculator, problem)
+│   │   ├── problems/              # 26 static bilingual JSON problems (16 High School + 10 Uni)
+│   │   ├── tricks/                # 8 modular packs totaling 132 bilingual tricks
+│   │   └── proceduralGenerator.ts # 10 seeded infinite problem generators
+│   ├── i18n/                      # English (en.ts) & Vietnamese (vi.ts) dictionaries
+│   └── types/                     # Strict TypeScript schemas (keyIds, calculator, problem)
 ├── tests/
-│   ├── engine.test.ts           # Unit tests for all 13 math engine modules
-│   └── problems-replay.test.ts  # Auto-replays all 26 JSON problems + strict KaTeX validation on all 132 tricks
-└── .github/workflows/deploy.yml # Static GitHub Pages CI/CD pipeline
+│   ├── engine.test.ts             # Unit tests across all 13 engine modules (14)
+│   ├── features.test.ts           # 10 procedural generators & 13 visual adapters (14)
+│   ├── problems-replay.test.ts    # Auto-replays 26 problems + strict KaTeX on 132 tricks (30)
+│   ├── fidelity-golden.test.ts    # 23 Golden Fidelity suites (75+ hardware-parity assertions)
+│   └── mobile-keypad-modes.test.ts # Full virtual keypad verification for STAT/SHEET/VERIFY (8)
+├── cloudflare.config.ts           # Cloudflare Workers Static Assets SPA deployment config
+└── .github/workflows/             # CI pipeline (ci.yml) + optional GitHub Pages mirror (deploy.yml)
 ```
 
 ---
 
-## 3. Cài đặt, Kiểm thử & Triển khai / Quickstart & Deployment
+## 6. Quick Start & Deployment
 
-### Chạy Local (Development)
+### Local Development
+> Requires **Node.js `>= 20.19.0`** and **npm `>= 10.0.0`**.
+
 ```bash
 git clone https://github.com/Anledinhminh/SciCalc-Trainer.git
 cd SciCalc-Trainer
 npm install
 npm run dev
 ```
-Mở trình duyệt tại `http://localhost:5173/`.
 
-### Kiểm thử tự động, Lint & Build Production
+Open `http://localhost:5173/` in your browser.
+
+### Automated Verification, Lint & Production Build
 ```bash
-# Kiểm tra ESLint 9 + TypeScript strict + 58 bài test Vitest + Build & Bundle Budget
+# Run full CI gate: ESLint 9 + strict TypeScript + 89/89 Vitest + Vite build + Bundle Budget
 npm run check
 
-# Hoặc chạy từng bước riêng lẻ:
+# Or run individual steps:
 npm run lint
 npm run typecheck
 npm test
 npm run build && npm run check:bundle
 ```
 
-### Triển khai Production (Cloudflare Workers Static Assets)
+### Production Deployment (Cloudflare Workers Static Assets)
 - **Live Demo:** https://scicalc-trainer.minhan6099.workers.dev
-- Dự án đã chuẩn hóa sẵn [cloudflare.config.ts](./cloudflare.config.ts) (`notFoundHandling: "single-page-application"`), [public/_headers](./public/_headers) (CSP chặt + cache bất biến `/assets/*`) và `@cloudflare/vite-plugin` trong [vite.config.ts](./vite.config.ts):
-1. Đăng nhập Cloudflare CLI (`npx cf auth login`) và chạy `npm run deploy` (`cf deploy`).
-2. Hoặc kết nối trực tiếp repository GitHub với **Cloudflare Workers & Pages** (Build command: `npm run build`, Node version: `22`).
-3. *(Tùy chọn)* Vẫn giữ [.github/workflows/deploy.yml](./.github/workflows/deploy.yml) chạy tay (`workflow_dispatch`) cho GitHub Pages mirror.
+- Configured out of the box with [cloudflare.config.ts](./cloudflare.config.ts) (`notFoundHandling: "single-page-application"`), [public/_headers](./public/_headers) (strict CSP + immutable `/assets/*` caching), and `@cloudflare/vite-plugin` in [vite.config.ts](./vite.config.ts):
+  1. Authenticate with the Cloudflare CLI (`npx cf auth login`) and deploy with `npm run deploy` (`cf deploy`).
+  2. Or connect your GitHub repository directly to **Cloudflare Workers & Pages** (Build command: `npm run build`, Node version: `22`).
+  3. *(Optional)* A manual `workflow_dispatch` GitHub Pages fallback is preserved in [.github/workflows/deploy.yml](./.github/workflows/deploy.yml).
 
 ---
 
-## 4. Đóng góp Đề bài & Trick Lỏ / Contributing
+## 7. Contributing
 
-Kho đề bài (`src/data/problems/`) và Kho Trick (`src/data/tricks/`) được tách hoàn toàn thành dữ liệu tĩnh có kiểu TypeScript rõ ràng:
-1. Đọc quy tắc nguồn đề sạch (nguyên bản, không sao chép tài liệu thương mại) tại [CONTRIBUTING.md](./CONTRIBUTING.md).
-2. Thêm bài JSON mới vào `src/data/problems/` (đầy đủ `vi` và `en`) rồi đăng ký vào `src/data/problems/index.ts`, hoặc thêm trick mới vào module tương ứng trong `src/data/tricks/`.
-3. Chạy `npm test` — hệ thống sẽ tự động replay toàn bộ `expectedKeys` của bạn trên lõi máy tính thật và kiểm tra mọi công thức KaTeX trước khi bạn mở Pull Request!
+Both the Problem Bank (`src/data/problems/`) and Trick Vault (`src/data/tricks/`) are cleanly decoupled as strictly typed static datasets:
+
+1. Read the clean-origin content policy (100% original problems, zero copied commercial textbooks or exams, neutral non-trademarked terminology) in [CONTRIBUTING.md](./CONTRIBUTING.md).
+2. Add a new bilingual (`en` & `vi`) JSON problem under `src/data/problems/` and register it in `src/data/problems/index.ts`, or add a recipe to the matching module under `src/data/tricks/`.
+3. Run `npm run check` — Vitest automatically replays every keystroke in `expectedKeys` on the live `SC-X1` engine and validates every KaTeX formula before you open a Pull Request.
 
 ---
 
-## 5. Giấy phép & Tài liệu Pháp lý / License & Legal
+## 8. License, Governance & Legal Notices
 
-- [LICENSE](./LICENSE) — **MIT License** (phần mềm được cung cấp nguyên trạng *"AS IS"* cho mục đích giáo dục).
-- [LEGAL.md](./LEGAL.md) — Tuyên bố không liên kết nhãn hiệu, Trade Dress độc lập và miễn trừ trách nhiệm.
-- [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) — Ghi công các thư viện mã nguồn mở (React, Vite, Tailwind CSS, KaTeX, mathjs, fraction.js, jStat, Zustand, Lucide).
+- [LICENSE](./LICENSE) — **MIT License** (provided *"AS IS"* strictly for educational use).
+- [LEGAL.md](./LEGAL.md) — Clean-room implementation statement, non-affiliation & trade dress disclaimer, and DMCA/copyright notice.
+- [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) — Attributions for open-source dependencies (React, Vite, Tailwind CSS, KaTeX, `decimal.js`, `fraction.js`, `jstat`, Zustand, Lucide).
+- [SECURITY.md](./SECURITY.md) · [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) · [CHANGELOG.md](./CHANGELOG.md)
