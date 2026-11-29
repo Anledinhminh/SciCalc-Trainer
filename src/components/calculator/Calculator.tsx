@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useCalculatorStore } from '../../store/calculatorStore';
 import { useTrainerStore } from '../../store/trainerStore';
 import type { KeyId } from '../../types/keyIds';
@@ -21,9 +21,13 @@ const KEYBOARD_MAP: Record<string, KeyId> = {
   '5': 'KEY_5', '6': 'KEY_6', '7': 'KEY_7', '8': 'KEY_8', '9': 'KEY_9',
   '.': 'KEY_DOT', '+': 'KEY_ADD', '-': 'KEY_SUB', '*': 'KEY_MUL', '/': 'KEY_DIV',
   '(': 'KEY_LPAREN', ')': 'KEY_RPAREN', '^': 'KEY_POW', '=': 'KEY_EXE', ',': 'KEY_COMMA',
-  Enter: 'KEY_EXE', Backspace: 'KEY_DEL', Escape: 'KEY_AC',
+  Enter: 'KEY_EXE', Backspace: 'KEY_DEL', Delete: 'KEY_DEL', Escape: 'KEY_AC',
   ArrowUp: 'KEY_UP', ArrowDown: 'KEY_DOWN', ArrowLeft: 'KEY_LEFT', ArrowRight: 'KEY_RIGHT',
-  x: 'KEY_X', X: 'KEY_X', i: 'KEY_I',
+  Tab: 'KEY_RIGHT',
+  x: 'KEY_X', X: 'KEY_X', y: 'KEY_Y', Y: 'KEY_Y',
+  a: 'KEY_A', A: 'KEY_A', b: 'KEY_B', B: 'KEY_B', c: 'KEY_C', C: 'KEY_C',
+  d: 'KEY_D', D: 'KEY_D', f: 'KEY_F', F: 'KEY_F',
+  e: 'KEY_E_CONST', E: 'KEY_E', i: 'KEY_I', p: 'KEY_PI',
 };
 
 export const Calculator: React.FC<CalculatorProps> = ({
@@ -32,6 +36,7 @@ export const Calculator: React.FC<CalculatorProps> = ({
   externalPressedKeyId = null,
 }) => {
   const pressKey = useCalculatorStore((s) => s.pressKey);
+  const insertSnippet = useCalculatorStore((s) => s.insertSnippet);
   const resetAll = useCalculatorStore((s) => s.resetAll);
   const soundEnabled = useCalculatorStore((s) => s.soundEnabled);
   const toggleSound = useCalculatorStore((s) => s.toggleSound);
@@ -41,21 +46,29 @@ export const Calculator: React.FC<CalculatorProps> = ({
 
   const [flashKey, setFlashKey] = useState<KeyId | null>(null);
 
-  const handleKeyPress = (keyId: KeyId) => {
-    if (soundEnabled) {
-      const variant =
-        keyId === 'KEY_AC' || keyId === 'KEY_DEL' || keyId === 'KEY_EXE'
-          ? 'accent'
-          : keyId === 'KEY_SHIFT' || keyId === 'KEY_ALPHA' || keyId === 'KEY_MODE'
-          ? 'control'
-          : 'normal';
-      playKeyClick(variant);
-    }
-    setFlashKey(keyId);
-    window.setTimeout(() => setFlashKey((prev) => (prev === keyId ? null : prev)), 125);
-    pressKey(keyId);
-    onUserKeyPress?.(keyId);
-  };
+  const handleKeyPress = useCallback(
+    (keyId: KeyId) => {
+      if (soundEnabled) {
+        const variant =
+          keyId === 'KEY_AC' || keyId === 'KEY_DEL' || keyId === 'KEY_EXE'
+            ? 'accent'
+            : keyId === 'KEY_SHIFT' || keyId === 'KEY_ALPHA' || keyId === 'KEY_MODE'
+            ? 'control'
+            : 'normal';
+        playKeyClick(variant);
+      }
+      setFlashKey(keyId);
+      window.setTimeout(() => setFlashKey((prev) => (prev === keyId ? null : prev)), 125);
+      pressKey(keyId);
+      onUserKeyPress?.(keyId);
+    },
+    [soundEnabled, pressKey, onUserKeyPress]
+  );
+
+  const keyPressRef = useRef(handleKeyPress);
+  keyPressRef.current = handleKeyPress;
+  const insertSnippetRef = useRef(insertSnippet);
+  insertSnippetRef.current = insertSnippet;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -63,15 +76,21 @@ export const Calculator: React.FC<CalculatorProps> = ({
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+      if (e.key === '!' || e.key === '%') {
+        e.preventDefault();
+        insertSnippetRef.current(e.key);
+        return;
+      }
+
       const mapped = KEYBOARD_MAP[e.key];
       if (mapped) {
         e.preventDefault();
-        handleKeyPress(mapped);
+        keyPressRef.current(mapped);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  });
+  }, []);
 
   const activeRegs: Array<['A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'M' | 'X' | 'Y' | 'Ans', number]> = [
     ['A', variables.A],

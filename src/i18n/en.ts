@@ -71,6 +71,9 @@ export const en: I18nDict = {
       '2_VAR_QUAD': 'Quadratic y = a+bx+cx²',
       '2_VAR_EXP': 'Exp y = a·e^(bx)',
       '2_VAR_LOG': 'Log y = a + b·ln(x)',
+      '2_VAR_ABEXP': 'Exp y = a·b^x',
+      '2_VAR_PWR': 'Power y = a·x^b',
+      '2_VAR_INV': 'Inverse y = a + b/x',
     },
     unitCategories: {
       Length: 'Length',

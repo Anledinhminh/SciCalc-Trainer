@@ -69,6 +69,9 @@ export const vi = {
       '2_VAR_QUAD': 'Hồi quy bậc 2',
       '2_VAR_EXP': 'Hồi quy mũ y = a·e^(bx)',
       '2_VAR_LOG': 'Hồi quy log y = a + b·ln(x)',
+      '2_VAR_ABEXP': 'Hồi quy y = a·b^x',
+      '2_VAR_PWR': 'Hồi quy y = a·x^b',
+      '2_VAR_INV': 'Hồi quy y = a + b/x',
     },
     unitCategories: {
       Length: 'Độ dài',

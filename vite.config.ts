@@ -14,7 +14,7 @@ export default defineConfig({
         manualChunks: {
           'vendor-react': ['react', 'react-dom', 'zustand', 'lucide-react'],
           'vendor-katex': ['katex'],
-          'vendor-math': ['mathjs', 'fraction.js'],
+          'vendor-math': ['decimal.js', 'fraction.js'],
           'vendor-dist': ['jstat'],
         },
       },

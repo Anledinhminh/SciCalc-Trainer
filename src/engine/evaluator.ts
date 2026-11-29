@@ -1,5 +1,4 @@
-import { sharedMath as math } from './mathInstance';
-import type { AngleUnit, CalcResult, VariableName } from '../types/calculator';
+import type { AngleUnit, CalcResult, NumberFormatConfig, VariableName } from '../types/calculator';
 import {
   numericalDerivative,
   numericalIntegral,
@@ -7,7 +6,34 @@ import {
   discreteSummation,
   discreteProduct,
 } from './calculus';
-import { formatNumber, formatNumberLatex, toExactLatex } from './formatting';
+import { formatNumber, formatNumberLatex, toExactLatex, toMixedFractionLatex } from './formatting';
+import { CalcError, toCalcError } from './parser/errors';
+import { parseExpression, type ExprNode } from './parser/precedenceParser';
+import { tryEvaluateAstExact } from './exact/exactField';
+import {
+  CalcDecimal,
+  D_E,
+  D_ONE,
+  D_PI,
+  D_ZERO,
+  acosD,
+  asinD,
+  atanD,
+  checkRangeD,
+  cosD,
+  factorialD,
+  finalizeDecimalToNumber,
+  gcdD,
+  lcmD,
+  nCrD,
+  nPrD,
+  nthRootD,
+  powD,
+  sinD,
+  tanD,
+  toD,
+  type DVal,
+} from './exact/decimalMath';
 
 export type VariableScope = Record<VariableName, number>;
 
@@ -36,332 +62,383 @@ function fromRadians(val: number, unit: AngleUnit): number {
   return val;
 }
 
-function factorialFn(n: number): number {
-  if (!Number.isInteger(n) || n < 0 || n > 170) throw new Error('Math ERROR');
-  let res = 1;
-  for (let i = 2; i <= n; i++) res *= i;
-  return res;
-}
-
-function nPrFn(n: number, r: number): number {
-  if (!Number.isInteger(n) || !Number.isInteger(r) || n < 0 || r < 0 || r > n) {
-    throw new Error('Math ERROR');
-  }
-  let res = 1;
-  for (let i = 0; i < r; i++) res *= n - i;
-  return res;
-}
-
-function nCrFn(n: number, r: number): number {
-  if (!Number.isInteger(n) || !Number.isInteger(r) || n < 0 || r < 0 || r > n) {
-    throw new Error('Math ERROR');
-  }
-  const k = Math.min(r, n - r);
-  let res = 1;
-  for (let i = 1; i <= k; i++) {
-    res = (res * (n - k + i)) / i;
-  }
-  return Math.round(res);
-}
-
-function gcdFn(a: number, b: number): number {
-  let x = Math.abs(Math.round(a));
-  let y = Math.abs(Math.round(b));
-  while (y !== 0) {
-    const t = y;
-    y = x % y;
-    x = t;
-  }
-  return x;
-}
-
-function lcmFn(a: number, b: number): number {
-  if (a === 0 || b === 0) return 0;
-  return Math.abs(Math.round(a) * Math.round(b)) / gcdFn(a, b);
-}
-
-const KNOWN_FUNCS = [
-  'logBase', 'nthRoot', 'RanInt', 'asin', 'acos', 'atan', 'sinh', 'cosh', 'tanh',
-  'sin', 'cos', 'tan', 'sqrt', 'cbrt', 'abs', 'ln', 'log', 'exp',
-  'nPr', 'nCr', 'gcd', 'lcm', 'frac', 'int', 'diff', 'sum', 'prod',
-  'conj', 'arg', 'ReP', 'ImP', 'Pol', 'Rec', 'Rnd', 'Ran', 'Ans', 'pi',
-];
-
 /**
- * Adds implicit multiplication signs cleanly without breaking known identifiers.
+ * Legacy helper preserved for backwards compatibility with any external caller.
  */
 export function preprocessExpression(raw: string): string {
-  let expr = raw
+  return raw
     .trim()
     .replace(/×/g, '*')
     .replace(/÷/g, '/')
     .replace(/−/g, '-')
-    .replace(/π/g, 'pi')
-    .replace(/×10\^/g, '*10^');
+    .replace(/π/g, 'pi');
+}
 
-  // Auto-close missing parentheses if user hit EXE early
-  const opens = (expr.match(/\(/g) || []).length;
-  const closes = (expr.match(/\)/g) || []).length;
-  if (opens > closes) {
-    expr += ')'.repeat(opens - closes);
+function requireArity(name: string, args: ExprNode[], min: number, max = min, pos?: number) {
+  if (args.length < min || args.length > max) {
+    throw new CalcError('ARGUMENT', 'Argument ERROR', pos);
   }
-
-  // Convert postfix factorial: 5! -> fact(5), (2+3)! -> fact((2+3)), Ans! -> fact(Ans)
-  for (let pass = 0; pass < 4; pass++) {
-    const prev = expr;
-    expr = expr.replace(/(\([^()]+\)|\d+(?:\.\d+)?|Ans|[A-FMXY])!/g, 'fact($1)');
-    if (expr === prev) break;
-  }
-
-  // Convert infix nPr (𝐏 or digit P digit) and nCr (𝐂 or digit C digit)
-  for (let pass = 0; pass < 4; pass++) {
-    const prev = expr;
-    expr = expr.replace(/(\([^()]+\)|\d+(?:\.\d+)?|Ans|[A-FMXY])\s*𝐏\s*(\([^()]+\)|\d+(?:\.\d+)?|Ans|[A-FMXY])/g, 'nPr($1,$2)');
-    expr = expr.replace(/(\([^()]+\)|\d+(?:\.\d+)?|Ans|[A-FMXY])\s*𝐂\s*(\([^()]+\)|\d+(?:\.\d+)?|Ans|[A-FMXY])/g, 'nCr($1,$2)');
-    expr = expr.replace(/(\d+)\s*P\s*(\d+)/g, 'nPr($1,$2)');
-    expr = expr.replace(/(\d+)\s*C\s*(\d+)/g, 'nCr($1,$2)');
-    if (expr === prev) break;
-  }
-
-  // Insert * between number and variable/paren/function: e.g. 2X -> 2*X, 2(3) -> 2*(3), 2sin(x) -> 2*sin(x)
-  expr = expr.replace(/(\d|\))(\s*)(\(|[A-Za-z])/g, (full, left, _sp, right, offset, whole) => {
-    // Keep scientific notation like 1e-5 or 2e3 intact
-    if (/\d/.test(left) && (right === 'e' || right === 'E')) {
-      const nextChar = whole[offset + full.length] || '';
-      if (/[+\-0-9]/.test(nextChar)) {
-        return full;
-      }
-    }
-    return `${left}*${right}`;
-  });
-
-  // Insert * between variable/Ans/pi and '(' or another uppercase single-letter variable: e.g. X(X+1) -> X*(X+1), XY -> X*Y
-  // Protect function names first via placeholders
-  const placeholders: string[] = [];
-  const sortedFuncs = [...KNOWN_FUNCS].sort((a, b) => b.length - a.length);
-  const funcPattern = new RegExp(`\\b(${sortedFuncs.join('|')})\\b`, 'g');
-  expr = expr.replace(funcPattern, (m) => {
-    const idx = placeholders.length;
-    placeholders.push(m);
-    return `§${idx}§`;
-  });
-
-  // Single-letter variable adjacency: e.g., AX -> A*X, X(2) -> X*(2)
-  expr = expr.replace(/([A-FMXYe])(?=[A-FMXY(§])/g, '$1*');
-  expr = expr.replace(/(§\d+§)(?=[A-FMXY0-9(])/g, (match, token) => {
-    const idx = parseInt(token.slice(1, -1), 10);
-    const name = placeholders[idx];
-    if (name === 'pi' || name === 'Ans') {
-      return `${token}*`;
-    }
-    return match;
-  });
-
-  // Restore placeholders
-  expr = expr.replace(/§(\d+)§/g, (_, idx) => placeholders[Number(idx)]);
-
-  return expr;
 }
 
 /**
- * Extracts and evaluates higher-order calculus operators (int, diff, sum, prod)
- * recursively before final evaluation.
+ * Evaluates a parsed ExprNode AST using 24-digit internal decimal.js arithmetic
+ * with outer-first evaluation for int, diff, sum, prod (fixing nested calculus variable binding!).
  */
-function resolveHigherOrderOps(
-  expr: string,
+function evalAstDecimal(
+  node: ExprNode,
   variables: VariableScope,
-  angleUnit: AngleUnit
-): string {
-  const ops = ['int', 'diff', 'sum', 'prod'] as const;
-  let current = expr;
+  angleUnit: AngleUnit,
+  enforce100Limit = true
+): DVal {
+  switch (node.kind) {
+    case 'number':
+      return checkRangeD(new CalcDecimal(node.value), enforce100Limit);
 
-  for (const op of ops) {
-    const regex = new RegExp(`\\b${op}\\(`, 'g');
-    let match: RegExpExecArray | null;
-    while ((match = regex.exec(current)) !== null) {
-      const start = match.index;
-      const bodyStart = start + op.length + 1;
-      let depth = 1;
-      let i = bodyStart;
-      const args: string[] = [];
-      let buf = '';
-      while (i < current.length && depth > 0) {
-        const ch = current[i];
-        if (ch === '(') {
-          depth++;
-          buf += ch;
-        } else if (ch === ')') {
-          depth--;
-          if (depth === 0) args.push(buf.trim());
-          else buf += ch;
-        } else if (ch === ',' && depth === 1) {
-          args.push(buf.trim());
-          buf = '';
-        } else {
-          buf += ch;
+    case 'var': {
+      switch (node.name) {
+        case 'pi':
+          return D_PI;
+        case 'e':
+          return D_E;
+        case 'x':
+        case 'X':
+          return toD(variables.X);
+        case 'y':
+        case 'Y':
+          return toD(variables.Y);
+        case 'A':
+        case 'B':
+        case 'C':
+        case 'D':
+        case 'E':
+        case 'F':
+        case 'M':
+        case 'Ans':
+          return toD(variables[node.name]);
+        default:
+          throw new CalcError('SYNTAX', 'Syntax ERROR', node.pos, node.end - node.pos);
+      }
+    }
+
+    case 'unary': {
+      const v = evalAstDecimal(node.operand, variables, angleUnit, enforce100Limit);
+      return node.op === '-' ? v.neg() : v;
+    }
+
+    case 'postfix': {
+      const v = evalAstDecimal(node.operand, variables, angleUnit, enforce100Limit);
+      if (node.op === '!') return factorialD(v);
+      if (node.op === '%') return checkRangeD(v.div(100), enforce100Limit);
+      if (node.op === 'sqr') return checkRangeD(v.times(v), enforce100Limit);
+      return checkRangeD(v.times(v).times(v), enforce100Limit);
+    }
+
+    case 'dms': {
+      const d = evalAstDecimal(node.deg, variables, angleUnit, enforce100Limit);
+      const sign = d.isNeg() ? -1 : 1;
+      const m = node.min ? evalAstDecimal(node.min, variables, angleUnit, enforce100Limit) : D_ZERO;
+      const s = node.sec ? evalAstDecimal(node.sec, variables, angleUnit, enforce100Limit) : D_ZERO;
+      const totalAbs = d.abs().plus(m.abs().div(60)).plus(s.abs().div(3600));
+      return checkRangeD(sign < 0 ? totalAbs.neg() : totalAbs, enforce100Limit);
+    }
+
+    case 'sciExp': {
+      const m = evalAstDecimal(node.mantissa, variables, angleUnit, enforce100Limit);
+      const e = evalAstDecimal(node.exponent, variables, angleUnit, enforce100Limit);
+      if (!e.isInteger() && e.abs().gt(1000)) throw new CalcError('MATH', 'Math ERROR', node.pos);
+      return checkRangeD(m.times(new CalcDecimal(10).pow(e)), enforce100Limit);
+    }
+
+    case 'binary': {
+      const l = evalAstDecimal(node.left, variables, angleUnit, enforce100Limit);
+      const r = evalAstDecimal(node.right, variables, angleUnit, enforce100Limit);
+      switch (node.op) {
+        case '+':
+          return checkRangeD(l.plus(r), enforce100Limit);
+        case '-':
+          return checkRangeD(l.minus(r), enforce100Limit);
+        case '*':
+        case 'impMul':
+          return checkRangeD(l.times(r), enforce100Limit);
+        case '/':
+          if (r.isZero()) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return checkRangeD(l.div(r), enforce100Limit);
+        case '^':
+          return powD(l, r);
+        case 'nPr':
+          return nPrD(l, r);
+        case 'nCr':
+          return nCrD(l, r);
+        case 'polar':
+        default:
+          throw new CalcError('SYNTAX', 'Syntax ERROR', node.pos);
+      }
+    }
+
+    case 'call': {
+      const { name, args } = node;
+
+      // Outer-first higher-order calculus operators (bind X inside body AST!)
+      if (name === 'int') {
+        requireArity(name, args, 3, 4, node.pos);
+        const a = finalizeDecimalToNumber(evalAstDecimal(args[1], variables, angleUnit, enforce100Limit), enforce100Limit);
+        const b = finalizeDecimalToNumber(evalAstDecimal(args[2], variables, angleUnit, enforce100Limit), enforce100Limit);
+        const tol = args[3]
+          ? Math.max(1e-12, Math.min(1e-1, Math.abs(finalizeDecimalToNumber(evalAstDecimal(args[3], variables, angleUnit, enforce100Limit), enforce100Limit))))
+          : 1e-10;
+        const bodyNode = args[0];
+        const fn = (xVal: number) =>
+          finalizeDecimalToNumber(
+            evalAstDecimal(bodyNode, { ...variables, X: xVal }, angleUnit, enforce100Limit),
+            enforce100Limit
+          );
+        return checkRangeD(toD(numericalIntegral(fn, a, b, tol)), enforce100Limit);
+      }
+
+      if (name === 'diff') {
+        requireArity(name, args, 2, 2, node.pos);
+        const x0 = finalizeDecimalToNumber(evalAstDecimal(args[1], variables, angleUnit, enforce100Limit), enforce100Limit);
+        const bodyNode = args[0];
+        const fn = (xVal: number) =>
+          finalizeDecimalToNumber(
+            evalAstDecimal(bodyNode, { ...variables, X: xVal }, angleUnit, enforce100Limit),
+            enforce100Limit
+          );
+        return checkRangeD(toD(numericalDerivative(fn, x0)), enforce100Limit);
+      }
+
+      if (name === 'sum') {
+        requireArity(name, args, 3, 3, node.pos);
+        const a = finalizeDecimalToNumber(evalAstDecimal(args[1], variables, angleUnit, enforce100Limit), enforce100Limit);
+        const b = finalizeDecimalToNumber(evalAstDecimal(args[2], variables, angleUnit, enforce100Limit), enforce100Limit);
+        const bodyNode = args[0];
+        const fn = (xVal: number) =>
+          finalizeDecimalToNumber(
+            evalAstDecimal(bodyNode, { ...variables, X: xVal }, angleUnit, enforce100Limit),
+            enforce100Limit
+          );
+        return checkRangeD(toD(discreteSummation(fn, a, b)), enforce100Limit);
+      }
+
+      if (name === 'prod') {
+        requireArity(name, args, 3, 3, node.pos);
+        const a = finalizeDecimalToNumber(evalAstDecimal(args[1], variables, angleUnit, enforce100Limit), enforce100Limit);
+        const b = finalizeDecimalToNumber(evalAstDecimal(args[2], variables, angleUnit, enforce100Limit), enforce100Limit);
+        const bodyNode = args[0];
+        const fn = (xVal: number) =>
+          finalizeDecimalToNumber(
+            evalAstDecimal(bodyNode, { ...variables, X: xVal }, angleUnit, enforce100Limit),
+            enforce100Limit
+          );
+        return checkRangeD(toD(discreteProduct(fn, a, b)), enforce100Limit);
+      }
+
+      // Standard functions
+      const ev = (i: number) => evalAstDecimal(args[i], variables, angleUnit, enforce100Limit);
+
+      switch (name) {
+        case 'sin':
+          requireArity(name, args, 1, 1, node.pos);
+          return sinD(ev(0), angleUnit);
+        case 'cos':
+          requireArity(name, args, 1, 1, node.pos);
+          return cosD(ev(0), angleUnit);
+        case 'tan':
+          requireArity(name, args, 1, 1, node.pos);
+          return tanD(ev(0), angleUnit);
+        case 'asin':
+        case 'Asin':
+          requireArity(name, args, 1, 1, node.pos);
+          return asinD(ev(0), angleUnit);
+        case 'acos':
+        case 'Acos':
+          requireArity(name, args, 1, 1, node.pos);
+          return acosD(ev(0), angleUnit);
+        case 'atan':
+        case 'Atan':
+          requireArity(name, args, 1, 1, node.pos);
+          return atanD(ev(0), angleUnit);
+        case 'sinh':
+          requireArity(name, args, 1, 1, node.pos);
+          return checkRangeD(CalcDecimal.sinh(ev(0)), enforce100Limit);
+        case 'cosh':
+          requireArity(name, args, 1, 1, node.pos);
+          return checkRangeD(CalcDecimal.cosh(ev(0)), enforce100Limit);
+        case 'tanh':
+          requireArity(name, args, 1, 1, node.pos);
+          return checkRangeD(CalcDecimal.tanh(ev(0)), enforce100Limit);
+        case 'asinh':
+          requireArity(name, args, 1, 1, node.pos);
+          return checkRangeD(CalcDecimal.asinh(ev(0)), enforce100Limit);
+        case 'acosh': {
+          requireArity(name, args, 1, 1, node.pos);
+          const v = ev(0);
+          if (v.lt(1)) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return checkRangeD(CalcDecimal.acosh(v), enforce100Limit);
         }
-        i++;
+        case 'atanh': {
+          requireArity(name, args, 1, 1, node.pos);
+          const v = ev(0);
+          if (v.abs().gte(1)) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return checkRangeD(CalcDecimal.atanh(v), enforce100Limit);
+        }
+        case 'ln': {
+          requireArity(name, args, 1, 1, node.pos);
+          const v = ev(0);
+          if (v.lte(0)) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return checkRangeD(CalcDecimal.ln(v), enforce100Limit);
+        }
+        case 'log': {
+          requireArity(name, args, 1, 1, node.pos);
+          const v = ev(0);
+          if (v.lte(0)) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return checkRangeD(CalcDecimal.log10(v), enforce100Limit);
+        }
+        case 'logBase': {
+          requireArity(name, args, 2, 2, node.pos);
+          const base = ev(0);
+          const v = ev(1);
+          if (base.lte(0) || base.eq(D_ONE) || v.lte(0)) {
+            throw new CalcError('MATH', 'Math ERROR', node.pos);
+          }
+          return checkRangeD(CalcDecimal.ln(v).div(CalcDecimal.ln(base)), enforce100Limit);
+        }
+        case 'exp':
+          requireArity(name, args, 1, 1, node.pos);
+          return checkRangeD(CalcDecimal.exp(ev(0)), enforce100Limit);
+        case 'frac': {
+          requireArity(name, args, 2, 2, node.pos);
+          const num = ev(0);
+          const den = ev(1);
+          if (den.isZero()) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return checkRangeD(num.div(den), enforce100Limit);
+        }
+        case 'sqrt': {
+          requireArity(name, args, 1, 1, node.pos);
+          const v = ev(0);
+          if (v.isNeg()) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return checkRangeD(v.sqrt(), enforce100Limit);
+        }
+        case 'cbrt':
+          requireArity(name, args, 1, 1, node.pos);
+          return checkRangeD(CalcDecimal.cbrt(ev(0)), enforce100Limit);
+        case 'nthRoot':
+          requireArity(name, args, 2, 2, node.pos);
+          return nthRootD(ev(0), ev(1));
+        case 'abs':
+        case 'Abs':
+          requireArity(name, args, 1, 1, node.pos);
+          return ev(0).abs();
+        case 'fact':
+          requireArity(name, args, 1, 1, node.pos);
+          return factorialD(ev(0));
+        case 'nPr':
+          requireArity(name, args, 2, 2, node.pos);
+          return nPrD(ev(0), ev(1));
+        case 'nCr':
+          requireArity(name, args, 2, 2, node.pos);
+          return nCrD(ev(0), ev(1));
+        case 'gcd':
+          requireArity(name, args, 2, 2, node.pos);
+          return gcdD(ev(0), ev(1));
+        case 'lcm':
+          requireArity(name, args, 2, 2, node.pos);
+          return lcmD(ev(0), ev(1));
+        case 'Rnd':
+          requireArity(name, args, 1, 1, node.pos);
+          return ev(0).toSignificantDigits(10);
+        case 'Ran':
+          requireArity(name, args, 0, 0, node.pos);
+          return toD(Math.floor(Math.random() * 1000) / 1000);
+        case 'RanInt': {
+          requireArity(name, args, 2, 2, node.pos);
+          const a = ev(0).toNumber();
+          const b = ev(1).toNumber();
+          const lo = Math.ceil(Math.min(a, b));
+          const hi = Math.floor(Math.max(a, b));
+          if (lo > hi) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return toD(Math.floor(Math.random() * (hi - lo + 1)) + lo);
+        }
+        default:
+          throw new CalcError('SYNTAX', 'Syntax ERROR', node.pos);
       }
-
-      if (depth !== 0) throw new Error('Syntax ERROR');
-
-      let evaluated = 0;
-      if (op === 'int') {
-        if (args.length !== 3) throw new Error('Syntax ERROR');
-        const a = evaluateNumeric(args[1], variables, angleUnit);
-        const b = evaluateNumeric(args[2], variables, angleUnit);
-        const fn = (xVal: number) =>
-          evaluateNumeric(args[0], { ...variables, X: xVal }, angleUnit);
-        evaluated = numericalIntegral(fn, a, b);
-      } else if (op === 'diff') {
-        if (args.length !== 2) throw new Error('Syntax ERROR');
-        const x0 = evaluateNumeric(args[1], variables, angleUnit);
-        const fn = (xVal: number) =>
-          evaluateNumeric(args[0], { ...variables, X: xVal }, angleUnit);
-        evaluated = numericalDerivative(fn, x0);
-      } else if (op === 'sum') {
-        if (args.length !== 3) throw new Error('Syntax ERROR');
-        const a = evaluateNumeric(args[1], variables, angleUnit);
-        const b = evaluateNumeric(args[2], variables, angleUnit);
-        const fn = (xVal: number) =>
-          evaluateNumeric(args[0], { ...variables, X: xVal }, angleUnit);
-        evaluated = discreteSummation(fn, a, b);
-      } else if (op === 'prod') {
-        if (args.length !== 3) throw new Error('Syntax ERROR');
-        const a = evaluateNumeric(args[1], variables, angleUnit);
-        const b = evaluateNumeric(args[2], variables, angleUnit);
-        const fn = (xVal: number) =>
-          evaluateNumeric(args[0], { ...variables, X: xVal }, angleUnit);
-        evaluated = discreteProduct(fn, a, b);
-      }
-
-      const replacement = `(${evaluated})`;
-      current = current.slice(0, start) + replacement + current.slice(i);
-      regex.lastIndex = start + replacement.length;
     }
   }
-
-  return current;
 }
 
-function buildScope(variables: VariableScope, angleUnit: AngleUnit): Record<string, unknown> {
-  return {
-    ...variables,
-    x: variables.X,
-    y: variables.Y,
-    pi: Math.PI,
-    e: Math.E,
-    sin: (v: number) => Math.sin(toRadians(v, angleUnit)),
-    cos: (v: number) => Math.cos(toRadians(v, angleUnit)),
-    tan: (v: number) => {
-      const r = toRadians(v, angleUnit);
-      if (Math.abs(Math.cos(r)) < 1e-14) throw new Error('Math ERROR');
-      return Math.tan(r);
-    },
-    asin: (v: number) => {
-      if (v < -1 || v > 1) throw new Error('Math ERROR');
-      return fromRadians(Math.asin(v), angleUnit);
-    },
-    acos: (v: number) => {
-      if (v < -1 || v > 1) throw new Error('Math ERROR');
-      return fromRadians(Math.acos(v), angleUnit);
-    },
-    atan: (v: number) => fromRadians(Math.atan(v), angleUnit),
-    ln: (v: number) => {
-      if (v <= 0) throw new Error('Math ERROR');
-      return Math.log(v);
-    },
-    log: (v: number) => {
-      if (v <= 0) throw new Error('Math ERROR');
-      return Math.log10(v);
-    },
-    logBase: (base: number, v: number) => {
-      if (base <= 0 || base === 1 || v <= 0) throw new Error('Math ERROR');
-      return Math.log(v) / Math.log(base);
-    },
-    frac: (a: number, b: number) => {
-      if (b === 0) throw new Error('Math ERROR');
-      return a / b;
-    },
-    sqrt: (v: number) => {
-      if (v < 0) throw new Error('Math ERROR');
-      return Math.sqrt(v);
-    },
-    cbrt: (v: number) => Math.cbrt(v),
-    abs: (v: number) => Math.abs(v),
-    fact: factorialFn,
-    nPr: nPrFn,
-    nCr: nCrFn,
-    gcd: gcdFn,
-    lcm: lcmFn,
-    Rnd: (v: number) => Number(v.toPrecision(10)),
-    Ran: () => Math.floor(Math.random() * 1000) / 1000,
-    RanInt: (a: number, b: number) => {
-      const lo = Math.ceil(Math.min(a, b));
-      const hi = Math.floor(Math.max(a, b));
-      if (lo > hi) throw new Error('Math ERROR');
-      return Math.floor(Math.random() * (hi - lo + 1)) + lo;
-    },
-  };
+export function evaluateNumericDecimal(
+  rawExpr: string,
+  variables: VariableScope = DEFAULT_VARIABLES,
+  angleUnit: AngleUnit = 'RAD',
+  enforce100Limit = true
+): DVal {
+  const ast = parseExpression(rawExpr);
+  return evalAstDecimal(ast, variables, angleUnit, enforce100Limit);
 }
 
 export function evaluateNumeric(
   rawExpr: string,
   variables: VariableScope = DEFAULT_VARIABLES,
-  angleUnit: AngleUnit = 'RAD'
+  angleUnit: AngleUnit = 'RAD',
+  enforce100Limit = true
 ): number {
-  const pre = preprocessExpression(rawExpr);
-  const resolved = resolveHigherOrderOps(pre, variables, angleUnit);
-  const scope = buildScope(variables, angleUnit);
-  const val = math.evaluate(resolved, scope);
-  if (typeof val !== 'number' || Number.isNaN(val)) {
-    throw new Error('Math ERROR');
-  }
-  if (!Number.isFinite(val)) {
-    throw new Error('Math ERROR');
-  }
-  return val;
+  const d = evaluateNumericDecimal(rawExpr, variables, angleUnit, enforce100Limit);
+  return finalizeDecimalToNumber(d, enforce100Limit);
 }
 
 export function evaluateComp(
   rawExpr: string,
   variables: VariableScope = DEFAULT_VARIABLES,
   angleUnit: AngleUnit = 'RAD',
-  preferExact = true
+  preferExact = true,
+  numFormat?: NumberFormatConfig,
+  preferMixedFrac = false
 ): CalcResult {
   try {
     // Handle Pol(x, y) and Rec(r, theta) directly just like real 580 (stores X, Y!)
     const trimmed = rawExpr.trim();
-    const polMatch = trimmed.match(/^Pol\(([^,]+),([^)]+)\)?$/);
+    const polMatch = trimmed.match(/^Pol\((.+)\)?$/);
     if (polMatch) {
-      const x = evaluateNumeric(polMatch[1], variables, angleUnit);
-      const y = evaluateNumeric(polMatch[2], variables, angleUnit);
-      const { r, theta } = convertPol(x, y, angleUnit);
-      const unitSym = angleUnit === 'DEG' ? '^\\circ' : angleUnit === 'GRAD' ? '^g' : '\\text{ rad}';
-      return {
-        raw: r,
-        decimal: `r=${formatNumber(r)}, θ=${formatNumber(theta)}`,
-        displayLatex: `\\begin{aligned} r &= ${formatNumberLatex(r)} \\\\ \\theta &= ${formatNumberLatex(theta)}${unitSym} \\end{aligned}`,
-        extraVars: { X: r, Y: theta },
-      };
+      const ast = parseExpression(trimmed);
+      if (ast.kind === 'call' && ast.name === 'Pol') {
+        requireArity('Pol', ast.args, 2, 2, ast.pos);
+        const x = finalizeDecimalToNumber(evalAstDecimal(ast.args[0], variables, angleUnit));
+        const y = finalizeDecimalToNumber(evalAstDecimal(ast.args[1], variables, angleUnit));
+        const { r, theta } = convertPol(x, y, angleUnit);
+        const unitSym = angleUnit === 'DEG' ? '^\\circ' : angleUnit === 'GRAD' ? '^g' : '\\text{ rad}';
+        return {
+          raw: r,
+          decimal: `r=${formatNumber(r, 10, numFormat)}, θ=${formatNumber(theta, 10, numFormat)}`,
+          displayLatex: `\\begin{aligned} r &= ${formatNumberLatex(r, 10, numFormat)} \\\\ \\theta &= ${formatNumberLatex(theta, 10, numFormat)}${unitSym} \\end{aligned}`,
+          extraVars: { X: r, Y: theta },
+        };
+      }
     }
-    const recMatch = trimmed.match(/^Rec\(([^,]+),([^)]+)\)?$/);
+    const recMatch = trimmed.match(/^Rec\((.+)\)?$/);
     if (recMatch) {
-      const r = evaluateNumeric(recMatch[1], variables, angleUnit);
-      const th = evaluateNumeric(recMatch[2], variables, angleUnit);
-      const { x, y } = convertRec(r, th, angleUnit);
-      return {
-        raw: x,
-        decimal: `x=${formatNumber(x)}, y=${formatNumber(y)}`,
-        displayLatex: `\\begin{aligned} x &= ${formatNumberLatex(x)} \\\\ y &= ${formatNumberLatex(y)} \\end{aligned}`,
-        extraVars: { X: x, Y: y },
-      };
+      const ast = parseExpression(trimmed);
+      if (ast.kind === 'call' && ast.name === 'Rec') {
+        requireArity('Rec', ast.args, 2, 2, ast.pos);
+        const r = finalizeDecimalToNumber(evalAstDecimal(ast.args[0], variables, angleUnit));
+        const th = finalizeDecimalToNumber(evalAstDecimal(ast.args[1], variables, angleUnit));
+        const { x, y } = convertRec(r, th, angleUnit);
+        return {
+          raw: x,
+          decimal: `x=${formatNumber(x, 10, numFormat)}, y=${formatNumber(y, 10, numFormat)}`,
+          displayLatex: `\\begin{aligned} x &= ${formatNumberLatex(x, 10, numFormat)} \\\\ y &= ${formatNumberLatex(y, 10, numFormat)} \\end{aligned}`,
+          extraVars: { X: x, Y: y },
+        };
+      }
     }
 
-    const val = evaluateNumeric(rawExpr, variables, angleUnit);
-    const decimal = formatNumber(val);
-    const exactLatex = toExactLatex(val) ?? undefined;
-    const displayLatex = preferExact && exactLatex ? exactLatex : formatNumberLatex(val);
+    const ast = parseExpression(rawExpr);
+    const val = finalizeDecimalToNumber(evalAstDecimal(ast, variables, angleUnit));
+    const decimal = formatNumber(val, 10, numFormat);
+    const symbolicExact = tryEvaluateAstExact(ast, variables, angleUnit);
+    const exactLatex = symbolicExact ?? toExactLatex(val) ?? undefined;
+    const mixedLatex = preferMixedFrac ? toMixedFractionLatex(val) : null;
+    const chosenExact = mixedLatex ?? exactLatex;
+    const displayLatex = preferExact && chosenExact ? chosenExact : formatNumberLatex(val, 10, numFormat);
     return {
       raw: val,
       decimal,
@@ -369,12 +446,13 @@ export function evaluateComp(
       displayLatex,
     };
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Syntax ERROR';
+    const ce = toCalcError(err);
     return {
       raw: NaN,
-      decimal: msg,
-      displayLatex: `\\text{${msg}}`,
-      error: msg,
+      decimal: ce.message,
+      displayLatex: `\\text{${ce.message}}`,
+      error: ce.message,
+      errorPos: ce.position,
     };
   }
 }
@@ -383,41 +461,49 @@ export function solveExpressionForX(
   equationExpr: string,
   x0: number,
   variables: VariableScope = DEFAULT_VARIABLES,
-  angleUnit: AngleUnit = 'RAD'
+  angleUnit: AngleUnit = 'RAD',
+  targetVar: VariableName = 'X',
+  numFormat?: NumberFormatConfig
 ): CalcResult {
   try {
     const parts = equationExpr.split('=');
     const lhs = parts[0]?.trim();
     const rhs = parts.length > 1 ? parts.slice(1).join('=').trim() : '0';
-    if (!lhs) throw new Error('Syntax ERROR');
+    if (!lhs) throw new CalcError('SYNTAX', 'Syntax ERROR', 0);
 
-    const fn = (xVal: number) => {
-      const scope = { ...variables, X: xVal };
+    // Pre-parse both sides once (fast + catches syntax errors immediately!)
+    const lhsAst = parseExpression(lhs);
+    const rhsAst = parseExpression(rhs || '0');
+
+    const fn = (v: number) => {
+      const scope = { ...variables, [targetVar]: v };
       return (
-        evaluateNumeric(lhs, scope, angleUnit) -
-        evaluateNumeric(rhs, scope, angleUnit)
+        finalizeDecimalToNumber(evalAstDecimal(lhsAst, scope, angleUnit)) -
+        finalizeDecimalToNumber(evalAstDecimal(rhsAst, scope, angleUnit))
       );
     };
 
     const { root, residual } = solveNumerical(fn, x0);
-    const decimal = formatNumber(root);
+    const decimal = formatNumber(root, 10, numFormat);
     const exactLatex = toExactLatex(root) ?? undefined;
     const cleanedRes = Math.abs(residual) < 1e-10 ? 0 : residual;
     const resStr = formatNumber(cleanedRes, 4);
+    const varLabel = targetVar === 'X' ? 'x' : targetVar;
 
     return {
       raw: root,
       decimal,
       exactLatex,
-      displayLatex: `\\begin{aligned} x &= ${formatNumberLatex(root)} \\\\ \\text{L}-\\text{R} &= ${resStr} \\end{aligned}`,
+      displayLatex: `\\begin{aligned} ${varLabel} &= ${formatNumberLatex(root, 10, numFormat)} \\\\ \\text{L}-\\text{R} &= ${resStr} \\end{aligned}`,
     };
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Can't Solve";
+    const ce = toCalcError(err, 'CANT_SOLVE');
     return {
       raw: NaN,
-      decimal: msg,
-      displayLatex: `\\text{${msg}}`,
-      error: msg,
+      decimal: ce.message,
+      displayLatex: `\\text{${ce.message}}`,
+      error: ce.message,
+      errorPos: ce.position,
     };
   }
 }
@@ -430,5 +516,7 @@ export function convertPol(x: number, y: number, angleUnit: AngleUnit): { r: num
 
 export function convertRec(r: number, theta: number, angleUnit: AngleUnit): { x: number; y: number } {
   const rad = toRadians(theta, angleUnit);
-  return { x: r * Math.cos(rad), y: r * Math.sin(rad) };
+  const x = Math.abs(Math.cos(rad)) < 1e-15 ? 0 : r * Math.cos(rad);
+  const y = Math.abs(Math.sin(rad)) < 1e-15 ? 0 : r * Math.sin(rad);
+  return { x, y };
 }

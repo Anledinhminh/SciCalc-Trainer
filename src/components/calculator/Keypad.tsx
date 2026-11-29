@@ -93,7 +93,7 @@ const NUM_ROWS: KeyDef[][] = [
     { id: 'KEY_0', label: '0', shiftLabel: 'Rnd', styleKind: 'num' },
     { id: 'KEY_DOT', label: '.', styleKind: 'num' },
     { id: 'KEY_EXP', label: '×10ˣ', shiftLabel: 'π', alphaLabel: 'e', styleKind: 'num' },
-    { id: 'KEY_ANS', label: 'Ans', styleKind: 'num' },
+    { id: 'KEY_ANS', label: 'Ans', shiftLabel: '%', styleKind: 'num' },
     { id: 'KEY_EXE', label: '=', styleKind: 'op' },
   ],
 ];

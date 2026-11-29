@@ -1,5 +1,7 @@
-import type { MatrixData } from '../types/calculator';
+import type { AngleUnit, MatrixData } from '../types/calculator';
 import { cleanZero, formatNumberLatex, toExactLatex } from './formatting';
+import { CalcError } from './parser/errors';
+import { evaluateNumeric, DEFAULT_VARIABLES, type VariableScope } from './evaluator';
 
 export function createMatrix(rows: number, cols: number, fill = 0): MatrixData {
   return {
@@ -17,7 +19,7 @@ export function matrixIdentity(n: number): MatrixData {
 }
 
 export function matrixAdd(a: MatrixData, b: MatrixData): MatrixData {
-  if (a.rows !== b.rows || a.cols !== b.cols) throw new Error('Dimension ERROR');
+  if (a.rows !== b.rows || a.cols !== b.cols) throw new CalcError('DIMENSION', 'Dimension ERROR');
   return {
     rows: a.rows,
     cols: a.cols,
@@ -26,7 +28,7 @@ export function matrixAdd(a: MatrixData, b: MatrixData): MatrixData {
 }
 
 export function matrixSub(a: MatrixData, b: MatrixData): MatrixData {
-  if (a.rows !== b.rows || a.cols !== b.cols) throw new Error('Dimension ERROR');
+  if (a.rows !== b.rows || a.cols !== b.cols) throw new CalcError('DIMENSION', 'Dimension ERROR');
   return {
     rows: a.rows,
     cols: a.cols,
@@ -35,7 +37,7 @@ export function matrixSub(a: MatrixData, b: MatrixData): MatrixData {
 }
 
 export function matrixMul(a: MatrixData, b: MatrixData): MatrixData {
-  if (a.cols !== b.rows) throw new Error('Dimension ERROR');
+  if (a.cols !== b.rows) throw new CalcError('DIMENSION', 'Dimension ERROR');
   const values = Array.from({ length: a.rows }, (_, i) =>
     Array.from({ length: b.cols }, (_, j) => {
       let sum = 0;
@@ -56,6 +58,14 @@ export function matrixScale(a: MatrixData, k: number): MatrixData {
   };
 }
 
+export function matrixAbs(a: MatrixData): MatrixData {
+  return {
+    rows: a.rows,
+    cols: a.cols,
+    values: a.values.map((row) => row.map((val) => cleanZero(Math.abs(val)))),
+  };
+}
+
 export function matrixTranspose(a: MatrixData): MatrixData {
   const values = Array.from({ length: a.cols }, (_, j) =>
     Array.from({ length: a.rows }, (_, i) => a.values[i][j])
@@ -64,7 +74,7 @@ export function matrixTranspose(a: MatrixData): MatrixData {
 }
 
 export function matrixDet(a: MatrixData): number {
-  if (a.rows !== a.cols) throw new Error('Dimension ERROR: Square matrix required');
+  if (a.rows !== a.cols) throw new CalcError('DIMENSION', 'Dimension ERROR');
   const n = a.rows;
   const m = a.values.map((r) => [...r]);
   let det = 1;
@@ -94,7 +104,7 @@ export function matrixDet(a: MatrixData): number {
 }
 
 export function matrixInverse(a: MatrixData): MatrixData {
-  if (a.rows !== a.cols) throw new Error('Dimension ERROR: Square matrix required');
+  if (a.rows !== a.cols) throw new CalcError('DIMENSION', 'Dimension ERROR');
   const n = a.rows;
   const aug = a.values.map((r, i) => [
     ...r,
@@ -109,7 +119,7 @@ export function matrixInverse(a: MatrixData): MatrixData {
       }
     }
     if (Math.abs(aug[pivot][col]) < 1e-12) {
-      throw new Error('Math ERROR: Singular matrix (det = 0)');
+      throw new CalcError('MATH', 'Math ERROR');
     }
     if (pivot !== col) {
       [aug[col], aug[pivot]] = [aug[pivot], aug[col]];
@@ -132,40 +142,57 @@ export function matrixInverse(a: MatrixData): MatrixData {
   };
 }
 
-export function matrixRank(a: MatrixData): number {
+/**
+ * Gauss-Jordan Reduced Row Echelon Form (Rref) — essential for Linear Algebra!
+ */
+export function matrixRref(a: MatrixData): MatrixData {
   const m = a.values.map((r) => [...r]);
   const rows = a.rows;
   const cols = a.cols;
-  let rank = 0;
+  let lead = 0;
 
-  for (let col = 0; col < cols && rank < rows; col++) {
-    let pivot = rank;
-    for (let r = rank + 1; r < rows; r++) {
+  for (let col = 0; col < cols && lead < rows; col++) {
+    let pivot = lead;
+    for (let r = lead + 1; r < rows; r++) {
       if (Math.abs(m[r][col]) > Math.abs(m[pivot][col])) pivot = r;
     }
-    if (Math.abs(m[pivot][col]) < 1e-10) continue;
-    [m[rank], m[pivot]] = [m[pivot], m[rank]];
-    const pv = m[rank][col];
-    for (let r = rank + 1; r < rows; r++) {
-      const factor = m[r][col] / pv;
-      for (let c = col; c < cols; c++) {
-        m[r][c] -= factor * m[rank][c];
+    if (Math.abs(m[pivot][col]) < 1e-11) continue;
+    [m[lead], m[pivot]] = [m[pivot], m[lead]];
+    const pv = m[lead][col];
+    for (let c = 0; c < cols; c++) m[lead][c] /= pv;
+    for (let r = 0; r < rows; r++) {
+      if (r === lead) continue;
+      const factor = m[r][col];
+      for (let c = 0; c < cols; c++) {
+        m[r][c] -= factor * m[lead][c];
       }
     }
-    rank++;
+    lead++;
   }
 
+  return {
+    rows,
+    cols,
+    values: m.map((row) => row.map((v) => cleanZero(v))),
+  };
+}
+
+export function matrixRank(a: MatrixData): number {
+  const rref = matrixRref(a);
+  let rank = 0;
+  for (const row of rref.values) {
+    if (row.some((v) => Math.abs(v) > 1e-10)) rank++;
+  }
   return rank;
 }
 
 export function matrixPower(a: MatrixData, exp: number): MatrixData {
-  if (a.rows !== a.cols) throw new Error('Dimension ERROR');
-  if (!Number.isInteger(exp) || exp < -1) throw new Error('Math ERROR');
-  if (exp === -1) return matrixInverse(a);
+  if (a.rows !== a.cols) throw new CalcError('DIMENSION', 'Dimension ERROR');
+  if (!Number.isInteger(exp)) throw new CalcError('MATH', 'Math ERROR');
   if (exp === 0) return matrixIdentity(a.rows);
+  let base = exp < 0 ? matrixInverse(a) : a;
+  let p = Math.abs(exp);
   let res = matrixIdentity(a.rows);
-  let base = a;
-  let p = exp;
   while (p > 0) {
     if (p % 2 === 1) res = matrixMul(res, base);
     base = matrixMul(base, base);
@@ -189,111 +216,178 @@ export type MatrixEvalOutput =
   | { kind: 'scalar'; value: number; latex: string }
   | { kind: 'matrix'; matrix: MatrixData; latex: string };
 
+type MatVal =
+  | { kind: 'scalar'; value: number }
+  | { kind: 'matrix'; matrix: MatrixData };
+
 /**
- * Evaluates real 580-class Matrix Calculation Screen expressions:
- * Det(MatA), Trn(MatA), Rank(MatA), Identity(3), MatA^-1, MatA^2, MatA×MatB, MatA+MatB, MatA-MatB, k*MatA, MatAns.
+ * Evaluates full mixed scalar & matrix expressions:
+ * Det(MatA)+Det(MatB), 2*Det(MatA), (1/2)*MatA, MatA*2, MatA/2, MatA^-2, MatA^3,
+ * Rref(MatA), Trn(MatA), Rank(MatA), Identity(3), Abs(MatA), MatA×MatB+MatC, MatAns.
  */
 export function evaluateMatrixExpr(
   rawExpr: string,
   mats: Record<string, MatrixData>,
-  preferExact = true
+  preferExact = true,
+  variables: VariableScope = DEFAULT_VARIABLES,
+  angleUnit: AngleUnit = 'RAD'
 ): MatrixEvalOutput {
-  let expr = rawExpr.trim().replace(/×/g, '*').replace(/−/g, '-');
-  if (!expr) throw new Error('Syntax ERROR');
+  let expr = rawExpr.trim().replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+  if (!expr) throw new CalcError('SYNTAX', 'Syntax ERROR');
 
-  // Auto-close missing parentheses
   const opens = (expr.match(/\(/g) || []).length;
   const closes = (expr.match(/\)/g) || []).length;
   if (opens > closes) expr += ')'.repeat(opens - closes);
 
-  // Helper to resolve a single matrix sub-expression
-  function evalMat(sub: string): MatrixData {
-    const s = sub.trim();
-    if (s.startsWith('(') && s.endsWith(')')) {
+  function stripOuterParens(s: string): string {
+    let cur = s.trim();
+    while (cur.startsWith('(') && cur.endsWith(')')) {
       let depth = 0;
       let wrapsAll = true;
-      for (let i = 0; i < s.length - 1; i++) {
-        if (s[i] === '(') depth++;
-        else if (s[i] === ')') depth--;
+      for (let i = 0; i < cur.length - 1; i++) {
+        if (cur[i] === '(') depth++;
+        else if (cur[i] === ')') depth--;
         if (depth === 0) {
           wrapsAll = false;
           break;
         }
       }
-      if (wrapsAll) return evalMat(s.slice(1, -1));
+      if (!wrapsAll) break;
+      cur = cur.slice(1, -1).trim();
     }
+    return cur;
+  }
 
-    // Binary + / - at top level
+  function evalMixed(sub: string): MatVal {
+    const s = stripOuterParens(sub);
+    if (!s) throw new CalcError('SYNTAX', 'Syntax ERROR');
+
+    // 1. Top-level + / -
     let depth = 0;
     for (let i = s.length - 1; i > 0; i--) {
       if (s[i] === ')') depth++;
       else if (s[i] === '(') depth--;
       else if (depth === 0 && (s[i] === '+' || s[i] === '-')) {
         const prev = s.slice(0, i).trim();
-        if (prev && !/[+\-*^(]$/.test(prev)) {
-          const left = evalMat(prev);
-          const right = evalMat(s.slice(i + 1));
-          return s[i] === '+' ? matrixAdd(left, right) : matrixSub(left, right);
+        if (prev && !/[+\-*/^(]$/.test(prev)) {
+          const l = evalMixed(prev);
+          const r = evalMixed(s.slice(i + 1));
+          if (l.kind === 'scalar' && r.kind === 'scalar') {
+            return { kind: 'scalar', value: cleanZero(s[i] === '+' ? l.value + r.value : l.value - r.value) };
+          }
+          if (l.kind === 'matrix' && r.kind === 'matrix') {
+            return { kind: 'matrix', matrix: s[i] === '+' ? matrixAdd(l.matrix, r.matrix) : matrixSub(l.matrix, r.matrix) };
+          }
+          throw new CalcError('DIMENSION', 'Dimension ERROR');
         }
       }
     }
 
-    // Binary * at top level
+    // 2. Top-level * / /
     depth = 0;
     for (let i = s.length - 1; i > 0; i--) {
       if (s[i] === ')') depth++;
       else if (s[i] === '(') depth--;
-      else if (depth === 0 && s[i] === '*') {
-        const leftStr = s.slice(0, i).trim();
-        const rightStr = s.slice(i + 1).trim();
-        const leftNum = Number(leftStr);
-        if (!Number.isNaN(leftNum) && leftStr !== '') {
-          return matrixScale(evalMat(rightStr), leftNum);
+      else if (depth === 0 && (s[i] === '*' || s[i] === '/')) {
+        const l = evalMixed(s.slice(0, i));
+        const r = evalMixed(s.slice(i + 1));
+        if (s[i] === '*') {
+          if (l.kind === 'scalar' && r.kind === 'scalar') return { kind: 'scalar', value: cleanZero(l.value * r.value) };
+          if (l.kind === 'scalar' && r.kind === 'matrix') return { kind: 'matrix', matrix: matrixScale(r.matrix, l.value) };
+          if (l.kind === 'matrix' && r.kind === 'scalar') return { kind: 'matrix', matrix: matrixScale(l.matrix, r.value) };
+          if (l.kind === 'matrix' && r.kind === 'matrix') return { kind: 'matrix', matrix: matrixMul(l.matrix, r.matrix) };
+          throw new CalcError('DIMENSION', 'Dimension ERROR');
         }
-        return matrixMul(evalMat(leftStr), evalMat(rightStr));
+        // Division
+        if (r.kind !== 'scalar') throw new CalcError('SYNTAX', 'Syntax ERROR');
+        if (r.value === 0) throw new CalcError('MATH', 'Math ERROR');
+        if (l.kind === 'scalar') return { kind: 'scalar', value: cleanZero(l.value / r.value) };
+        return { kind: 'matrix', matrix: matrixScale(l.matrix, 1 / r.value) };
       }
     }
 
-    // Functions returning matrix: Trn(...), Identity(n)
-    const trnMatch = s.match(/^Trn\((.+)\)$/i);
-    if (trnMatch) return matrixTranspose(evalMat(trnMatch[1]));
-
-    const idMatch = s.match(/^Identity\((\d+)\)$/i);
-    if (idMatch) {
-      const n = parseInt(idMatch[1], 10);
-      if (n < 1 || n > 4) throw new Error('Dimension ERROR');
-      return matrixIdentity(n);
+    // 3. Leading unary minus: -MatA
+    if (s.startsWith('-')) {
+      const inner = evalMixed(s.slice(1));
+      if (inner.kind === 'scalar') return { kind: 'scalar', value: cleanZero(-inner.value) };
+      return { kind: 'matrix', matrix: matrixScale(inner.matrix, -1) };
     }
 
-    // Power / Inverse: MatA^(-1), MatA^-1, MatA^2, MatA^3
-    const powMatch = s.match(/^(.+?)\^\(?(-?\d+)\)?$/);
-    if (powMatch) {
-      return matrixPower(evalMat(powMatch[1]), parseInt(powMatch[2], 10));
+    // 4. Implicit scalar*Mat (e.g. 2MatA)
+    const impMatch = s.match(/^(\d+(?:\.\d+)?)(Mat(?:A|B|C|D|Ans).*)$/);
+    if (impMatch) {
+      const k = parseFloat(impMatch[1]);
+      const m = evalMixed(impMatch[2]);
+      if (m.kind === 'matrix') return { kind: 'matrix', matrix: matrixScale(m.matrix, k) };
+      return { kind: 'scalar', value: cleanZero(k * m.value) };
     }
 
-    // Direct matrix reference
-    if (mats[s]) return mats[s];
+    // 5. Matrix functions
+    const callMatch = s.match(/^([A-Za-z]+)\((.+)\)$/);
+    if (callMatch) {
+      const fn = callMatch[1].toLowerCase();
+      const arg = callMatch[2];
+      if (fn === 'det') {
+        const inner = evalMixed(arg);
+        if (inner.kind !== 'matrix') throw new CalcError('DIMENSION', 'Dimension ERROR');
+        return { kind: 'scalar', value: matrixDet(inner.matrix) };
+      }
+      if (fn === 'rank') {
+        const inner = evalMixed(arg);
+        if (inner.kind !== 'matrix') throw new CalcError('DIMENSION', 'Dimension ERROR');
+        return { kind: 'scalar', value: matrixRank(inner.matrix) };
+      }
+      if (fn === 'trn') {
+        const inner = evalMixed(arg);
+        if (inner.kind !== 'matrix') throw new CalcError('DIMENSION', 'Dimension ERROR');
+        return { kind: 'matrix', matrix: matrixTranspose(inner.matrix) };
+      }
+      if (fn === 'rref') {
+        const inner = evalMixed(arg);
+        if (inner.kind !== 'matrix') throw new CalcError('DIMENSION', 'Dimension ERROR');
+        return { kind: 'matrix', matrix: matrixRref(inner.matrix) };
+      }
+      if (fn === 'abs') {
+        const inner = evalMixed(arg);
+        if (inner.kind === 'matrix') return { kind: 'matrix', matrix: matrixAbs(inner.matrix) };
+        return { kind: 'scalar', value: Math.abs(inner.value) };
+      }
+      if (fn === 'identity') {
+        const n = Math.round(evaluateNumeric(arg, variables, angleUnit));
+        if (n < 1 || n > 4) throw new CalcError('DIMENSION', 'Dimension ERROR');
+        return { kind: 'matrix', matrix: matrixIdentity(n) };
+      }
+    }
 
-    throw new Error('Syntax ERROR');
+    // 6. Power / Inverse: MatA^(-1), MatA^-2, MatA^3, (MatA+MatB)^2
+    depth = 0;
+    for (let i = s.length - 1; i > 0; i--) {
+      if (s[i] === ')') depth++;
+      else if (s[i] === '(') depth--;
+      else if (depth === 0 && s[i] === '^') {
+        const base = evalMixed(s.slice(0, i));
+        const expVal = evaluateNumeric(s.slice(i + 1), variables, angleUnit);
+        if (base.kind === 'matrix') {
+          return { kind: 'matrix', matrix: matrixPower(base.matrix, expVal) };
+        }
+        return { kind: 'scalar', value: cleanZero(Math.pow(base.value, expVal)) };
+      }
+    }
+
+    // 7. Direct matrix reference
+    if (mats[s]) return { kind: 'matrix', matrix: mats[s] };
+
+    // 8. Fallback: general scalar expression (e.g. 1/2, sqrt(2), sin(30), A)
+    return { kind: 'scalar', value: cleanZero(evaluateNumeric(s, variables, angleUnit)) };
   }
 
-  // Scalar-returning matrix functions: Det(...), Rank(...)
-  const detMatch = expr.match(/^Det\((.+)\)$/i);
-  if (detMatch) {
-    const d = matrixDet(evalMat(detMatch[1]));
+  const out = evalMixed(expr);
+  if (out.kind === 'scalar') {
     return {
       kind: 'scalar',
-      value: d,
-      latex: toExactLatex(d) ?? formatNumberLatex(d),
+      value: out.value,
+      latex: preferExact ? (toExactLatex(out.value) ?? formatNumberLatex(out.value)) : formatNumberLatex(out.value),
     };
   }
-
-  const rankMatch = expr.match(/^Rank\((.+)\)$/i);
-  if (rankMatch) {
-    const r = matrixRank(evalMat(rankMatch[1]));
-    return { kind: 'scalar', value: r, latex: String(r) };
-  }
-
-  const m = evalMat(expr);
-  return { kind: 'matrix', matrix: m, latex: matrixToLatex(m, preferExact) };
+  return { kind: 'matrix', matrix: out.matrix, latex: matrixToLatex(out.matrix, preferExact) };
 }

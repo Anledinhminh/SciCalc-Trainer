@@ -17,6 +17,24 @@ export type AngleUnit = 'DEG' | 'RAD' | 'GRAD';
 
 export type NumberBase = 'DEC' | 'HEX' | 'BIN' | 'OCT';
 
+export type NumberFormatMode = 'NORM_1' | 'NORM_2' | 'FIX' | 'SCI';
+
+export interface NumberFormatConfig {
+  mode: NumberFormatMode;
+  digits: number; // 0..9 for FIX and SCI
+  decimalMark?: 'DOT' | 'COMMA';
+  digitSeparator?: boolean;
+}
+
+export type FractionDisplayMode = 'd/c' | 'ab/c';
+
+export type DistTail = 'LEFT' | 'CENTER' | 'RIGHT';
+
+export interface ComplexValue {
+  re: number;
+  im: number;
+}
+
 export type VariableName = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'M' | 'X' | 'Y' | 'Ans';
 
 export type MatrixName = 'MatA' | 'MatB' | 'MatC' | 'MatD';
@@ -28,9 +46,11 @@ export interface CalcResult {
   exactLatex?: string;
   displayLatex: string;
   isComplex?: boolean;
+  complexValue?: ComplexValue;
   complexPolar?: string;
   extraVars?: Partial<Record<VariableName, number>>;
   error?: string;
+  errorPos?: number;
 }
 
 export interface TableRow {
@@ -85,7 +105,16 @@ export interface VectorData {
   values: number[];
 }
 
-export type StatSubMode = '1_VAR' | '1_VAR_GROUPED' | '2_VAR_LIN' | '2_VAR_QUAD' | '2_VAR_EXP' | '2_VAR_LOG';
+export type StatSubMode =
+  | '1_VAR'
+  | '1_VAR_GROUPED'
+  | '2_VAR_LIN'
+  | '2_VAR_QUAD'
+  | '2_VAR_EXP'
+  | '2_VAR_LOG'
+  | '2_VAR_ABEXP'
+  | '2_VAR_PWR'
+  | '2_VAR_INV';
 
 export interface StatRow {
   x: number;
@@ -108,7 +137,15 @@ export interface StatResult {
   median: number;
   q3: number;
   maxX: number;
+  // 2-variable summary stats
+  meanY?: number;
+  sumY?: number;
+  sumY2?: number;
+  sumXY?: number;
+  popStdY?: number;
+  sampleStdY?: number;
   regression?: {
+    subMode: StatSubMode;
     formula: string;
     a: number;
     b: number;

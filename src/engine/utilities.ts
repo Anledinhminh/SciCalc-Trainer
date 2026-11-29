@@ -30,32 +30,46 @@ export function evaluateVerify(
   operator: '=' | '!=' | '>' | '<' | '>=' | '<=',
   rightExpr: string,
   variables: VariableScope = DEFAULT_VARIABLES,
-  angleUnit: AngleUnit = 'RAD'
+  angleUnit: AngleUnit = 'RAD',
+  secondOp?: '=' | '!=' | '>' | '<' | '>=' | '<=',
+  thirdExpr?: string
 ): { verdict: boolean; leftVal: string; rightVal: string } {
+  const comparePair = (
+    a: number,
+    op: '=' | '!=' | '>' | '<' | '>=' | '<=',
+    b: number
+  ): boolean => {
+    const eps = 1e-10;
+    switch (op) {
+      case '=':
+        return Math.abs(a - b) <= eps;
+      case '!=':
+        return Math.abs(a - b) > eps;
+      case '>':
+        return a > b + eps;
+      case '<':
+        return a < b - eps;
+      case '>=':
+        return a >= b - eps;
+      case '<=':
+        return a <= b + eps;
+    }
+  };
+
   const l = evaluateNumeric(leftExpr, variables, angleUnit);
   const r = evaluateNumeric(rightExpr, variables, angleUnit);
-  const eps = 1e-10;
-  let verdict = false;
-  switch (operator) {
-    case '=':
-      verdict = Math.abs(l - r) <= eps;
-      break;
-    case '!=':
-      verdict = Math.abs(l - r) > eps;
-      break;
-    case '>':
-      verdict = l > r + eps;
-      break;
-    case '<':
-      verdict = l < r - eps;
-      break;
-    case '>=':
-      verdict = l >= r - eps;
-      break;
-    case '<=':
-      verdict = l <= r + eps;
-      break;
+  let verdict = comparePair(l, operator, r);
+
+  if (secondOp && thirdExpr && thirdExpr.trim()) {
+    const t = evaluateNumeric(thirdExpr, variables, angleUnit);
+    verdict = verdict && comparePair(r, secondOp, t);
+    return {
+      verdict,
+      leftVal: `${formatNumber(l)} ${operator} ${formatNumber(r)}`,
+      rightVal: formatNumber(t),
+    };
   }
+
   return {
     verdict,
     leftVal: formatNumber(l),
