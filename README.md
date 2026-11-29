@@ -3,12 +3,13 @@
 </p>
 
 <p align="center">
+  <a href="https://scicalc-trainer.minhan6099.workers.dev"><img src="https://img.shields.io/badge/Live%20Demo-Cloudflare%20Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Live Demo on Cloudflare Workers" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Stack-React%2018%20%C2%B7%20TypeScript%20%C2%B7%20Vite%20%C2%B7%20KaTeX-181c22?style=flat-square" alt="Tech Stack" />
   <img src="https://img.shields.io/badge/Calculator-13%20Modes%20Clean--Room-e85d2a?style=flat-square" alt="13 Modes" />
   <img src="https://img.shields.io/badge/Guided%20Problems-26%20(VI%2FEN)-2563eb?style=flat-square" alt="26 Guided Problems" />
   <img src="https://img.shields.io/badge/Trick%20Vault-132%20(49%20VDC%20%C2%B7%2040%20Uni)-dc2626?style=flat-square" alt="132 Tricks" />
-  <img src="https://img.shields.io/badge/Vitest-58%2F58%20Passing-16a34a?style=flat-square" alt="58/58 Tests Passing" />
+  <img src="https://img.shields.io/badge/Vitest-81%2F81%20Passing-16a34a?style=flat-square" alt="81/81 Tests Passing" />
 </p>
 
 <br />
@@ -123,10 +124,11 @@ npm test
 npm run build && npm run check:bundle
 ```
 
-### Triển khai Production (Khuyến nghị: Cloudflare Pages)
-Dự án đã chuẩn hóa sẵn [public/_headers](./public/_headers) (CSP chặt + cache bất biến `/assets/*`), [public/_redirects](./public/_redirects) (SPA fallback) và `base: '/'` trong [vite.config.ts](./vite.config.ts):
-1. Kết nối repository GitHub với **Cloudflare Pages** (Build command: `npm run build`, Output directory: `dist`, Node version: `22`).
-2. Xem chi tiết so sánh Vercel vs Cloudflare Pages & tiêu chuẩn kỹ thuật tại [docs/PRODUCTION_STANDARDS.md](./docs/PRODUCTION_STANDARDS.md).
+### Triển khai Production (Cloudflare Workers Static Assets)
+- **Live Demo:** https://scicalc-trainer.minhan6099.workers.dev
+- Dự án đã chuẩn hóa sẵn [cloudflare.config.ts](./cloudflare.config.ts) (`notFoundHandling: "single-page-application"`), [public/_headers](./public/_headers) (CSP chặt + cache bất biến `/assets/*`) và `@cloudflare/vite-plugin` trong [vite.config.ts](./vite.config.ts):
+1. Đăng nhập Cloudflare CLI (`npx cf auth login`) và chạy `npm run deploy` (`cf deploy`).
+2. Hoặc kết nối trực tiếp repository GitHub với **Cloudflare Workers & Pages** (Build command: `npm run build`, Node version: `22`).
 3. *(Tùy chọn)* Vẫn giữ [.github/workflows/deploy.yml](./.github/workflows/deploy.yml) chạy tay (`workflow_dispatch`) cho GitHub Pages mirror.
 
 ---

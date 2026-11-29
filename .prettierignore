@@ -3,7 +3,6 @@ node_modules/
 coverage/
 package-lock.json
 public/_headers
-public/_redirects
 docs/logo-banner.svg
 public/favicon.svg
 public/logo.svg
