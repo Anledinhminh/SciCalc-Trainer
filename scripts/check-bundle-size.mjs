@@ -2,7 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-const DIST_ASSETS = path.resolve(process.cwd(), 'dist', 'assets');
+const CANDIDATE_ASSET_DIRS = [
+  path.resolve(process.cwd(), '.cloudflare', 'output', 'v1', 'workers', 'default', 'assets', 'assets'),
+  path.resolve(process.cwd(), 'dist', 'assets'),
+];
+
+const DIST_ASSETS = CANDIDATE_ASSET_DIRS.find((dir) => fs.existsSync(dir)) ?? CANDIDATE_ASSET_DIRS[1];
 
 // Gzip budgets in KiB
 const BUDGETS = [
