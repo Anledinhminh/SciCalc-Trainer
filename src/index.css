@@ -48,6 +48,11 @@
     --stage-glow: radial-gradient(circle at 50% 38%, rgba(212, 69, 23, 0.06), transparent 68%);
   }
 
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     font-family: var(--font-sans);
     background-color: var(--bg-app);
@@ -181,7 +186,15 @@ html.light .hw-body {
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 55ms ease, box-shadow 55ms ease, filter 90ms ease;
+}
+
+.hw-dpad button,
+.mobile-tab-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .hw-key-pill {

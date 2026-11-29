@@ -4,7 +4,7 @@ import { vi } from '../../i18n/vi';
 import { en } from '../../i18n/en';
 import { ShieldCheck, X } from 'lucide-react';
 
-const OSS_LIBS = ['mathjs', 'fraction.js', 'jstat', 'katex', 'zustand', 'lucide-react'];
+const OSS_LIBS = ['decimal.js', 'fraction.js', 'jstat', 'katex', 'zustand', 'lucide-react'];
 
 export const LegalFooter: React.FC = () => {
   const { locale, legalModalOpen, setLegalModalOpen } = useTrainerStore();

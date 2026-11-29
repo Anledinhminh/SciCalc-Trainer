@@ -1,8 +1,31 @@
 {
   "name": "scicalc-trainer",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Open-source clean-room scientific calculator simulator & interactive step-by-step math trainer (High School & University, VI/EN).",
+  "license": "MIT",
+  "homepage": "https://scicalc-trainer.minhan6099.workers.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Anledinhminh/SciCalc-Trainer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Anledinhminh/SciCalc-Trainer/issues"
+  },
+  "keywords": [
+    "scientific-calculator",
+    "calculator-simulator",
+    "math-education",
+    "stem-education",
+    "katex",
+    "decimal-js",
+    "typescript",
+    "react",
+    "vite",
+    "pwa",
+    "cloudflare-workers",
+    "clean-room"
+  ],
   "type": "module",
   "engines": {
     "node": ">=20.19.0",
@@ -29,7 +52,6 @@
     "jstat": "^1.9.6",
     "katex": "^0.16.11",
     "lucide-react": "^0.469.0",
-    "mathjs": "^14.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "zustand": "^5.0.2"

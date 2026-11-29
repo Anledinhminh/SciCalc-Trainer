@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { BookOpen, Calculator as CalcIcon, Eye, Flame, RefreshCw } from 'lucide-react';
 import { PROBLEMS } from './data/problems';
 import { useCalculatorStore } from './store/calculatorStore';
 import { useTrainerStore } from './store/trainerStore';
@@ -12,6 +13,7 @@ import { WalkthroughPanel } from './components/walkthrough/WalkthroughPanel';
 import { KEY_LABELS } from './components/walkthrough/keyLabels';
 import { KeystrokeRecorderBar } from './components/recorder/KeystrokeRecorderBar';
 import { parseRecipeFromHash, recipeToMathProblemJson } from './utils/recipeCodec';
+import { SW_UPDATE_EVENT, applyServiceWorkerUpdate } from './utils/registerSW';
 
 const TrickVault = lazy(() =>
   import('./components/tricks/TrickVault').then((m) => ({ default: m.TrickVault }))
@@ -31,7 +33,8 @@ export function App() {
   const trainer = useTrainerStore();
   const dict = trainer.locale === 'vi' ? vi : en;
 
-  const [mobileTab, setMobileTab] = useState<'problem' | 'calculator'>('problem');
+  const [mobileTab, setMobileTab] = useState<'calculator' | 'problem' | 'visual' | 'tricks'>('calculator');
+  const [swUpdateAvailable, setSwUpdateAvailable] = useState(false);
   const [autoPressedKey, setAutoPressedKey] = useState<KeyId | null>(null);
   const [wrongKeyNotice, setWrongKeyNotice] = useState<string | null>(null);
   const autoTimerRef = useRef<number | null>(null);
@@ -66,6 +69,21 @@ export function App() {
       metaTheme.setAttribute('content', trainer.theme === 'dark' ? '#0d0f12' : '#f5f2ea');
     }
   }, [trainer.theme, trainer.locale]);
+
+  useEffect(() => {
+    const onSwUpdate = () => setSwUpdateAvailable(true);
+    window.addEventListener(SW_UPDATE_EVENT, onSwUpdate);
+    return () => window.removeEventListener(SW_UPDATE_EVENT, onSwUpdate);
+  }, []);
+
+  const handleSelectMobileTab = useCallback((tab: 'calculator' | 'problem' | 'visual' | 'tricks') => {
+    setMobileTab(tab);
+    if (tab === 'problem') {
+      useTrainerStore.getState().setActiveView('guided');
+    } else if (tab === 'tricks') {
+      useTrainerStore.getState().setActiveView('tricks');
+    }
+  }, []);
 
   const stopAutoPlay = useCallback(() => {
     if (autoTimerRef.current !== null) {
@@ -263,97 +281,63 @@ export function App() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col overflow-x-clip">
       <Header />
 
-      {/* Mobile Tab Switcher (in Guided & Trick Vault views) */}
-      {trainer.activeView !== 'sandbox' && (
-        <div
-          className="lg:hidden sticky top-13 z-20 px-4 py-2 border-b"
-          style={{ backgroundColor: 'var(--bg-app)', borderColor: 'var(--border-hairline)' }}
-        >
-          <div
-            className="grid grid-cols-2 gap-1 p-0.5 rounded-md border"
-            style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-hairline)' }}
-          >
-            <button
-              type="button"
-              onClick={() => setMobileTab('problem')}
-              className="py-1.5 rounded-[4px] text-xs font-semibold cursor-pointer transition"
-              style={
-                mobileTab === 'problem'
-                  ? { backgroundColor: 'var(--text-primary)', color: 'var(--bg-app)' }
-                  : { color: 'var(--text-secondary)' }
-              }
-            >
-              {trainer.activeView === 'tricks' ? dict.tabs.tricks : dict.tabs.problem}
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileTab('calculator')}
-              className="py-1.5 rounded-[4px] text-xs font-semibold cursor-pointer transition"
-              style={
-                mobileTab === 'calculator'
-                  ? { backgroundColor: 'var(--text-primary)', color: 'var(--bg-app)' }
-                  : { color: 'var(--text-secondary)' }
-              }
-            >
-              {dict.tabs.calculator}
-            </button>
-          </div>
-        </div>
-      )}
-
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-5">
+      <main className="flex-1 max-w-[1360px] w-full mx-auto px-2.5 sm:px-5 pb-20 lg:pb-0">
         {trainer.activeView === 'sandbox' ? (
           <div
-            className="drafting-stage py-6 px-4 sm:px-6 min-h-[calc(100vh-8rem)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-start rounded-xl my-4 border"
+            className="drafting-stage py-4 sm:py-6 px-2.5 sm:px-6 min-h-[calc(100vh-8rem)] grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start rounded-xl my-3 sm:my-4 border"
             style={{ borderColor: 'var(--border-hairline)' }}
           >
-            <div className="lg:col-span-5 flex justify-center">
+            <div className={`lg:col-span-5 flex justify-center ${mobileTab === 'visual' ? 'hidden lg:flex' : 'flex'}`}>
               <Calculator
                 onUserKeyPress={handleUserKeyPress}
                 externalPressedKeyId={autoPressedKey}
               />
             </div>
             <div className="lg:col-span-7 space-y-4">
-              <Suspense
-                fallback={
-                  <div
-                    className="rounded-lg border p-4 text-xs font-mono-tech opacity-60"
-                    style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
-                  >
-                    Loading Visual Inspector...
-                  </div>
-                }
-              >
-                <VisualMathInspector defaultOpen />
-              </Suspense>
-              <KeystrokeRecorderBar
-                isRecording={isRecording}
-                recordedKeys={recordedKeys}
-                recipeTitle={recipeTitle}
-                recipeNote={recipeNote}
-                isReplaying={isRecorderReplaying}
-                onToggleRecord={handleToggleRecord}
-                onTitleChange={setRecipeTitle}
-                onNoteChange={setRecipeNote}
-                onUndoKey={() => setRecordedKeys((prev) => prev.slice(0, -1))}
-                onClearKeys={() => {
-                  stopRecorderReplay();
-                  setRecordedKeys([]);
-                }}
-                onReplay={handleReplayRecorded}
-                onStopReplay={stopRecorderReplay}
-              />
+              <div className={mobileTab === 'visual' ? 'block' : 'hidden lg:block'}>
+                <Suspense
+                  fallback={
+                    <div
+                      className="rounded-lg border p-4 text-xs font-mono-tech opacity-60"
+                      style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
+                    >
+                      Loading Visual Inspector...
+                    </div>
+                  }
+                >
+                  <VisualMathInspector defaultOpen />
+                </Suspense>
+              </div>
+              <div className={mobileTab === 'calculator' ? 'block' : 'hidden lg:block'}>
+                <KeystrokeRecorderBar
+                  isRecording={isRecording}
+                  recordedKeys={recordedKeys}
+                  recipeTitle={recipeTitle}
+                  recipeNote={recipeNote}
+                  isReplaying={isRecorderReplaying}
+                  onToggleRecord={handleToggleRecord}
+                  onTitleChange={setRecipeTitle}
+                  onNoteChange={setRecipeNote}
+                  onUndoKey={() => setRecordedKeys((prev) => prev.slice(0, -1))}
+                  onClearKeys={() => {
+                    stopRecorderReplay();
+                    setRecordedKeys([]);
+                  }}
+                  onReplay={handleReplayRecorded}
+                  onStopReplay={stopRecorderReplay}
+                />
+              </div>
             </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
             {/* Left Column: Open Swiss Editorial Exam Monograph or Trick Vault */}
             <div
-              className={`lg:col-span-7 py-5 lg:pr-9 lg:border-r ${
-                mobileTab === 'calculator' ? 'hidden lg:block' : 'block'
+              className={`lg:col-span-7 py-4 sm:py-5 lg:pr-9 lg:border-r ${
+                mobileTab === 'problem' || mobileTab === 'tricks' ? 'block' : 'hidden lg:block'
               }`}
               style={{ borderColor: 'var(--border-hairline)' }}
             >
@@ -383,8 +367,8 @@ export function App() {
 
             {/* Right Column: Architectural Drafting Stage with Sticky Handheld SC-X1 + Visual Inspector */}
             <div
-              className={`lg:col-span-5 drafting-stage relative py-5 lg:pl-8 ${
-                mobileTab === 'problem' ? 'hidden lg:block' : 'block'
+              className={`lg:col-span-5 drafting-stage relative py-4 sm:py-5 lg:pl-8 ${
+                mobileTab === 'calculator' || mobileTab === 'visual' ? 'block' : 'hidden lg:block'
               }`}
             >
               {/* Subtle Architectural Registration Marks */}
@@ -392,38 +376,141 @@ export function App() {
               <span className="hidden lg:block absolute top-3 right-3 font-mono-tech text-[10px] opacity-25 select-none" aria-hidden="true">+</span>
 
               <div className="lg:sticky lg:top-[4.25rem] space-y-3 max-w-[380px] mx-auto">
-                <Calculator
-                  highlightedKeyId={highlightedKeyId}
-                  onUserKeyPress={handleUserKeyPress}
-                  externalPressedKeyId={autoPressedKey}
-                />
-                <Suspense fallback={null}>
-                  <VisualMathInspector defaultOpen={false} compact />
-                </Suspense>
-                <KeystrokeRecorderBar
-                  isRecording={isRecording}
-                  recordedKeys={recordedKeys}
-                  recipeTitle={recipeTitle}
-                  recipeNote={recipeNote}
-                  isReplaying={isRecorderReplaying}
-                  onToggleRecord={handleToggleRecord}
-                  onTitleChange={setRecipeTitle}
-                  onNoteChange={setRecipeNote}
-                  onUndoKey={() => setRecordedKeys((prev) => prev.slice(0, -1))}
-                  onClearKeys={() => {
-                    stopRecorderReplay();
-                    setRecordedKeys([]);
-                  }}
-                  onReplay={handleReplayRecorded}
-                  onStopReplay={stopRecorderReplay}
-                />
+                <div className={mobileTab === 'visual' ? 'hidden lg:block' : 'block'}>
+                  <Calculator
+                    highlightedKeyId={highlightedKeyId}
+                    onUserKeyPress={handleUserKeyPress}
+                    externalPressedKeyId={autoPressedKey}
+                  />
+                </div>
+                {/* Dedicated full-open Visual Inspector when user taps Mobile "Trực quan" tab */}
+                {mobileTab === 'visual' && (
+                  <div className="lg:hidden">
+                    <Suspense
+                      fallback={
+                        <div
+                          className="rounded-lg border p-4 text-xs font-mono-tech opacity-60"
+                          style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
+                        >
+                          Loading Visual Inspector...
+                        </div>
+                      }
+                    >
+                      <VisualMathInspector defaultOpen />
+                    </Suspense>
+                  </div>
+                )}
+                {/* Desktop collapsible compact Visual Inspector */}
+                <div className="hidden lg:block">
+                  <Suspense fallback={null}>
+                    <VisualMathInspector defaultOpen={false} compact />
+                  </Suspense>
+                </div>
+                <div className={mobileTab === 'visual' ? 'hidden lg:block' : 'block'}>
+                  <KeystrokeRecorderBar
+                    isRecording={isRecording}
+                    recordedKeys={recordedKeys}
+                    recipeTitle={recipeTitle}
+                    recipeNote={recipeNote}
+                    isReplaying={isRecorderReplaying}
+                    onToggleRecord={handleToggleRecord}
+                    onTitleChange={setRecipeTitle}
+                    onNoteChange={setRecipeNote}
+                    onUndoKey={() => setRecordedKeys((prev) => prev.slice(0, -1))}
+                    onClearKeys={() => {
+                      stopRecorderReplay();
+                      setRecordedKeys([]);
+                    }}
+                    onReplay={handleReplayRecorded}
+                    onStopReplay={stopRecorderReplay}
+                  />
+                </div>
               </div>
             </div>
           </div>
         )}
       </main>
 
-      <LegalFooter />
+      <div className="pb-16 lg:pb-0">
+        <LegalFooter />
+      </div>
+
+      {/* PWA Update Available Toast */}
+      {swUpdateAvailable && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-16 lg:bottom-4 right-3 left-3 sm:left-auto sm:max-w-sm z-40 rounded-lg border px-3 py-2 shadow-xl flex items-center justify-between gap-2 text-xs font-medium"
+          style={{
+            backgroundColor: 'var(--bg-elevated)',
+            borderColor: 'var(--accent-border)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <span className="inline-flex items-center gap-1.5 min-w-0">
+            <RefreshCw className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--accent)' }} aria-hidden="true" />
+            <span className="truncate">{dict.pwa.updateReady}</span>
+          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSwUpdateAvailable(false)}
+              className="px-2 py-1 rounded text-[11px] opacity-70 hover:opacity-100 cursor-pointer"
+            >
+              {dict.pwa.dismiss}
+            </button>
+            <button
+              type="button"
+              onClick={applyServiceWorkerUpdate}
+              className="px-2.5 py-1 rounded text-[11px] font-semibold text-white cursor-pointer"
+              style={{ backgroundColor: 'var(--accent)' }}
+            >
+              {dict.pwa.reloadNow}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Sticky 4-Tab Bottom Navigation Bar (< 1024px) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md pb-[env(safe-area-inset-bottom)]"
+        style={{
+          backgroundColor:
+            trainer.theme === 'dark' ? 'rgba(13, 15, 18, 0.95)' : 'rgba(245, 242, 234, 0.96)',
+          borderColor: 'var(--border-hairline)',
+        }}
+      >
+        <div className="grid grid-cols-4 max-w-lg mx-auto">
+          {(
+            [
+              ['calculator', dict.tabs.calculator, CalcIcon],
+              ['problem', dict.tabs.problemShort, BookOpen],
+              ['visual', dict.tabs.visual, Eye],
+              ['tricks', dict.tabs.tricksShort, Flame],
+            ] as const
+          ).map(([id, label, Icon]) => {
+            const active = mobileTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => handleSelectMobileTab(id)}
+                aria-current={active ? 'page' : undefined}
+                className="mobile-tab-btn min-h-[52px] flex flex-col items-center justify-center gap-0.5 px-1 py-1.5 cursor-pointer transition-colors"
+                style={{
+                  color: active ? 'var(--accent)' : 'var(--text-secondary)',
+                }}
+              >
+                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="text-[10.5px] font-semibold leading-tight truncate max-w-full">
+                  {label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }

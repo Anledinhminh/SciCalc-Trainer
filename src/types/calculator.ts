@@ -59,15 +59,6 @@ export interface TableRow {
   gx?: number | null;
 }
 
-export interface TableConfig {
-  fxExpr: string;
-  gxExpr: string;
-  start: number;
-  end: number;
-  step: number;
-  rows: TableRow[];
-}
-
 export type EqnSubMode =
   | 'SIMUL_2'
   | 'SIMUL_3'
@@ -76,23 +67,7 @@ export type EqnSubMode =
   | 'POLY_3'
   | 'POLY_4';
 
-export interface EqnState {
-  subMode: EqnSubMode;
-  coefficients: number[];
-  results: string[];
-  extrema?: string[];
-  error?: string;
-}
-
 export type IneqOperator = '>' | '<' | '>=' | '<=';
-
-export interface IneqState {
-  degree: 2 | 3 | 4;
-  operator: IneqOperator;
-  coefficients: number[];
-  solutionText: string;
-  solutionLatex: string;
-}
 
 export interface MatrixData {
   rows: number;
@@ -165,31 +140,6 @@ export type DistType =
   | 'POISSON_CD'
   | 'STUDENT_T_CD'
   | 'STUDENT_T_INV';
-
-export interface DistState {
-  distType: DistType;
-  params: Record<string, number>;
-  result: number | null;
-  error?: string;
-}
-
-export interface RatioState {
-  unknownPosition: 'C' | 'X'; // A:B = X:D  or  A:B = C:X
-  a: number;
-  b: number;
-  cOrD: number;
-  result: string | null;
-}
-
-export interface VerifyState {
-  leftExpr: string;
-  operator: '=' | '!=' | '>' | '<' | '>=' | '<=';
-  rightExpr: string;
-  verdict: boolean | null;
-  leftVal?: string;
-  rightVal?: string;
-  error?: string;
-}
 
 export interface HistoryEntry {
   id: string;

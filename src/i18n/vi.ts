@@ -95,8 +95,16 @@ export const vi = {
   },
   tabs: {
     problem: 'Đề & Hướng dẫn',
+    problemShort: 'Đề & HD',
     tricks: 'Kho Trick Lỏ',
+    tricksShort: 'Trick Vault',
     calculator: 'Máy tính',
+    visual: 'Trực quan',
+  },
+  pwa: {
+    updateReady: 'Đã có bản cập nhật SC-X1 mới',
+    reloadNow: 'Tải lại',
+    dismiss: 'Để sau',
   },
   tricks: {
     kicker: 'CẨM NANG BẤM MÁY GIẢI NHANH THPT & ĐẠI HỌC',

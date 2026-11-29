@@ -16,7 +16,7 @@ export const Header: React.FC = () => {
         borderColor: 'var(--border-hairline)',
       }}
     >
-      <div className="max-w-[1360px] mx-auto px-5 h-13 flex items-center justify-between gap-4">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-5 h-13 flex items-center justify-between gap-2 sm:gap-4">
         {/* Swiss Editorial Wordmark + Clean-Room Instrument Logo */}
         <div className="flex items-center gap-2.5 min-w-0">
           <svg
@@ -62,9 +62,9 @@ export const Header: React.FC = () => {
 
         {/* Clean Minimal Instrument Controls */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* Guided vs Trick Vault vs Sandbox Segmented Control */}
+          {/* Guided vs Trick Vault vs Sandbox Segmented Control (Desktop; mobile uses 4-tab bottom bar) */}
           <div
-            className="inline-flex border p-0.5 rounded-md text-[11.5px]"
+            className="hidden lg:inline-flex border p-0.5 rounded-md text-[11.5px]"
             style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
           >
             <button

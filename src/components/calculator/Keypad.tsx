@@ -131,7 +131,7 @@ export const Keypad: React.FC<KeypadProps> = ({
           data-key-id={id}
           aria-label={topLabel}
           onClick={() => onKeyPress(id)}
-          className={`hw-key hw-key-pill w-full h-[18px] text-[8px] font-mono-tech font-bold ${
+          className={`hw-key hw-key-pill w-full h-[22px] sm:h-[18px] text-[8px] font-mono-tech font-bold ${
             isGuided ? 'keycap-guided' : ''
           } ${isPressed ? 'keycap-pressed' : ''}`}
         />
@@ -144,12 +144,12 @@ export const Keypad: React.FC<KeypadProps> = ({
     const isPressed = activePressedPhysical === k.id;
     const kindClass =
       k.styleKind === 'num'
-        ? 'hw-key-num h-[32px] text-[15px] font-bold'
+        ? 'hw-key-num h-[38px] sm:h-[32px] text-[15px] font-bold'
         : k.styleKind === 'op'
-        ? 'hw-key-op h-[32px] text-[16px] font-bold'
+        ? 'hw-key-op h-[38px] sm:h-[32px] text-[16px] font-bold'
         : k.styleKind === 'accent'
-        ? 'hw-key-accent h-[32px] text-[12px] font-extrabold tracking-wide'
-        : 'hw-key-sci h-[24px] text-[10.5px] font-semibold';
+        ? 'hw-key-accent h-[38px] sm:h-[32px] text-[12px] font-extrabold tracking-wide'
+        : 'hw-key-sci h-[28px] sm:h-[24px] text-[10.5px] font-semibold';
 
     return (
       <div key={k.id} className="flex flex-col items-stretch">
@@ -215,11 +215,11 @@ export const Keypad: React.FC<KeypadProps> = ({
 
         {/* Center Metallic Silver Circular D-Pad (Cols 3-4) */}
         <div className="col-span-2 flex items-center justify-center pt-1">
-          <div className="hw-dpad relative w-[84px] h-[72px] rounded-[42px/36px] flex items-center justify-center">
-            {renderDpadDir('KEY_UP', '▲', 'Up', 'top-0.5 left-1/2 -translate-x-1/2 w-8 h-6')}
-            {renderDpadDir('KEY_DOWN', '▼', 'Down', 'bottom-0.5 left-1/2 -translate-x-1/2 w-8 h-6')}
-            {renderDpadDir('KEY_LEFT', '◄', 'Left', 'left-0.5 top-1/2 -translate-y-1/2 w-6 h-8')}
-            {renderDpadDir('KEY_RIGHT', '►', 'Right', 'right-0.5 top-1/2 -translate-y-1/2 w-6 h-8')}
+          <div className="hw-dpad relative w-[88px] h-[76px] sm:w-[84px] sm:h-[72px] rounded-[44px/38px] flex items-center justify-center">
+            {renderDpadDir('KEY_UP', '▲', 'Up', 'top-0.5 left-1/2 -translate-x-1/2 w-9 h-7 sm:w-8 sm:h-6')}
+            {renderDpadDir('KEY_DOWN', '▼', 'Down', 'bottom-0.5 left-1/2 -translate-x-1/2 w-9 h-7 sm:w-8 sm:h-6')}
+            {renderDpadDir('KEY_LEFT', '◄', 'Left', 'left-0.5 top-1/2 -translate-y-1/2 w-7 h-9 sm:w-6 sm:h-8')}
+            {renderDpadDir('KEY_RIGHT', '►', 'Right', 'right-0.5 top-1/2 -translate-y-1/2 w-7 h-9 sm:w-6 sm:h-8')}
             <div
               className="w-5 h-5 rounded-full border border-[#848c99] pointer-events-none"
               style={{

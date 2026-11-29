@@ -97,8 +97,16 @@ export const en: I18nDict = {
   },
   tabs: {
     problem: 'Problem & Steps',
+    problemShort: 'Steps',
     tricks: 'Trick Vault',
+    tricksShort: 'Tricks',
     calculator: 'Calculator',
+    visual: 'Visual',
+  },
+  pwa: {
+    updateReady: 'New SC-X1 update available',
+    reloadNow: 'Reload',
+    dismiss: 'Later',
   },
   tricks: {
     kicker: 'HIGH SCHOOL & UNIVERSITY FAST-SOLVE COMPENDIUM',

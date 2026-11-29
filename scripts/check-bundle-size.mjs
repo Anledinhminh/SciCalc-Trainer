@@ -14,7 +14,7 @@ const BUDGETS = [
   { prefix: 'index-', ext: '.js', maxGzipKiB: 120 },
   { prefix: 'vendor-react-', ext: '.js', maxGzipKiB: 65 },
   { prefix: 'vendor-katex-', ext: '.js', maxGzipKiB: 90 },
-  { prefix: 'vendor-math-', ext: '.js', maxGzipKiB: 225 },
+  { prefix: 'vendor-math-', ext: '.js', maxGzipKiB: 45 },
   { prefix: 'vendor-dist-', ext: '.js', maxGzipKiB: 35 },
   { prefix: 'index-', ext: '.css', maxGzipKiB: 25 },
 ];
