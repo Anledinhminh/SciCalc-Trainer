@@ -18,10 +18,10 @@
     "en": "Find the horizontal and vertical asymptotes of $y = \\dfrac{2x - 1}{x - 3}$:"
   },
   "options": [
-    { "label": "A", "latex": "y = 2 \\text{ và } x = 3" },
-    { "label": "B", "latex": "y = 3 \\text{ và } x = 2" },
-    { "label": "C", "latex": "y = -2 \\text{ và } x = 3" },
-    { "label": "D", "latex": "y = 2 \\text{ và } x = -3" }
+    { "label": "A", "latex": "y = 2,\\; x = 3" },
+    { "label": "B", "latex": "y = 3,\\; x = 2" },
+    { "label": "C", "latex": "y = -2,\\; x = 3" },
+    { "label": "D", "latex": "y = 2,\\; x = -3" }
   ],
   "correctOption": "A",
   "trickSummary": {

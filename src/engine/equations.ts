@@ -40,12 +40,12 @@ export function solveLinearSystem(matrix: number[][], rhs: number[]): LinearSyst
   for (let r = 0; r < n; r++) {
     const allZero = aug[r].slice(0, n).every((v) => Math.abs(v) < 1e-10);
     if (allZero && Math.abs(aug[r][n]) > 1e-10) {
-      return { status: 'none', latexLines: ['\\text{No Solution (Vô nghiệm)}'] };
+      return { status: 'none', latexLines: ['\\text{No Solution}'] };
     }
   }
 
   if (pivotRow < n) {
-    return { status: 'infinite', latexLines: ['\\text{Infinite Solutions (Vô số nghiệm)}'] };
+    return { status: 'infinite', latexLines: ['\\text{Infinite Solutions}'] };
   }
 
   const values = aug.map((row) => cleanZero(row[n]));

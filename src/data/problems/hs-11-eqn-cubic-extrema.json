@@ -18,10 +18,10 @@
     "en": "For $y = x^3 - 3x + 2$, find the coordinates of the local maximum and local minimum points:"
   },
   "options": [
-    { "label": "A", "latex": "(-1;\\; 4) \\text{ và } (1;\\; 0)" },
-    { "label": "B", "latex": "(1;\\; 0) \\text{ và } (-1;\\; 4)" },
-    { "label": "C", "latex": "(-1;\\; 0) \\text{ và } (1;\\; 4)" },
-    { "label": "D", "latex": "(0;\\; 2) \\text{ và } (1;\\; 0)" }
+    { "label": "A", "latex": "(-1;\\; 4),\\; (1;\\; 0)" },
+    { "label": "B", "latex": "(1;\\; 0),\\; (-1;\\; 4)" },
+    { "label": "C", "latex": "(-1;\\; 0),\\; (1;\\; 4)" },
+    { "label": "D", "latex": "(0;\\; 2),\\; (1;\\; 0)" }
   ],
   "correctOption": "A",
   "trickSummary": {

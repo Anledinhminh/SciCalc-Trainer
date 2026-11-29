@@ -72,7 +72,7 @@ function MetricStrip({ metrics }: { metrics: SceneMetric[] }) {
   );
 }
 
-const CurveSvg: React.FC<{ scene: CurveScene }> = ({ scene }) => {
+const CurveSvg: React.FC<{ scene: CurveScene; locale: 'vi' | 'en' }> = ({ scene, locale }) => {
   const [xMin, xMax] = scene.xRange;
   const [yMin, yMax] = scene.yRange;
   const sx = (x: number) => PAD.left + ((x - xMin) / Math.max(1e-9, xMax - xMin)) * PLOT_W;
@@ -252,7 +252,7 @@ const CurveSvg: React.FC<{ scene: CurveScene }> = ({ scene }) => {
           style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-app)' }}
         >
           <div className="font-mono-tech text-[9.5px] uppercase tracking-wider mb-1.5" style={{ color: 'var(--text-muted)' }}>
-            Sign Chart / Trục xét dấu
+            {locale === 'vi' ? 'Trục xét dấu' : 'Sign Chart'}
           </div>
           <div className="flex items-center w-full">
             {scene.signChart.intervals.map((iv, idx) => (
@@ -422,7 +422,7 @@ const ArgandSvg: React.FC<{ scene: ArgandScene }> = ({ scene }) => {
   );
 };
 
-const VectorsSvg: React.FC<{ scene: VectorsScene }> = ({ scene }) => {
+const VectorsSvg: React.FC<{ scene: VectorsScene; locale: 'vi' | 'en' }> = ({ scene, locale }) => {
   const [azimDeg, setAzimDeg] = useState(35);
   const cx = W / 2;
   const cy = H / 2 + (scene.dim === 3 ? 14 : 0);
@@ -494,7 +494,7 @@ const VectorsSvg: React.FC<{ scene: VectorsScene }> = ({ scene }) => {
             max={360}
             value={azimDeg}
             onChange={(e) => setAzimDeg(Number(e.target.value))}
-            aria-label="Rotate 3D view"
+            aria-label={locale === 'vi' ? 'Xoay góc nhìn 3D' : 'Rotate 3D view'}
             className="flex-1 accent-[#e85d2a] cursor-pointer"
           />
           <span>{azimDeg}°</span>
@@ -702,10 +702,10 @@ export const VisualMathInspector: React.FC<VisualMathInspectorProps> = ({
             )}
           </div>
 
-          {scene.kind === 'curve' && <CurveSvg scene={scene} />}
+          {scene.kind === 'curve' && <CurveSvg scene={scene} locale={locale} />}
           {scene.kind === 'bars' && <BarsSvg scene={scene} />}
           {scene.kind === 'argand' && <ArgandSvg scene={scene} />}
-          {scene.kind === 'vectors' && <VectorsSvg scene={scene} />}
+          {scene.kind === 'vectors' && <VectorsSvg scene={scene} locale={locale} />}
           {scene.kind === 'transform2d' && <Transform2DSvg scene={scene} />}
           {scene.kind === 'heatmap' && <HeatmapView scene={scene} />}
           {scene.kind === 'bitstrip' && <BitStripView scene={scene} />}

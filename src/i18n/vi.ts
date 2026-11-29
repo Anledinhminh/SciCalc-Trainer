@@ -97,7 +97,7 @@ export const vi = {
     problem: 'Đề & Hướng dẫn',
     problemShort: 'Đề & HD',
     tricks: 'Kho Trick Lỏ',
-    tricksShort: 'Trick Vault',
+    tricksShort: 'Kho Trick',
     calculator: 'Máy tính',
     visual: 'Trực quan',
   },

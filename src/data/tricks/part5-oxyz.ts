@@ -17,7 +17,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Tìm véc-tơ pháp tuyến mặt phẳng qua 3 điểm $A, B, C$ hoặc diện tích $S_{\\triangle ABC} = \\frac{1}{2}|[\\vec{AB},\\vec{AC}]|$.',
       en: 'Compute plane normal vectors and triangle area via 3D cross products.',
     },
-    magicNumbers: ['VctA × VctB', 'S = 0.5 · Abs(VctAns)'],
+    magicNumbers: {
+      vi: ['VctA × VctB', 'S = 0.5 · Abs(VctAns)'],
+      en: ['VctA × VctB', 'S = 0.5 · Abs(VctAns)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_5', 'KEY_1', 'KEY_3', 'KEY_AC', 'KEY_OPTN', 'KEY_3', 'KEY_MUL', 'KEY_OPTN', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 5 (VECTOR)` tạo `VctA` (3D), `OPTN → 1` tạo `VctB` (3D), bấm `AC` sang màn hình tính rồi gõ `VctA × VctB =` (kết quả lưu vào `VctAns`). Bấm tiếp `0.5 * Abs(VctAns)` ra ngay diện tích tam giác!',
@@ -45,7 +48,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Tính $d(d_1, d_2)$ với $d_1$ qua $M$, VTCP $\\vec{u}_1$ và $d_2$ qua $N$, VTCP $\\vec{u}_2$.',
       en: 'Compute distance between two skew lines in 3D space.',
     },
-    magicNumbers: ['VctA = u₁, VctB = u₂, VctC = MN', 'd = |(VctA×VctB)·VctC| / |VctA×VctB|'],
+    magicNumbers: {
+      vi: ['VctA = u₁, VctB = u₂, VctC = MN', 'd = |(VctA×VctB)·VctC| / |VctA×VctB|'],
+      en: ['VctA = u₁, VctB = u₂, VctC = MN', 'd = |(VctA×VctB)·VctC| / |VctA×VctB|'],
+    },
     keySequence: ['KEY_MODE', 'KEY_5', 'KEY_AC', 'KEY_OPTN', 'KEY_3', 'KEY_MUL', 'KEY_OPTN', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Lưu `VctA` = $\\vec{u}_1$, `VctB` = $\\vec{u}_2$, `VctC` = $\\vec{MN}$. Bấm `VctA × VctB =` (lưu tự động vào `VctAns`). Bấm `Abs(VctAns · VctC) / Abs(VctAns)` — ra ngay khoảng cách chuẩn không bao giờ sai dấu!',
@@ -73,7 +79,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Tính $d(M, \\Delta)$ với $\\Delta$ đi qua $A$ và có VTCP $\\vec{u}$.',
       en: 'Compute distance from point $M$ to 3D line $\\Delta(A, \\vec{u})$.',
     },
-    magicNumbers: ['VctA = AM, VctB = u', 'd = Abs(VctA × VctB) / Abs(VctB)'],
+    magicNumbers: {
+      vi: ['VctA = AM, VctB = u', 'd = Abs(VctA × VctB) / Abs(VctB)'],
+      en: ['VctA = AM, VctB = u', 'd = Abs(VctA × VctB) / Abs(VctB)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_5', 'KEY_AC', 'KEY_ABS', 'KEY_OPTN', 'KEY_3', 'KEY_MUL', 'KEY_OPTN', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Lưu `VctA` = $\\vec{AM}$, `VctB` = $\\vec{u}$. Bấm `VctA × VctB =` rồi bấm `Abs(VctAns) / Abs(VctB)` ra ngay khoảng cách $d(M, \\Delta)$!',
@@ -101,7 +110,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Hình chóp $S.ABCD$ có $SA \\perp (ABCD)$ hoặc lăng trụ đứng hỏi khoảng cách chéo nhau / góc giữa 2 mặt phẳng khó dựng hình.',
       en: 'Classical 3D geometry skew distances or dihedral angles without awkward auxiliary lines.',
     },
-    magicNumbers: ['Đặt a = 1', 'Gốc O tại chân đường cao A', 'Dùng VECTOR tính góc/d'],
+    magicNumbers: {
+      vi: ['Đặt a = 1', 'Gốc O tại chân đường cao A', 'Dùng VECTOR tính góc/d'],
+      en: ['Set a = 1', 'Origin O at foot A', 'Use VECTOR for angle/dist'],
+    },
     keySequence: ['KEY_MODE', 'KEY_5', 'KEY_1', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Chuẩn hóa cạnh $a = 1$. Đặt gốc $O$ tại chân đường cao (ví dụ $A(0;0;0)$, $Ox$ dọc $AB$, $Oy$ dọc $AD$, $Oz$ dọc $AS$). Đọc tọa độ các đỉnh rồi giao toàn bộ việc tính góc, thể tích, khoảng cách cho `VECTOR` (`MENU → 5`)!',
@@ -129,7 +141,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Cho 4 điểm $A, B, C, D$ trong Oxyz, tìm tâm $I(a;b;c)$ và bán kính $R$ mặt cầu đi qua cả 4 điểm.',
       en: 'Find center and radius of the sphere passing through 4 given 3D points.',
     },
-    magicNumbers: ['2xᵢa + 2yᵢb + 2zᵢc − d = xᵢ²+yᵢ²+zᵢ²', 'R = √(a²+b²+c²−d)'],
+    magicNumbers: {
+      vi: ['2xᵢa + 2yᵢb + 2zᵢc − d = xᵢ²+yᵢ²+zᵢ²', 'R = √(a²+b²+c²−d)'],
+      en: ['2xᵢa + 2yᵢb + 2zᵢc − d = xᵢ²+yᵢ²+zᵢ²', 'R = √(a²+b²+c²−d)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_1', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Mặt cầu dạng $x^2+y^2+z^2 - 2ax - 2by - 2cz + d = 0$. Vào `MENU → 9 → 1 → 4` (Hệ 4 ẩn), mỗi điểm $P_i(x_i; y_i; z_i)$ nhập 1 hàng: `(-2xᵢ, -2yᵢ, -2zᵢ, 1, -(xᵢ²+yᵢ²+zᵢ²))` → ra ngay $(a, b, c, d)$ và $R = \\sqrt{a^2+b^2+c^2-d}$!',
@@ -157,7 +172,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Cho tọa độ 4 đỉnh $A, B, C, D$, tính thể tích tứ diện $V_{ABCD}$ và khoảng cách $d(D, (ABC))$.',
       en: 'Compute tetrahedron volume and altitude from 4 vertex coordinates.',
     },
-    magicNumbers: ['V = Abs((VctA×VctB)·VctC) / 6', 'h = Abs((VctA×VctB)·VctC) / Abs(VctA×VctB)'],
+    magicNumbers: {
+      vi: ['V = Abs((VctA×VctB)·VctC) / 6', 'h = Abs((VctA×VctB)·VctC) / Abs(VctA×VctB)'],
+      en: ['V = Abs((VctA×VctB)·VctC) / 6', 'h = Abs((VctA×VctB)·VctC) / Abs(VctA×VctB)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_5', 'KEY_AC', 'KEY_OPTN', 'KEY_3', 'KEY_MUL', 'KEY_OPTN', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập `VctA` = $\\vec{AB}$, `VctB` = $\\vec{AC}$, `VctC` = $\\vec{AD}$. Bấm `VctA × VctB =`, rồi `Abs(VctAns · VctC) / 6` ra ngay thể tích tứ diện!',
@@ -185,7 +203,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Tính góc giữa hai mặt phẳng $(P), (Q)$ hoặc góc giữa đường thẳng $d$ và mặt phẳng $(P)$.',
       en: 'Compute angles between two planes or between a line and a plane in 3D.',
     },
-    magicNumbers: ['OPTN → ▼ → 3 (Angle)', 'Góc (d, (P)) = |90° − Angle(u, n)|'],
+    magicNumbers: {
+      vi: ['OPTN → ▼ → 3 (Angle)', 'Góc (d, (P)) = |90° − Angle(u, n)|'],
+      en: ['OPTN → ▼ → 3 (Angle)', 'Angle(d, (P)) = |90° − Angle(u, n)|'],
+    },
     keySequence: ['KEY_MODE', 'KEY_5', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_3', 'KEY_OPTN', 'KEY_3', 'KEY_SHIFT', 'KEY_RPAREN', 'KEY_OPTN', 'KEY_4', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Bật `DEG`, lưu hai véc-tơ pháp tuyến (hoặc $\\vec{u}_d, \\vec{n}_P$) vào `VctA, VctB`. Vào màn hình tính bấm `OPTN → ▼ → 3` gọi `Angle(VctA, VctB)`. Nếu góc giữa 2 mặt phẳng $> 90^\\circ$ thì lấy $180^\\circ - \\text{Ans}$; nếu là góc đường–mặt thì lấy $|90^\\circ - \\text{Ans}|$!',
@@ -213,7 +234,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Cho $M(x_0; y_0; z_0)$ và $(P): Ax+By+Cz+D=0$, tìm hình chiếu $H$ hoặc điểm đối xứng $M\'$.',
       en: 'Find foot of perpendicular $H$ or reflection $M\'$ of $M$ across plane $(P)$.',
     },
-    magicNumbers: ['t = −(Ax₀+By₀+Cz₀+D)/(A²+B²+C²) → STO A', 'H = M + t·n', 'M\' = M + 2t·n'],
+    magicNumbers: {
+      vi: ['t = −(Ax₀+By₀+Cz₀+D)/(A²+B²+C²) → STO A', 'H = M + t·n', 'M\' = M + 2t·n'],
+      en: ['t = −(Ax₀+By₀+Cz₀+D)/(A²+B²+C²) → STO A', 'H = M + t·n', 'M\' = M + 2t·n'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_NEG', 'KEY_EXE', 'KEY_STO', 'KEY_NEG'],
     procedure: {
       vi: 'Tính duy nhất 1 con số $t = -\\dfrac{Ax_0+By_0+Cz_0+D}{A^2+B^2+C^2}$ lưu vào `A`. Khi đó tọa độ hình chiếu là $H = (x_0 + A\\cdot a;\\; y_0 + A\\cdot b;\\; z_0 + A\\cdot c)$, còn điểm đối xứng chỉ cần nhân đôi `2A`!',
@@ -241,7 +265,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Cho $M$ và đường thẳng $d$ qua $A$ có VTCP $\\vec{u}$, tìm tọa độ hình chiếu $H \\in d$.',
       en: 'Find projection $H$ of point $M$ onto line $d(A, \\vec{u})$.',
     },
-    magicNumbers: ['t = (AM · u) / |u|²', 'H = A + t·u'],
+    magicNumbers: {
+      vi: ['t = (AM · u) / |u|²', 'H = A + t·u'],
+      en: ['t = (AM · u) / |u|²', 'H = A + t·u'],
+    },
     keySequence: ['KEY_MODE', 'KEY_5', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_2', 'KEY_EXE'],
     procedure: {
       vi: 'Trong `VECTOR`, nhập `VctA` = $\\vec{AM}$, `VctB` = $\\vec{u}$. Tính ngay $t = \\dfrac{\\text{VctA}\\cdot\\text{VctB}}{|\\text{VctB}|^2}$ rồi thế $t$ vào phương trình tham số của $d$ ra thẳng $H$!',
@@ -269,7 +296,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Cho 3 điểm $A, B, C$ trong Oxyz, tìm tọa độ tâm đường tròn ngoại tiếp $I(x; y; z)$ của $\\triangle ABC$.',
       en: 'Find the 3D circumcenter $I(x, y, z)$ of triangle $ABC$.',
     },
-    magicNumbers: ['(P) đi qua A, B, C', 'IA² = IB² và IA² = IC²', 'MENU → 9 → 1 → 3'],
+    magicNumbers: {
+      vi: ['(P) đi qua A, B, C', 'IA² = IB² và IA² = IC²', 'MENU → 9 → 1 → 3'],
+      en: ['(P) passes through A, B, C', 'IA² = IB² and IA² = IC²', 'MENU → 9 → 1 → 3'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_1', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Lập 3 phương trình bậc nhất theo $(x, y, z)$: (1) $I \\in (ABC)$ dùng pháp tuyến từ `VECTOR`; (2) $2(x_B-x_A)x + 2(y_B-y_A)y + 2(z_B-z_A)z = OB^2 - OA^2$; (3) tương tự cho $A, C$. Bấm `MENU → 9 → 1 → 3` ra ngay tâm $I$!',
@@ -297,7 +327,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Viết phương trình đường vuông góc chung của 2 đường chéo nhau $d_1(t)$ và $d_2(t\')$.',
       en: 'Find the endpoints $M \\in d_1, N \\in d_2$ of the common perpendicular.',
     },
-    magicNumbers: ['MN · u₁ = 0', 'MN · u₂ = 0', 'MENU → 9 → 1 → 2'],
+    magicNumbers: {
+      vi: ['MN · u₁ = 0', 'MN · u₂ = 0', 'MENU → 9 → 1 → 2'],
+      en: ['MN · u₁ = 0', 'MN · u₂ = 0', 'MENU → 9 → 1 → 2'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_1', 'KEY_2', 'KEY_EXE'],
     procedure: {
       vi: 'Viết $M(t) \\in d_1, N(t\') \\in d_2$, lập 2 phương trình tuyến tính $\\vec{MN}\\cdot\\vec{u}_1 = 0$ và $\\vec{MN}\\cdot\\vec{u}_2 = 0$, nhập vào `MENU → 9 → 1 → 2` tìm $(t, t\')$ ⇒ ra ngay tọa độ $M, N$!',
@@ -325,7 +358,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Mặt phẳng $(P)$ cắt mặt cầu $(S)$ tâm $I$, bán kính $R$ theo giao tuyến đường tròn $(C)$; tính bán kính $r$ hoặc diện tích $\\pi r^2$.',
       en: 'Find radius or area of the circle where plane $(P)$ slices sphere $(S)$.',
     },
-    magicNumbers: ['d = |Ax_I+By_I+Cz_I+D|/√(A²+B²+C²) → STO A', 'r = √(R² − A²)'],
+    magicNumbers: {
+      vi: ['d = |Ax_I+By_I+Cz_I+D|/√(A²+B²+C²) → STO A', 'r = √(R² − A²)'],
+      en: ['d = |Ax_I+By_I+Cz_I+D|/√(A²+B²+C²) → STO A', 'r = √(R² − A²)'],
+    },
     keySequence: ['KEY_SQRT', 'KEY_RPAREN', 'KEY_SUB', 'KEY_ALPHA', 'KEY_NEG', 'KEY_SQR', 'KEY_EXE'],
     procedure: {
       vi: 'Tính $d = d(I, (P))$ lưu vào `A`, rồi bấm ngay `sqrt(R^2 - A^2)` ra bán kính $r$! Nếu hỏi tâm đường tròn giao tuyến, đó chính là hình chiếu $H$ của $I$ lên $(P)$ (Trick `#74`).',
@@ -353,7 +389,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Tìm điểm $M(t) \\in d$ sao cho $P = MA + MB$ hoặc $MA + 2MB$ đạt giá trị nhỏ nhất.',
       en: 'Find optimal parameter $t$ minimizing $MA + k\\cdot MB$ for $M(t) \\in d$.',
     },
-    magicNumbers: ['Biểu diễn P(X) theo t = X', 'TABLE quét [-5; 5] → thu hẹp Step = 0.1'],
+    magicNumbers: {
+      vi: ['Biểu diễn P(X) theo t = X', 'TABLE quét [-5; 5] → thu hẹp Step = 0.1'],
+      en: ['Express P(X) via t = X', 'TABLE scan [-5; 5] → refine Step = 0.1'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_SQRT', 'KEY_X', 'KEY_SQR', 'KEY_EXE'],
     procedure: {
       vi: 'Thế tọa độ tham số $M(x_0+at; y_0+bt; z_0+ct)$ vào $P(X) = \\sqrt{(x_M-x_A)^2+...} + k\\sqrt{(x_M-x_B)^2+...}$, quét `TABLE` trên `[-5; 5]` (`Step = 0.5`), rồi zoom tinh quanh điểm `MIN` với `Step = 0.05`!',
@@ -381,7 +420,10 @@ export const TRICKS_OXYZ: CalculatorTrick[] = [
       vi: 'Tìm $M \\in (P)$ (hoặc $M \\in (S)$) sao cho $T = |2\\vec{MA} + 3\\vec{MB} - \\vec{MC}|$ hoặc $2MA^2 + 3MB^2 - MC^2$ nhỏ nhất.',
       en: 'Optimize weighted vector norms or squared distances for $M$ on a plane or sphere.',
     },
-    magicNumbers: ['x_I = (αx_A + βx_B + γx_C)/(α+β+γ)', 'M là hình chiếu I lên (P)'],
+    magicNumbers: {
+      vi: ['x_I = (αx_A + βx_B + γx_C)/(α+β+γ)', 'M là hình chiếu I lên (P)'],
+      en: ['x_I = (αx_A + βx_B + γx_C)/(α+β+γ)', 'M is projection of I onto (P)'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_2', 'KEY_ADD', 'KEY_3', 'KEY_SUB', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Tính nhanh tọa độ tâm tỉ cự $I = \\dfrac{\\alpha A + \\beta B + \\gamma C}{\\alpha + \\beta + \\gamma}$ bằng `COMP`. Sau đó chỉ cần tìm hình chiếu $H$ của $I$ lên mặt phẳng $(P)$ (Trick `#74`) — đó chính là điểm $M$ tối ưu!',

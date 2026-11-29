@@ -17,7 +17,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Giới hạn hàm số $\\lim_{x\\to x_0} f(x)$ dạng $0/0$ hoặc $(1 + ax)^{b/x}$.',
       en: 'Evaluate indeterminate limits in Calculus I quickly.',
     },
-    magicNumbers: ['X = x₀ ± 10⁻⁶', 'Dạng 1^∞ → ln(Ans)', 'Bật RAD'],
+    magicNumbers: {
+      vi: ['X = x₀ ± 10⁻⁶', 'Dạng 1^∞ → ln(Ans)', 'Bật RAD'],
+      en: ['X = x₀ ± 10⁻⁶', 'Form 1^∞ → ln(Ans)', 'Set RAD'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_CALC', 'KEY_1', 'KEY_EXP', 'KEY_NEG', 'KEY_6', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập hàm vào `COMP`, `CALC` tại $x_0 + 10^{-6}$ và $x_0 - 10^{-6}$ (khớp nhau là giới hạn tồn tại). Với dạng $1^\\infty$, bấm `ln(Ans)` để nhận ngay số mũ của $e$!',
@@ -45,7 +48,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Tính $\\det(A)$, $\\text{rank}(A)$, kiểm tra hệ véc-tơ độc lập tuyến tính / cơ sở của $\\mathbb{R}^3, \\mathbb{R}^4$.',
       en: 'Compute $\\det(A)$, $\\text{rank}(A)$, or test whether vectors form a basis.',
     },
-    magicNumbers: ['Det(MatA) ≠ 0 ⇒ ĐLTT', 'OPTN → ▼ → 2 (Det)', 'OPTN → ▼ → 5 (Rank)'],
+    magicNumbers: {
+      vi: ['Det(MatA) ≠ 0 ⇒ ĐLTT', 'OPTN → ▼ → 2 (Det)', 'OPTN → ▼ → 5 (Rank)'],
+      en: ['Det(MatA) ≠ 0 ⇒ Lin. Indep.', 'OPTN → ▼ → 2 (Det)', 'OPTN → ▼ → 5 (Rank)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_1', 'KEY_3', 'KEY_3', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_2', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Xếp các véc-tơ thành hàng của `MatA`, bấm `AC` → `OPTN → ▼ → 2 (Det)` hoặc `5 (Rank)`. Nếu $\\det(A) \\ne 0$ (hoặc $\\text{rank}(A) = n$) thì hệ độc lập tuyến tính!',
@@ -73,7 +79,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Tính $A^{-1}$, giải $AX = B$ ($X = A^{-1}B$) hoặc $AXB = C$ ($X = A^{-1}CB^{-1}$).',
       en: 'Compute $A^{-1}$ or solve $AX = B$ / $AXB = C$ directly.',
     },
-    magicNumbers: ['MatA^(-1)', 'MatA^(-1)*MatC*MatB^(-1)'],
+    magicNumbers: {
+      vi: ['MatA^(-1)', 'MatA^(-1)*MatC*MatB^(-1)'],
+      en: ['MatA^(-1)', 'MatA^(-1)*MatC*MatB^(-1)'],
+    },
     keySequence: ['KEY_AC', 'KEY_OPTN', 'KEY_3', 'KEY_SHIFT', 'KEY_POW', 'KEY_EXE'],
     procedure: {
       vi: 'Lưu `MatA, MatB, MatC`, bấm `AC` ra màn hình tính ma trận. Bấm `MatA` + `SHIFT + x^□` (`^(-1)`) rồi nhân theo đúng thứ tự `MatA^(-1) * MatC * MatB^(-1) =`!',
@@ -101,7 +110,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Tìm các giá trị riêng $\\lambda_1, \\lambda_2, \\lambda_3$ của ma trận vuông $A$ cấp 2 hoặc 3 để chéo hóa.',
       en: 'Find eigenvalues of 2×2 or 3×3 matrices for diagonalization.',
     },
-    magicNumbers: ['2×2: λ² − tr(A)λ + det(A) = 0', '3×3: λ³ − tr(A)λ² + M₂λ − det(A) = 0'],
+    magicNumbers: {
+      vi: ['2×2: λ² − tr(A)λ + det(A) = 0', '3×3: λ³ − tr(A)λ² + M₂λ − det(A) = 0'],
+      en: ['2×2: λ² − tr(A)λ + det(A) = 0', '3×3: λ³ − tr(A)λ² + M₂λ − det(A) = 0'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_2', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Với cấp 2: vào `EQN` bậc 2 nhập `(1, -tr(A), det(A))`. Với cấp 3: tính `det(A)` trong `MATRIX`, tính vết `tr(A) = a₁₁+a₂₂+a₃₃` và tổng 3 định thức con chính cấp 2 $M_2$, rồi nhập `(1, -tr(A), M₂, -det(A))` vào `EQN` bậc 3 ra ngay 3 giá trị riêng!',
@@ -129,7 +141,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Cho ma trận $A$, hỏi công thức ma trận $A^n$ (hoặc $A^{100}$) trong 4 đáp án phụ thuộc $n$.',
       en: 'Match $A^n$ to 1 of 4 closed-form matrix expressions in $n$.',
     },
-    magicNumbers: ['MatA^2', 'MatA^3', 'Đối chiếu đáp án tại n = 2, 3'],
+    magicNumbers: {
+      vi: ['MatA^2', 'MatA^3', 'Đối chiếu đáp án tại n = 2, 3'],
+      en: ['MatA^2', 'MatA^3', 'Check options at n = 2, 3'],
+    },
     keySequence: ['KEY_AC', 'KEY_OPTN', 'KEY_3', 'KEY_SQR', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập `MatA`, bấm `MatA^2 =` (lưu `MatAns`), rồi bấm `MatAns * MatA =` ra ngay `A^3`. Thay `n = 2` và `n = 3` vào 4 đáp án — đáp án nào khớp cả 2 ma trận là chốt chắc 100%!',
@@ -157,7 +172,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Xét sự tồn tại của $\\lim_{(x,y)\\to(0,0)} \\dfrac{xy}{x^2+y^2}$ hoặc $\\dfrac{x^2y}{x^4+y^2}$ (Giải tích 2).',
       en: 'Test whether a 2-variable limit exists at $(0, 0)$ in Calculus II.',
     },
-    magicNumbers: ['CALC X = 0.001, Y = 0.001 (y=x)', 'CALC X = 0.001, Y = 0.002 (y=2x)', 'CALC X = 0.001, Y = 10⁻⁶ (y=x²)'],
+    magicNumbers: {
+      vi: ['CALC X = 0.001, Y = 0.001 (y=x)', 'CALC X = 0.001, Y = 0.002 (y=2x)', 'CALC X = 0.001, Y = 10⁻⁶ (y=x²)'],
+      en: ['CALC X = 0.001, Y = 0.001 (y=x)', 'CALC X = 0.001, Y = 0.002 (y=2x)', 'CALC X = 0.001, Y = 10⁻⁶ (y=x²)'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_X', 'KEY_ALPHA', 'KEY_SD', 'KEY_RIGHT', 'KEY_X', 'KEY_SQR', 'KEY_ADD', 'KEY_ALPHA', 'KEY_SD', 'KEY_SQR', 'KEY_CALC', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập hàm 2 biến chứa `X` và `Y` (`ALPHA + S⇔D`). Bấm `CALC` 3 lần: (1) `X=0.001, Y=0.001`; (2) `X=0.001, Y=0.002`; (3) `X=0.001, Y=0.000001` ($y=x^2$). Nếu 3 kết quả **khác nhau** ⇒ chắc chắn **không tồn tại giới hạn**!',
@@ -185,7 +203,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Cho $z = f(x, y)$, tính $z\'_x(1, 2)$, $z\'_y(1, 2)$, đạo hàm theo hướng $\\vec{u}$, hoặc vi phân toàn phần $dz$.',
       en: 'Evaluate partial derivatives, gradient vectors, or directional derivatives at $(x_0, y_0)$.',
     },
-    magicNumbers: ['Cố định Y = y₀ → d/dx tại X = x₀', 'Đổi vai trò để lấy f\'_y'],
+    magicNumbers: {
+      vi: ['Cố định Y = y₀ → d/dx tại X = x₀', 'Đổi vai trò để lấy f\'_y'],
+      en: ['Fix Y = y₀ → d/dx at X = x₀', 'Swap roles for f\'_y'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_INT', 'KEY_X', 'KEY_SQR', 'KEY_MUL', 'KEY_2', 'KEY_RIGHT', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Muốn tính $f\'_x(x_0, y_0)$: thay thẳng số $y_0$ vào vị trí biến $y$ rồi bấm `SHIFT + ∫` (`d/dx`) tại `X = x₀`. Muốn tính $f\'_y(x_0, y_0)$: thay số $x_0$ vào $x$, viết biến $y$ thành `X` rồi bấm `d/dx` tại `X = y₀`!',
@@ -213,7 +234,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Tính $\\int_0^{+\\infty} e^{-2x}dx$ (loại 1) hoặc $\\int_0^1 \\frac{dx}{\\sqrt{x}}$ (loại 2 có kỳ dị tại $0$).',
       en: 'Evaluate convergent improper integrals of Type 1 or Type 2 numerically.',
     },
-    magicNumbers: ['Loại 1: cận trên 15..20', 'Loại 2: cận dưới a + 10⁻⁶'],
+    magicNumbers: {
+      vi: ['Loại 1: cận trên 15..20', 'Loại 2: cận dưới a + 10⁻⁶'],
+      en: ['Type I: upper limit 15..20', 'Type II: lower limit a + 10⁻⁶'],
+    },
     keySequence: ['KEY_INT', 'KEY_SHIFT', 'KEY_LN', 'KEY_NEG', 'KEY_2', 'KEY_X', 'KEY_RIGHT', 'KEY_RIGHT', 'KEY_0', 'KEY_RIGHT', 'KEY_1', 'KEY_5', 'KEY_EXE'],
     procedure: {
       vi: 'Loại 1 (suy giảm mũ): thay $+\\infty$ bằng `15` rồi thử `20` kiểm chứng hội tụ. Loại 2 (kỳ dị tại $a$): thay cận $a$ bằng `a + 0.000001` để tránh chia `0` tại biên!',
@@ -241,7 +265,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Khai triển Maclaurin đến cấp $3$ hoặc $4$ của $f(x) = \\ln(1+x)\\cdot e^x$ trong 4 đáp án đa thức $P_n(x)$.',
       en: 'Identify the exact degree-$n$ Maclaurin polynomial $P_n(x)$ among 4 choices.',
     },
-    magicNumbers: ['f(0.1) − P_n(0.1) ≈ O(10⁻(n+1))', 'Sai số nhỏ nhất là đúng!'],
+    magicNumbers: {
+      vi: ['f(0.1) − P_n(0.1) ≈ O(10⁻(n+1))', 'Sai số nhỏ nhất là đúng!'],
+      en: ['f(0.1) − P_n(0.1) ≈ O(10⁻(n+1))', 'Smallest error wins!'],
+    },
     keySequence: ['KEY_CALC', 'KEY_0', 'KEY_DOT', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Tính hiệu `|f(X) − P_n(X)|` tại **`X = 0.1`** (hoặc `x₀ + 0.1` với Taylor quanh $x_0$). Đa thức đúng đến bậc $n$ sẽ có sai số cực nhỏ cỡ $10^{-(n+1)}$ (ví dụ bậc 3 sai số $\\approx 10^{-4}$), trong khi đáp án sai bậc $k$ sai số lập tức vọt lên $10^{-k}$!',
@@ -269,7 +296,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Xét chuỗi $\\sum u_n$ hội tụ hay phân kỳ, hoặc tính tổng gần đúng chuỗi hội tụ.',
       en: 'Test convergence via ratio test or approximate a convergent series sum.',
     },
-    magicNumbers: ['u(51)/u(50) < 1 ⇒ hội tụ', '∑_{X=1}^{50} u(X)'],
+    magicNumbers: {
+      vi: ['u(51)/u(50) < 1 ⇒ hội tụ', '∑_{X=1}^{50} u(X)'],
+      en: ['u(51)/u(50) < 1 ⇒ converges', '∑_{X=1}^{50} u(X)'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_LOGBASE', 'KEY_FRAC', 'KEY_1', 'KEY_RIGHT', 'KEY_X', 'KEY_SQR', 'KEY_RIGHT', 'KEY_1', 'KEY_RIGHT', 'KEY_5', 'KEY_0', 'KEY_EXE'],
     procedure: {
       vi: 'Tính tỷ số $D = \\left|\\frac{u(51)}{u(50)}\\right|$: nếu $D < 1$ chuỗi hội tụ tuyệt đối; $D > 1$ chuỗi phân kỳ. Với chuỗi hội tụ cần tìm tổng, bấm `∑` từ `1` đến `50` và `100` để so sánh với 4 đáp án!',
@@ -297,7 +327,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Tìm phân vị chuẩn $z_{\\alpha/2}$ (`Inverse Normal`), xác suất chuẩn $P(a \\le X \\le b)$, hoặc kiểm định Student-$t$ (XSTK Đại học).',
       en: 'Compute Normal/Student-t probabilities and critical quantiles $z_{\\alpha/2}$ directly.',
     },
-    magicNumbers: ['95% CI → InvNormal(Area = 0.975, σ=1, μ=0) = 1.96', '99% CI → Area = 0.995 = 2.576'],
+    magicNumbers: {
+      vi: ['95% CI → InvNormal(Area = 0.975, σ=1, μ=0) = 1.96', '99% CI → Area = 0.995 = 2.576'],
+      en: ['95% CI → InvNormal(Area = 0.975, σ=1, μ=0) = 1.96', '99% CI → Area = 0.995 = 2.576'],
+    },
     keySequence: ['KEY_MODE', 'KEY_7', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 7 (DIST)`: dùng `2: Normal CD` thay bảng Laplace; dùng `3: Inverse Normal` với `Area = 1 − α/2` (ví dụ 95% nhập `0.975`) để đọc ngay $z_{\\alpha/2} = 1.95996$; bấm `▼ → 4: Student-t CD` để tính p-value cho mẫu nhỏ!',
@@ -325,7 +358,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Cho bảng cặp dữ liệu $(x_i, y_i)$ thực nghiệm, ước lượng đường hồi quy $y = a + bx$ (hoặc mũ/logarit/bậc 2) và hệ số tương quan $r$.',
       en: 'Fit OLS linear, quadratic, exponential, or log regression models to $(x_i, y_i)$ data.',
     },
-    magicNumbers: ['MENU → 6 → 2 (y = a+bx)', 'OPTN → 2 đọc a, b, r'],
+    magicNumbers: {
+      vi: ['MENU → 6 → 2 (y = a+bx)', 'OPTN → 2 đọc a, b, r'],
+      en: ['MENU → 6 → 2 (y = a+bx)', 'OPTN → 2 read a, b, r'],
+    },
     keySequence: ['KEY_MODE', 'KEY_6', 'KEY_2', 'KEY_OPTN', 'KEY_2'],
     procedure: {
       vi: 'Vào `MENU → 6 (STAT)` chọn `2: y = a+bx` (hoặc `3: bậc 2`, `4: log`, `5: mũ`). Nhập bảng $(x_i, y_i)$ rồi bấm `OPTN → 2` đọc ngay hệ số chặn $a$, độ dốc $b$ và hệ số tương quan $r$ (bình phương ra $R^2$)!',
@@ -353,7 +389,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Đường cong cho dưới dạng tham số $x = x(t), y = y(t)$ hỏi hệ số góc tiếp tuyến tại $t_0$ hoặc độ dài cung trên $[t_1; t_2]$.',
       en: 'Compute slope or arc length of parametric curves $(x(t), y(t))$.',
     },
-    magicNumbers: ['d/dx(y(X), t₀) / d/dx(x(X), t₀)', '∫_a^b √(x\'² + y\'²) dX'],
+    magicNumbers: {
+      vi: ['d/dx(y(X), t₀) / d/dx(x(X), t₀)', '∫_a^b √(x\'² + y\'²) dX'],
+      en: ['d/dx(y(X), t₀) / d/dx(x(X), t₀)', '∫_a^b √(x\'² + y\'²) dX'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_SHIFT', 'KEY_INT', 'KEY_RIGHT', 'KEY_SHIFT', 'KEY_INT', 'KEY_EXE'],
     procedure: {
       vi: 'Bấm trực tiếp thương `diff(y(X), t₀) / diff(x(X), t₀)` ra ngay $y\'_x(t_0)$! Tính độ dài cung: tính nhanh $x\'(t), y\'(t)$ rồi bấm `int(sqrt((x\')^2 + (y\')^2), t₁, t₂)`.',
@@ -381,7 +420,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Tính dòng điện phức $\\dot{I} = \\dfrac{\\dot{U}}{R + i(Z_L - Z_C)}$, tổng hợp dao động $A_1\\angle\\varphi_1 + A_2\\angle\\varphi_2$.',
       en: 'Solve AC phasor circuits or combine harmonic oscillations in polar form.',
     },
-    magicNumbers: ['SHIFT + + → Pol(R, Z_L − Z_C)', 'CMPLX: U∠φ / (R + (Z_L−Z_C)i) → OPTN → 5'],
+    magicNumbers: {
+      vi: ['SHIFT + + → Pol(R, Z_L − Z_C)', 'CMPLX: U∠φ / (R + (Z_L−Z_C)i) → OPTN → 5'],
+      en: ['SHIFT + + → Pol(R, Z_L − Z_C)', 'CMPLX: U∠φ / (R + (Z_L−Z_C)i) → OPTN → 5'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_ADD', 'KEY_3', 'KEY_SHIFT', 'KEY_RPAREN', 'KEY_4', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Cách 1 (`COMP`): dùng `SHIFT + +` (`Pol(R, Z_L - Z_C)`) ra ngay tổng trở $Z$ và góc lệch pha $\\varphi$ (tự lưu `X, Y`). Cách 2 (`CMPLX`): gõ thẳng `A1∠φ1 + A2∠φ2` rồi bấm `OPTN → 5 (▶r∠θ)` ra ngay biên độ và pha tổng hợp!',
@@ -409,7 +451,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Chuyển địa chỉ bộ nhớ HEX ↔ nhị phân, tính subnet mask, hoặc biểu thức bit `FF AND 0F`, `XOR`, `NOT`.',
       en: 'Hex/binary memory addresses, subnet masks, and 32-bit bitwise logic.',
     },
-    magicNumbers: ['x² = DEC, x^□ = HEX, log = BIN, ln = OCT', 'OPTN → AND / OR / XOR / NOT'],
+    magicNumbers: {
+      vi: ['x² = DEC, x^□ = HEX, log = BIN, ln = OCT', 'OPTN → AND / OR / XOR / NOT'],
+      en: ['x² = DEC, x^□ = HEX, log = BIN, ln = OCT', 'OPTN → AND / OR / XOR / NOT'],
+    },
     keySequence: ['KEY_MODE', 'KEY_3', 'KEY_POW', 'KEY_TAN', 'KEY_TAN', 'KEY_OPTN', 'KEY_1', 'KEY_0', 'KEY_TAN', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 3 (BASE-N)`, chọn nhanh hệ nhập bằng 4 phím cứng `x²` (DEC), `x^□` (HEX), `log` (BIN), `ln` (OCT), gọi toán tử bit bằng `OPTN`, bấm `=` đọc đồng thời cả 4 hệ cơ số!',
@@ -437,7 +482,10 @@ export const TRICKS_UNIVERSITY: CalculatorTrick[] = [
       vi: 'Bài toán hỗn hợp 3–4 chất Hóa học (bảo toàn khối lượng, mol e, nguyên tố) hoặc tính năng lượng photon $E = hc/\\lambda$ bằng hằng số vật lý chuẩn.',
       en: 'Multi-component stoichiometry systems or physics calculations requiring CODATA constants and unit conversions.',
     },
-    magicNumbers: ['MENU → 9 → 1 → 4 (Hệ 4 ẩn)', 'SHIFT + 7 (47 CONST)', 'SHIFT + 8 (40 CONV)'],
+    magicNumbers: {
+      vi: ['MENU → 9 → 1 → 4 (Hệ 4 ẩn)', 'SHIFT + 7 (47 CONST)', 'SHIFT + 8 (40 CONV)'],
+      en: ['MENU → 9 → 1 → 4 (4-var system)', 'SHIFT + 7 (47 CONST)', 'SHIFT + 8 (40 CONV)'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_7', 'KEY_EXE'],
     procedure: {
       vi: 'Giải nhanh hỗn hợp 3–4 ẩn số mol bằng `MENU → 9 → 1 → 3/4`. Khi cần hằng số $h, c_0, N_A, R, m_e, g$ bấm ngay `SHIFT + 7` (tìm theo ký hiệu và chèn chính xác ký hiệu khoa học!), hoặc `SHIFT + 8` đổi ngay 40 cặp đơn vị (atm↔Pa, eV↔J, km/h↔m/s, °C↔K)!',

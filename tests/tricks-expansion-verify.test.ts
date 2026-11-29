@@ -43,8 +43,12 @@ describe('Tricks Expansion (133–212): Full Structural, KaTeX, KeyId & Clean-Ro
         tr.procedure.vi, tr.procedure.en,
         tr.trapWarning.vi, tr.trapWarning.en,
         tr.category.vi, tr.category.en,
-        ...tr.magicNumbers,
+        ...tr.magicNumbers.vi,
+        ...tr.magicNumbers.en,
       ];
+
+      expect(tr.magicNumbers.vi.length, `Empty magicNumbers.vi in ${tr.id}`).toBeGreaterThan(0);
+      expect(tr.magicNumbers.en.length, `magicNumbers length mismatch in ${tr.id}`).toBe(tr.magicNumbers.vi.length);
 
       for (const txt of fields) {
         expect(txt.trim().length, `Empty text field in ${tr.id}`).toBeGreaterThan(0);
@@ -81,6 +85,43 @@ describe('Tricks Expansion (133–212): Full Structural, KaTeX, KeyId & Clean-Ro
       for (const [key, lbl] of catMap.entries()) {
         expect(lbl.vi.trim().length, `Empty vi label for ${lvl}/${key}`).toBeGreaterThan(0);
         expect(lbl.en.trim().length, `Empty en label for ${lvl}/${key}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('enforces zero Vietnamese leaks in all EN fields (tricks, magicNumbers.en, and problems)', () => {
+    const viDiacritics =
+      /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
+    const nonAccentViLeak =
+      /\b(So CT|Trang \d|neo |Elip:|Hypebol:|Cột |Dòng |Hệ |Bậc )\b/i;
+
+    for (const tr of CALCULATOR_TRICKS) {
+      const enFields = [
+        tr.title.en,
+        tr.trigger.en,
+        tr.procedure.en,
+        tr.trapWarning.en,
+        tr.category.en,
+        ...tr.magicNumbers.en,
+      ];
+      for (const s of enFields) {
+        expect(viDiacritics.test(s), `Vietnamese diacritic leaked in EN field of ${tr.id}: "${s}"`).toBe(false);
+        expect(nonAccentViLeak.test(s), `Vietnamese token leaked in EN field of ${tr.id}: "${s}"`).toBe(false);
+      }
+    }
+
+    for (const p of PROBLEMS) {
+      expect(viDiacritics.test(p.title.en), `Leak in problem ${p.id}.title.en`).toBe(false);
+      expect(viDiacritics.test(p.topic.en), `Leak in problem ${p.id}.topic.en`).toBe(false);
+      expect(viDiacritics.test(p.statementLatex.en), `Leak in problem ${p.id}.statementLatex.en`).toBe(false);
+      expect(viDiacritics.test(p.trickSummary.en), `Leak in problem ${p.id}.trickSummary.en`).toBe(false);
+      for (const opt of p.options) {
+        expect(viDiacritics.test(opt.latex), `Leak in problem ${p.id} option ${opt.label}: "${opt.latex}"`).toBe(false);
+      }
+      for (const st of p.steps) {
+        expect(viDiacritics.test(st.title.en), `Leak in problem ${p.id} step ${st.stepNumber} title.en`).toBe(false);
+        expect(viDiacritics.test(st.explanation.en), `Leak in problem ${p.id} step ${st.stepNumber} explanation.en`).toBe(false);
+        expect(viDiacritics.test(st.expectedResultHint.en), `Leak in problem ${p.id} step ${st.stepNumber} hint.en`).toBe(false);
       }
     }
   });

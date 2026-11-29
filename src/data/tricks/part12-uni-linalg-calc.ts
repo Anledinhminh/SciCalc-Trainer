@@ -17,7 +17,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Xác định ma trận nào là ma trận trực giao, ma trận đối xứng/phản đối xứng hoặc ma trận phép chiếu lũy đẳng ($A^2 = A$) trong đề trắc nghiệm ĐSTT.',
       en: 'Classify candidate matrices as orthogonal, symmetric, skew-symmetric, or idempotent in one step.',
     },
-    magicNumbers: ['Trn(MatA)*MatA (= I)', 'MatA − Trn(MatA) (= 0)', 'MatA^2 − MatA (= 0)'],
+    magicNumbers: {
+      vi: ['Trn(MatA)*MatA (= I)', 'MatA − Trn(MatA) (= 0)', 'MatA^2 − MatA (= 0)'],
+      en: ['Trn(MatA)*MatA (= I)', 'MatA − Trn(MatA) (= 0)', 'MatA^2 − MatA (= 0)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_3', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_MUL', 'KEY_OPTN', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Lưu ma trận vào `MatA` (ô nhập chấp nhận trực tiếp biểu thức như `sqrt(3)/2`!). Bấm `Trn(MatA)*MatA` (`OPTN → ▼ → 3`): với ma trận quay $60^\\circ$ `[[0.5, -sqrt(3)/2], [sqrt(3)/2, 0.5]]`, kết quả ra chính xác ma trận đơn vị $\\begin{pmatrix}1 & 0 \\\\ 0 & 1\\end{pmatrix}$!',
@@ -45,7 +48,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Sau khi tìm được ma trận làm chéo $P$ và ma trận đường chéo $D$, cần kiểm chứng chéo hóa đúng và tính nhanh $A^5, A^{10}$ không sai số.',
       en: 'Verify a diagonalization $A = PDP^{-1}$ and compute high matrix powers $A^n = PD^nP^{-1}$ cleanly.',
     },
-    magicNumbers: ['P → MatA, D → MatB, Dⁿ → MatC', 'MatA * MatB * MatA^(-1)'],
+    magicNumbers: {
+      vi: ['P → MatA, D → MatB, Dⁿ → MatC', 'MatA * MatB * MatA^(-1)'],
+      en: ['P → MatA, D → MatB, Dⁿ → MatC', 'MatA * MatB * MatA^(-1)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_AC', 'KEY_OPTN', 'KEY_3', 'KEY_MUL', 'KEY_OPTN', 'KEY_4', 'KEY_MUL', 'KEY_OPTN', 'KEY_3', 'KEY_SHIFT', 'KEY_POW', 'KEY_EXE'],
     procedure: {
       vi: 'Xếp các véc-tơ riêng làm **cột** của `MatA` ($P=\\begin{pmatrix}1&1\\\\1&-1\\end{pmatrix}$), đặt trị riêng tương ứng trên đường chéo `MatB` ($D=\\text{diag}(3,1)$). Bấm `MatA * MatB * MatA^(-1)` ra $\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$ khớp $A$. Muốn tính $A^5$, đổi `MatC` = `diag(3^5, 1^5) = diag(243, 1)` rồi bấm `MatA * MatC * MatA^(-1)` = **`[[122, 121], [121, 122]]`**!',
@@ -73,7 +79,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Cần tìm ma trận phụ hợp $\\text{adj}(A)$ (hoặc kiểm tra phần tử $A_{ij}$ của ma trận phần bù đại số) cho ma trận $3\\times 3, 4\\times 4$ khả nghịch.',
       en: 'Compute the classical adjugate matrix $\\text{adj}(A)$ for $3\\times 3$ or $4\\times 4$ invertible matrices error-free.',
     },
-    magicNumbers: ['Det(MatA) * MatA^(-1)', 'Hàng i của adj(A) ↔ phần bù cột i'],
+    magicNumbers: {
+      vi: ['Det(MatA) * MatA^(-1)', 'Hàng i của adj(A) ↔ phần bù cột i'],
+      en: ['Det(MatA) * MatA^(-1)', 'Row i of adj(A) ↔ col i cofactors'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_2', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_MUL', 'KEY_OPTN', 'KEY_3', 'KEY_SHIFT', 'KEY_POW', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập ma trận khả nghịch vào `MatA` (ví dụ `[[1,2,0],[0,1,3],[2,0,1]]`), bấm nguyên 1 dòng **`Det(MatA) * MatA^(-1)`** $\\Rightarrow$ máy trả nguyên ma trận phụ hợp $\\begin{pmatrix}1 & -2 & 6 \\\\ 6 & 1 & -3 \\\\ -2 & 4 & 1\\end{pmatrix}$ (khử sạch lỗi sai dấu $(-1)^{i+j}$ và quên chuyển vị)!',
@@ -101,7 +110,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Tìm ma trận phép chiếu trực giao $P$ lên không gian con $W = \\text{span}\\{v_1, v_2\\} \\subset \\mathbb{R}^3$ (hoặc $\\mathbb{R}^4$), và hình chiếu $Pb$.',
       en: 'Construct the exact orthogonal projection matrix $P$ onto a subspace $W = \\text{Col}(A)$ in $\\mathbb{R}^3$ or $\\mathbb{R}^4$.',
     },
-    magicNumbers: ['Xếp cơ sở theo CỘT MatA', 'MatA*(Trn(MatA)*MatA)^(-1)*Trn(MatA)'],
+    magicNumbers: {
+      vi: ['Xếp cơ sở theo CỘT MatA', 'MatA*(Trn(MatA)*MatA)^(-1)*Trn(MatA)'],
+      en: ['Enter basis as COLS of MatA', 'MatA*(Trn(MatA)*MatA)^(-1)*Trn(MatA)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_AC', 'KEY_OPTN', 'KEY_3', 'KEY_MUL', 'KEY_LPAREN', 'KEY_OPTN', 'KEY_DOWN', 'KEY_3', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_MUL', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_SHIFT', 'KEY_POW', 'KEY_MUL', 'KEY_OPTN', 'KEY_DOWN', 'KEY_3', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Xếp 2 véc-tơ cơ sở $(1,1,0)^T, (0,1,1)^T$ làm **2 cột** của `MatA` ($3\\times 2$). Bấm `MatA*(Trn(MatA)*MatA)^(-1)*Trn(MatA)` $\\Rightarrow$ máy xuất phân số chuẩn $\\begin{pmatrix}2/3 & 1/3 & -1/3 \\\\ 1/3 & 2/3 & 1/3 \\\\ -1/3 & 1/3 & 2/3\\end{pmatrix}$! Nhân thêm `* MatB` để chiếu thẳng véc-tơ $b$.',
@@ -129,7 +141,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Cho chuỗi Markov dạng chuẩn $\\begin{pmatrix}Q & R \\\\ 0 & I\\end{pmatrix}$, tính kỳ vọng số bước trước khi bị hấp thụ ($N$) và ma trận xác suất hấp thụ vào từng trạng thái ($B$).',
       en: 'Compute expected steps to absorption $N = (I-Q)^{-1}$ and absorption probabilities $B = NR$.',
     },
-    magicNumbers: ['MatA = Q, MatB = R', '(Identity(n) − MatA)^(-1)', 'MatAns * MatB'],
+    magicNumbers: {
+      vi: ['MatA = Q, MatB = R', '(Identity(n) − MatA)^(-1)', 'MatAns * MatB'],
+      en: ['MatA = Q, MatB = R', '(Identity(n) − MatA)^(-1)', 'MatAns * MatB'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_AC', 'KEY_LPAREN', 'KEY_OPTN', 'KEY_DOWN', 'KEY_4', 'KEY_2', 'KEY_RPAREN', 'KEY_SUB', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_SHIFT', 'KEY_POW', 'KEY_EXE'],
     procedure: {
       vi: 'Lưu khối chuyển tiếp tạm thời $Q=\\begin{pmatrix}0.5&0.25\\\\0.25&0.5\\end{pmatrix}$ vào `MatA`, khối hấp thụ $R=\\text{diag}(0.25,0.25)$ vào `MatB`. Bấm `(Identity(2)-MatA)^(-1)` $\\Rightarrow$ ra ngay ma trận cơ bản $N = \\begin{pmatrix}8/3 & 4/3 \\\\ 4/3 & 8/3\\end{pmatrix}$ (lưu vào `MatAns`). Bấm tiếp `MatAns * MatB` $\\Rightarrow B = \\begin{pmatrix}2/3 & 1/3 \\\\ 1/3 & 2/3\\end{pmatrix}$!',
@@ -157,7 +172,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Cho ma trận hệ số kỹ thuật $A$ ($3\\times 3$ hoặc $4\\times 4$) và véc-tơ cầu cuối cùng $D$, tìm tổng sản lượng cần thiết $X$ của mỗi ngành kinh tế.',
       en: 'Solve Leontief open/closed production models $X = (I - A)^{-1}D$ directly in `MATRIX`.',
     },
-    magicNumbers: ['MatA = A (3×3), MatB = D (3×1)', '(Identity(3) − MatA)^(-1) * MatB'],
+    magicNumbers: {
+      vi: ['MatA = A (3×3), MatB = D (3×1)', '(Identity(3) − MatA)^(-1) * MatB'],
+      en: ['MatA = A (3×3), MatB = D (3×1)', '(Identity(3) − MatA)^(-1) * MatB'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_AC', 'KEY_LPAREN', 'KEY_OPTN', 'KEY_DOWN', 'KEY_4', 'KEY_3', 'KEY_RPAREN', 'KEY_SUB', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_SHIFT', 'KEY_POW', 'KEY_MUL', 'KEY_OPTN', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Lưu ma trận hệ số kỹ thuật $A = \\begin{pmatrix}0.2&0.1&0.1\\\\0.2&0.3&0.1\\\\0.1&0.2&0.2\\end{pmatrix}$ vào `MatA` và cầu cuối $D = (100, 120, 80)^T$ vào `MatB` ($3\\times 1$). Bấm nguyên 1 dòng **`(Identity(3)-MatA)^(-1)*MatB`** $\\Rightarrow$ đọc ngay tổng sản lượng các ngành **`(179.21; 249.01; 184.65)ᵀ`**!',
@@ -185,7 +203,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Cho ma trận $A$ cỡ $3\\times 4$ hoặc $4\\times 4$, tìm một cơ sở cho $\\text{Col}(A)$, $\\text{Row}(A)$ và kiểm chứng $\\text{rank}(A) + \\text{nullity}(A) = n$.',
       en: 'Extract bases for $\\text{Col}(A)$ and $\\text{Row}(A)$ simultaneously from `Rref(MatA)`.',
     },
-    magicNumbers: ['Rref(MatA)', 'Col(A): lấy cột GỐC của A tại vị trí pivot', 'Row(A): các hàng khác 0 của Rref'],
+    magicNumbers: {
+      vi: ['Rref(MatA)', 'Col(A): lấy cột GỐC của A tại vị trí pivot', 'Row(A): các hàng khác 0 của Rref'],
+      en: ['Rref(MatA)', 'Col(A): original cols at pivot positions', 'Row(A): nonzero rows of Rref'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_6', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập `MatA = [[1,2,1,3],[2,4,3,7],[1,2,2,4]]`, bấm `Rref(MatA)` ra $\\begin{pmatrix}1&2&0&2\\\\0&0&1&1\\\\0&0&0&0\\end{pmatrix}$. Các phần tử dẫn `1` nằm ở **cột 1 và cột 3** $\\Rightarrow$ cơ sở $\\text{Col}(A)$ là **cột 1 và cột 3 của ma trận gốc `MatA`**: $\\{(1,2,1)^T, (1,3,2)^T\\}$; cơ sở $\\text{Row}(A)$ là 2 hàng khác 0 của `Rref`; $\\dim\\text{Col} + \\dim\\ker = 2 + 2 = 4$!',
@@ -213,7 +234,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Cần nghịch đảo ma trận phức $2\\times 2$ (hoặc giải hệ 2 phương trình hệ số phức trong mạch điện / cơ học lượng tử) trên máy `MATRIX` thực.',
       en: 'Invert any $2\\times 2$ complex matrix or verify $|\\det M|$ using real $4\\times 4$ block representation.',
     },
-    magicNumbers: ['a+bi → [[a, −b], [b, a]]', 'MatA 4×4 → MatA^(-1)', 'Det(MatA) = |det M|²'],
+    magicNumbers: {
+      vi: ['a+bi → [[a, −b], [b, a]]', 'MatA 4×4 → MatA^(-1)', 'Det(MatA) = |det M|²'],
+      en: ['a+bi → [[a, −b], [b, a]]', 'MatA 4×4 → MatA^(-1)', 'Det(MatA) = |det M|²'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_1', 'KEY_4', 'KEY_4', 'KEY_AC', 'KEY_OPTN', 'KEY_3', 'KEY_SHIFT', 'KEY_POW', 'KEY_EXE'],
     procedure: {
       vi: 'Mỗi phần tử $a + bi$ nhúng thành khối $2\\times 2$ $\\begin{pmatrix}a & -b \\\\ b & a\\end{pmatrix}$. Với $M = \\begin{pmatrix}1+i & 1 \\\\ 0 & 1-i\\end{pmatrix}$, nhập khối $4\\times 4$ vào `MatA`: `[[1,-1,1,0],[1,1,0,1],[0,0,1,1],[0,0,-1,1]]`. Bấm `Det(MatA) = 4` ($\\Rightarrow |\\det M| = 2$) và `MatA^(-1)` đọc ngay khối đầu $0.5 - 0.5i$, $-0.5$, $0$, $0.5 + 0.5i$!',
@@ -241,7 +265,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Tính diện tích hình bình hành tạo bởi 2 véc-tơ (hoặc thể tích hình hộp 3 véc-tơ) trong không gian 4 chiều $\\mathbb{R}^4$ nơi không dùng được tích có hướng 3D.',
       en: 'Compute $k$-dimensional parallelotope area/volume in $\\mathbb{R}^4$ without 3D cross products.',
     },
-    magicNumbers: ['Xếp véc-tơ thành CỘT MatA (4×2)', 'Det(Trn(MatA) * MatA)', 'S = √Ans'],
+    magicNumbers: {
+      vi: ['Xếp véc-tơ thành CỘT MatA (4×2)', 'Det(Trn(MatA) * MatA)', 'S = √Ans'],
+      en: ['Enter vectors as COLS of MatA (4×2)', 'Det(Trn(MatA) * MatA)', 'S = √Ans'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_1', 'KEY_4', 'KEY_2', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_2', 'KEY_OPTN', 'KEY_DOWN', 'KEY_3', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_MUL', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Xếp hai véc-tơ $u=(1,1,0,1)^T$ và $v=(0,1,1,1)^T$ trong $\\mathbb{R}^4$ thành 2 cột của `MatA` ($4\\times 2$). Bấm **`Det(Trn(MatA)*MatA)`** $\\Rightarrow$ máy trả ngay **`5`**, suy ra diện tích hình bình hành là $S = \\sqrt{5}$ (còn diện tích tam giác là $\\frac{\\sqrt{5}}{2}$)!',
@@ -269,7 +296,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Tính diện tích hình phẳng giới hạn bởi đường cong tọa độ cực $r = r(\\theta)$ (Cardioid, hoa hồng, xoắn ốc) hoặc độ dài cung cực trên $[\\alpha, \\beta]$.',
       en: 'Compute areas and arc lengths of polar curves $r = r(\\theta)$ directly in `RAD` mode.',
     },
-    magicNumbers: ['Bật RAD', 'S = 0.5 · int(r(X)², α, β)', 'L = int(sqrt(r² + r\'²), α, β)'],
+    magicNumbers: {
+      vi: ['Bật RAD', 'S = 0.5 · int(r(X)², α, β)', 'L = int(sqrt(r² + r\'²), α, β)'],
+      en: ['Set RAD', 'S = 0.5 · int(r(X)², α, β)', 'L = int(sqrt(r² + r\'²), α, β)'],
+    },
     keySequence: ['KEY_0', 'KEY_DOT', 'KEY_5', 'KEY_INT', 'KEY_LPAREN', 'KEY_1', 'KEY_ADD', 'KEY_COS', 'KEY_X', 'KEY_RPAREN', 'KEY_RPAREN', 'KEY_SQR', 'KEY_RIGHT', 'KEY_0', 'KEY_RIGHT', 'KEY_2', 'KEY_PI', 'KEY_EXE'],
     procedure: {
       vi: 'Bật **`RAD`**. Với đường tim (Cardioid) $r = 1 + \\cos\\theta$ trên $[0; 2\\pi]$: tính diện tích bấm `0.5*int((1+cos(X))^2, 0, 2*pi)` = **`4.712389`** ($= \\frac{3\\pi}{2}$); tính chu vi bấm `int(sqrt((1+cos(X))^2 + (-sin(X))^2), 0, 2*pi)` = **`8`**!',
@@ -297,7 +327,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Tính diện tích xung quanh mặt tròn xoay khi quay đường cong $y = f(x)$ quanh $Ox$, hoặc tìm tọa độ trọng tâm $(\\bar{x}, \\bar{y})$ của bản phẳng đồng chất.',
       en: 'Calculate surface area of revolution around $Ox$ or geometric centroid coordinates $(\\bar{x}, \\bar{y})$ in one step.',
     },
-    magicNumbers: ['S_mặt = 2π·int(|f|√(1+f\'²), a, b)', 'x̄ = int(X·f(X),a,b) / int(f(X),a,b)'],
+    magicNumbers: {
+      vi: ['S_mặt = 2π·int(|f|√(1+f\'²), a, b)', 'x̄ = int(X·f(X),a,b) / int(f(X),a,b)'],
+      en: ['S_surf = 2π·int(|f|√(1+f\'²), a, b)', 'x̄ = int(X·f(X),a,b) / int(f(X),a,b)'],
+    },
     keySequence: ['KEY_2', 'KEY_PI', 'KEY_MUL', 'KEY_INT', 'KEY_X', 'KEY_SQR', 'KEY_MUL', 'KEY_SQRT', 'KEY_1', 'KEY_ADD', 'KEY_4', 'KEY_X', 'KEY_SQR', 'KEY_RPAREN', 'KEY_COMMA', 'KEY_0', 'KEY_COMMA', 'KEY_1', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Quay cung $y = x^2$ trên $[0; 1]$ quanh $Ox$: diện tích mặt bấm `2*pi*int(X^2*sqrt(1+(2*X)^2), 0, 1)` = **`3.80973`**. Tìm hoành độ trọng tâm miền dưới parabol $y=x^2$: bấm `int(X*X^2, 0, 1) / int(X^2, 0, 1)` $\\Rightarrow$ **`3/4`** (`0.75`); tung độ trọng tâm dùng công thức $\\bar{y} = \\frac{1}{2}\\frac{\\int f^2 dx}{\\int f dx}$!',
@@ -325,7 +358,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Tìm độ cong $\\kappa(x_0)$ và bán kính đường tròn mật tiếp (bán kính cong $R$) của đồ thị $y = f(x)$ tại $x_0$ (Giải tích / Cơ học).',
       en: 'Compute curvature $\\kappa(x_0)$ and radius of curvature $R = 1/\\kappa$ for any smooth curve $y = f(x)$.',
     },
-    magicNumbers: ['diff(f, x₀) → STO A', 'f\'\'(x₀) (h=0.001) → STO B', 'R = (1+A²)^1.5 / |B|'],
+    magicNumbers: {
+      vi: ['diff(f, x₀) → STO A', 'f\'\'(x₀) (h=0.001) → STO B', 'R = (1+A²)^1.5 / |B|'],
+      en: ['diff(f, x₀) → STO A', 'f\'\'(x₀) (h=0.001) → STO B', 'R = (1+A²)^1.5 / |B|'],
+    },
     keySequence: ['KEY_LPAREN', 'KEY_1', 'KEY_ADD', 'KEY_ALPHA', 'KEY_NEG', 'KEY_SQR', 'KEY_RPAREN', 'KEY_POW', 'KEY_1', 'KEY_DOT', 'KEY_5', 'KEY_RIGHT', 'KEY_DIV', 'KEY_ABS', 'KEY_ALPHA', 'KEY_ABS', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Tại $x_0 = 0$ của $y = e^x$: bấm `diff(e^X, 0) = 1 → STO A`. Tính đạo hàm cấp 2 bằng sai phân $h = 10^{-3}$: `(e^(0.001) - 2*e^0 + e^(-0.001)) / 0.001^2 = 1 → STO B`. Bấm `abs(B)/(1+A^2)^1.5` = **`0.35355`** ($\\kappa$) và `(1+A^2)^1.5/abs(B)` = **`2.82843`** ($R = 2\\sqrt{2}$)!',
@@ -353,7 +389,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Cho phương trình hàm ẩn $F(x, y) = 0$ đi qua điểm $(x_0, y_0)$, cần tính hệ số góc tiếp tuyến $y\'(x_0)$ mà không phải đạo hàm cả biểu thức cồng kềnh.',
       en: 'Find $dy/dx$ at $(x_0, y_0)$ on an implicit curve $F(x, y) = 0$ using two `d/dx` calls.',
     },
-    magicNumbers: ['F_x = diff(F(X, y₀), x₀) → STO A', 'F_y = diff(F(x₀, X), y₀) → STO B', 'y\' = −A / B'],
+    magicNumbers: {
+      vi: ['F_x = diff(F(X, y₀), x₀) → STO A', 'F_y = diff(F(x₀, X), y₀) → STO B', 'y\' = −A / B'],
+      en: ['F_x = diff(F(X, y₀), x₀) → STO A', 'F_y = diff(F(x₀, X), y₀) → STO B', 'y\' = −A / B'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_INT', 'KEY_X', 'KEY_SHIFT', 'KEY_SQR', 'KEY_ADD', 'KEY_1', 'KEY_DOT', 'KEY_5', 'KEY_SHIFT', 'KEY_SQR', 'KEY_SUB', 'KEY_4', 'KEY_DOT', 'KEY_5', 'KEY_X', 'KEY_RIGHT', 'KEY_1', 'KEY_DOT', 'KEY_5', 'KEY_EXE', 'KEY_STO', 'KEY_NEG'],
     procedure: {
       vi: 'Xét đường cong lá Descartes $x^3 + y^3 - 3xy = 0$ tại $(1.5; 1.5)$: cố định $y=1.5$, bấm `diff(X^3 + 1.5^3 - 3*X*1.5, 1.5)` = `2.25 → STO A`. Đổi vai trò cố định $x=1.5$, bấm `diff(1.5^3 + X^3 - 3*1.5*X, 1.5)` = `2.25 → STO B`. Bấm `-A / B` $\\Rightarrow$ **`-1`**!',
@@ -381,7 +420,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Kiểm tra điểm $(x_0, y_0)$ nào trong 4 đáp án là điểm cực trị có điều kiện của $f(x, y)$ với ràng buộc $g(x, y) = 0$ (Giải tích 2).',
       en: 'Verify Lagrange multiplier stationarity $\\nabla f = \\lambda \\nabla g$ across candidate constrained extrema.',
     },
-    magicNumbers: ['diff(f(X,y₀), x₀) / diff(g(X,y₀), x₀)', 'So khớp với tỷ số theo y'],
+    magicNumbers: {
+      vi: ['diff(f(X,y₀), x₀) / diff(g(X,y₀), x₀)', 'So khớp với tỷ số theo y'],
+      en: ['diff(f(X,y₀), x₀) / diff(g(X,y₀), x₀)', 'Compare against y-derivative ratio'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_INT', 'KEY_X', 'KEY_RIGHT', 'KEY_2', 'KEY_RIGHT', 'KEY_DIV', 'KEY_SHIFT', 'KEY_INT', 'KEY_X', 'KEY_SQR', 'KEY_ADD', 'KEY_4', 'KEY_SUB', 'KEY_8', 'KEY_RIGHT', 'KEY_2', 'KEY_EXE'],
     procedure: {
       vi: 'Tối ưu $f(x,y) = xy$ với ràng buộc $g(x,y) = x^2 + 4y^2 - 8 = 0$, thử ứng viên $(2; 1)$: bấm `diff(X*1, 2) / diff(X^2+4*1^2-8, 2)` = **`1/4`**, rồi bấm `diff(2*X, 1) / diff(2^2+4*X^2-8, 1)` = **`1/4`**! Hai tỷ số khớp bằng $\\lambda = \\frac{1}{4}$ xác nhận đúng điểm dừng Lagrange!',
@@ -409,7 +451,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Xét phương trình $M(x,y)dx + N(x,y)dy = 0$ có phải vi phân toàn phần không ($M_y = N_x$), và kiểm chứng hàm ẩn đáp án $U(x,y) = C$ bằng cách kiểm $U_x = M, U_y = N$.',
       en: 'Verify ODE exactness ($\\partial M/\\partial y = \\partial N/\\partial x$) and match implicit solution $U(x,y)=C$ numerically.',
     },
-    magicNumbers: ['Điểm lẻ (x₀, y₀) = (1.3, 2.1)', 'M_y = diff(M(1.3, X), 2.1)', 'N_x = diff(N(X, 2.1), 1.3)'],
+    magicNumbers: {
+      vi: ['Điểm lẻ (x₀, y₀) = (1.3, 2.1)', 'M_y = diff(M(1.3, X), 2.1)', 'N_x = diff(N(X, 2.1), 1.3)'],
+      en: ['Generic point (x₀, y₀) = (1.3, 2.1)', 'M_y = diff(M(1.3, X), 2.1)', 'N_x = diff(N(X, 2.1), 1.3)'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_INT', 'KEY_2', 'KEY_MUL', 'KEY_1', 'KEY_DOT', 'KEY_3', 'KEY_X', 'KEY_ADD', 'KEY_3', 'KEY_RIGHT', 'KEY_2', 'KEY_DOT', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Với $(2xy + 3)dx + (x^2 - 1)dy = 0$, thử tại $(1.3; 2.1)$: bấm `diff(2*1.3*X + 3, 2.1)` = **`2.6`**, và `diff(X^2 - 1, 1.3)` = **`2.6`** $\\Rightarrow M_y = N_x$, chắc chắn là PTVP toàn phần! Tương tự, với $U(x,y) = C$ ở 4 đáp án, kiểm `diff(U(X, 2.1), 1.3)` phải khớp $M(1.3, 2.1)$.',
@@ -437,7 +482,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Môn Phương pháp tính yêu cầu lặp Gauss–Seidel cho hệ $3\\times 3$ chéo trội và ghi rõ từng giá trị $x^{(k)}, y^{(k)}, z^{(k)}$ qua các bước lặp.',
       en: 'Compute exact step-by-step Gauss–Seidel iterates for diagonally dominant $3\\times 3$ systems.',
     },
-    magicNumbers: ['A2=(7+B1−C1)/4', 'B2=(21+4*A2+C1)/8 (dùng A2 mới!)', 'C2=(15+2*A2−B2)/5'],
+    magicNumbers: {
+      vi: ['A2=(7+B1−C1)/4', 'B2=(21+4*A2+C1)/8 (dùng A2 mới!)', 'C2=(15+2*A2−B2)/5'],
+      en: ['A2=(7+B1−C1)/4', 'B2=(21+4*A2+C1)/8 (uses new A2!)', 'C2=(15+2*A2−B2)/5'],
+    },
     keySequence: ['KEY_MODE', 'KEY_ABS', 'KEY_OPTN', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Hệ $4x-y+z=7;\\; 4x-8y+z=-21;\\; -2x+y+5z=15$: nhập `A1=0, B1=0, C1=0`. Dùng `OPTN → 1 (Fill Formula)` kéo xuống dòng 12: `A2:A12`=`=(7+B1-C1)/4`, `B2:B12`=`=(21+4*A2+C1)/8` (dùng ngay `A2` mới!), `C2:C12`=`=(15+2*A2-B2)/5`. Tới dòng 12 hội tụ chính xác **`(2.0000; 4.0000; 3.0000)`**!',
@@ -465,7 +513,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Cho bảng $y_0, y_1, \\dots, y_n$ tại các mốc cách đều, cần lập bảng sai phân tiến $\\Delta^k y_i$ phục vụ đa thức nội suy Newton hoặc tìm bậc của dãy đa thức.',
       en: 'Build a complete Newton forward-difference table $\\Delta y, \\Delta^2 y, \\Delta^3 y$ and identify polynomial degree instantly.',
     },
-    magicNumbers: ['Cột A: dữ liệu y₀..y₅', 'B1:B5 = A2−A1', 'C1:C4 = B2−B1, D1:D3 = C2−C1'],
+    magicNumbers: {
+      vi: ['Cột A: dữ liệu y₀..y₅', 'B1:B5 = A2−A1', 'C1:C4 = B2−B1, D1:D3 = C2−C1'],
+      en: ['Col A: data y₀..y₅', 'B1:B5 = A2−A1', 'C1:C4 = B2−B1, D1:D3 = C2−C1'],
+    },
     keySequence: ['KEY_MODE', 'KEY_ABS', 'KEY_OPTN', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập $y = [1, 0, 5, 22, 57, 116]$ vào `A1:A6`. Dùng `OPTN → 1 (Fill Formula)` cho `B1:B5` (`=A2-A1`), `C1:C4` (`=B2-B1`), `D1:D3` (`=C2-C1`). Đọc ngay các sai phân đầu hàng 1: $\\Delta y_0 = -1, \\Delta^2 y_0 = 6$, và cả cột `D` (`D1..D3`) bằng hằng số **`6`** $\\Rightarrow$ chốt ngay bậc 3!',
@@ -493,7 +544,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Từ các giá trị hình thang $T(h), T(h/2), T(h/4)$, lập bảng tam giác Romberg tăng tốc độ hội tụ lên bậc $O(h^4), O(h^6)$ không nhầm hệ số.',
       en: 'Accelerate trapezoidal estimates $T(h), T(h/2), T(h/4)$ to $O(h^4)$ and $O(h^6)$ accuracy in `SPREADSHEET`.',
     },
-    magicNumbers: ['Cột A: T(h), T(h/2), T(h/4)', 'B1:B2 = (4*A2−A1)/3', 'C1 = (16*B2−B1)/15'],
+    magicNumbers: {
+      vi: ['Cột A: T(h), T(h/2), T(h/4)', 'B1:B2 = (4*A2−A1)/3', 'C1 = (16*B2−B1)/15'],
+      en: ['Col A: T(h), T(h/2), T(h/4)', 'B1:B2 = (4*A2−A1)/3', 'C1 = (16*B2−B1)/15'],
+    },
     keySequence: ['KEY_MODE', 'KEY_ABS', 'KEY_OPTN', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập 3 xấp xỉ hình thang cho $\\int_0^1 e^x dx$ vào `A1:A3`: `1.859140914`, `1.753931092`, `1.727221905`. Điền `B1:B2` bằng `=(4*A2-A1)/3` (Simpson `1.718861, 1.718319`), và `C1 = =(16*B2-B1)/15` thu được Romberg **`1.7182827`** (sai số chỉ $8.6\\times 10^{-7}$ so với $e-1$)!',
@@ -521,7 +575,10 @@ export const TRICKS_UNI_LINALG_CALC: CalculatorTrick[] = [
       vi: 'Tính các tích phân suy rộng chuẩn hàm đặc biệt $\\Gamma(s) = \\int_0^\\infty x^{s-1}e^{-x}dx$ và $B(p, q) = \\int_0^1 x^{p-1}(1-x)^{q-1}dx$ (kể cả khi $0 < p, q < 1$).',
       en: 'Compute Euler Gamma and Beta integrals directly even with singularities at both endpoints $0$ and $1$.',
     },
-    magicNumbers: ['B(0.5, 0.5): int(X^(-0.5)*(1−X)^(-0.5), 0, 1)', 'Γ(0.5): int(X^(-0.5)*e^(-X), 0, 20)'],
+    magicNumbers: {
+      vi: ['B(0.5, 0.5): int(X^(-0.5)*(1−X)^(-0.5), 0, 1)', 'Γ(0.5): int(X^(-0.5)*e^(-X), 0, 20)'],
+      en: ['B(0.5, 0.5): int(X^(-0.5)*(1−X)^(-0.5), 0, 1)', 'Γ(0.5): int(X^(-0.5)*e^(-X), 0, 20)'],
+    },
     keySequence: ['KEY_INT', 'KEY_X', 'KEY_POW', 'KEY_NEG', 'KEY_0', 'KEY_DOT', 'KEY_5', 'KEY_RIGHT', 'KEY_MUL', 'KEY_LPAREN', 'KEY_1', 'KEY_SUB', 'KEY_X', 'KEY_RPAREN', 'KEY_POW', 'KEY_NEG', 'KEY_0', 'KEY_DOT', 'KEY_5', 'KEY_RIGHT', 'KEY_RIGHT', 'KEY_0', 'KEY_RIGHT', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Nhờ cầu phương `Tanh-Sinh` xử lý kỳ dị tại cả hai đầu `0` và `1`: bấm `int(X^(-0.5)*(1-X)^(-0.5), 0, 1)` = **`3.1415926`** ($= \\pi$), và `int(X^(-0.5)*e^(-X), 0, 20)` = **`1.7724538`** ($= \\sqrt{\\pi}$)! Kiểm nhanh công thức $B(p,q)=\\frac{\\Gamma(p)\\Gamma(q)}{\\Gamma(p+q)}$ trong vài giây.',

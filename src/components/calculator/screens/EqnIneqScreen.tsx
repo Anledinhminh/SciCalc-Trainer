@@ -20,6 +20,16 @@ function formatInEquationPoly(deg: 2 | 3 | 4, op: IneqOperator): string {
   return `ax⁴+bx³+cx²+dx+e ${sym} 0`;
 }
 
+function localizeEqnLatex(latex: string, locale: 'vi' | 'en'): string {
+  if (locale !== 'vi') return latex;
+  return latex
+    .replace('\\text{No Solution}', '\\text{Vô nghiệm}')
+    .replace('\\text{Infinite Solutions}', '\\text{Vô số nghiệm}')
+    .replace('\\text{Invalid Equation}', '\\text{PT không hợp lệ}')
+    .replace('\\text{Local Max}', '\\text{Cực đại}')
+    .replace('\\text{Local Min}', '\\text{Cực tiểu}');
+}
+
 export const EqnIneqScreen: React.FC = () => {
   const s = useCalculatorStore();
   const locale = useTrainerStore((t) => t.locale);
@@ -193,7 +203,7 @@ export const EqnIneqScreen: React.FC = () => {
 
             <div className="flex-1 flex items-center justify-end px-1 overflow-x-auto">
               <div className="text-[19px] font-bold">
-                <KatexMath latex={currentEqnLine} />
+                <KatexMath latex={localizeEqnLatex(currentEqnLine, locale)} />
               </div>
             </div>
 

@@ -65,7 +65,7 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
       if (category !== 'all' && tr.categoryKey !== category) return false;
       if (query.trim()) {
         const q = query.toLowerCase();
-        const hay = `${tr.code} ${tr.title.vi} ${tr.title.en} ${tr.trigger.vi} ${tr.procedure.vi} ${tr.category.vi} ${tr.modeFocus} ${tr.magicNumbers.join(' ')}`.toLowerCase();
+        const hay = `${tr.code} ${tr.title.vi} ${tr.title.en} ${tr.trigger.vi} ${tr.trigger.en} ${tr.procedure.vi} ${tr.procedure.en} ${tr.category.vi} ${tr.category.en} ${tr.modeFocus} ${tr.magicNumbers.vi.join(' ')} ${tr.magicNumbers.en.join(' ')}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -283,9 +283,9 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
                     <span className="font-mono-tech text-[10px] uppercase tracking-wider font-bold" style={{ color: 'var(--text-muted)' }}>
                       {dict.tricks.magicProbes}:
                     </span>
-                    {tr.magicNumbers.map((num) => (
+                    {tr.magicNumbers[locale].map((num, idx) => (
                       <code
-                        key={num}
+                        key={`${tr.id}-mn-${idx}`}
                         className="px-1.5 py-0.5 rounded-[4px] border font-mono-tech text-[10.5px] font-semibold"
                         style={{
                           borderColor: 'var(--accent-border)',

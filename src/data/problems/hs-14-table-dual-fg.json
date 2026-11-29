@@ -18,10 +18,10 @@
     "en": "Compare $f(x) = x^2$ and $g(x) = 2^x$ on $[-1; 4]$. At which integer values of $x$ do the two curves intersect?"
   },
   "options": [
-    { "label": "A", "latex": "x = 2 \\text{ và } x = 4" },
-    { "label": "B", "latex": "x = 1 \\text{ và } x = 2" },
-    { "label": "C", "latex": "x = 0 \\text{ và } x = 4" },
-    { "label": "D", "latex": "x = 2 \\text{ và } x = 3" }
+    { "label": "A", "latex": "x = 2,\\; x = 4" },
+    { "label": "B", "latex": "x = 1,\\; x = 2" },
+    { "label": "C", "latex": "x = 0,\\; x = 4" },
+    { "label": "D", "latex": "x = 2,\\; x = 3" }
   ],
   "correctOption": "A",
   "trickSummary": {

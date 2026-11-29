@@ -632,7 +632,7 @@ function buildCompScene(state: CalculatorState, locale: Locale): VisualScene {
           metrics: [
             { label: 'X', value: formatNumber(center, 6), tone: 'accent' },
             ...(state.result && !state.result.error
-              ? [{ label: hasEq ? 'Nghiệm / Root' : 'f(X)', value: state.result.decimal, tone: 'success' as const }]
+              ? [{ label: hasEq ? (isVi ? 'Nghiệm' : 'Root') : 'f(X)', value: state.result.decimal, tone: 'success' as const }]
               : []),
           ],
         };

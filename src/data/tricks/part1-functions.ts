@@ -17,7 +17,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Tìm số đường tiệm cận của hàm phân thức hoặc hàm chứa căn $\\dfrac{\\sqrt{ax^2+b}}{cx+d}$.',
       en: 'Count horizontal and vertical asymptotes of rational or radical functions.',
     },
-    magicNumbers: ['X = 10⁶', 'X = -10⁶', 'x₀ ± 10⁻⁵'],
+    magicNumbers: {
+      vi: ['X = 10⁶', 'X = -10⁶', 'x₀ ± 10⁻⁵'],
+      en: ['X = 10⁶', 'X = -10⁶', 'x₀ ± 10⁻⁵'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_CALC', 'KEY_1', 'KEY_EXP', 'KEY_6', 'KEY_EXE'],
     procedure: {
       vi: 'TCN: `CALC` tại `10^6` và `-10^6` — ra hằng số hữu hạn $y_0$ là có TCN $y=y_0$. TCĐ: giải mẫu $=0$ được $x_0$, `CALC` tại $x_0 + 10^{-5}$ và $x_0 - 10^{-5}$ — vọt lên $\\pm 10^5$ trở lên là TCĐ.',
@@ -45,7 +48,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Tìm $m$ để $f(x) = m$ có nghiệm (hoặc $f(x) \\ge m$ đúng $\\forall x$) trên đoạn $[a; b]$.',
       en: 'Find $m$ so $f(x) = m$ has roots (or $f(x) \\ge m$ holds $\\forall x$) on $[a; b]$.',
     },
-    magicNumbers: ['Step = (b−a)/20', 'm ∈ [MIN; MAX]', 'm ≤ MIN'],
+    magicNumbers: {
+      vi: ['Step = (b−a)/20', 'm ∈ [MIN; MAX]', 'm ≤ MIN'],
+      en: ['Step = (b−a)/20', 'm ∈ [MIN; MAX]', 'm ≤ MIN'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_EXE', 'KEY_EXE'],
     procedure: {
       vi: 'Cô lập $m = f(x)$, vào `MENU → 8 (TABLE)`, nhập $f(x)$, nhấn `=` bỏ qua $g(x)$, đặt `Start = a`, `End = b`, `Step = (b-a)/20`. Có nghiệm $\\iff m \\in [\\text{MIN}; \\text{MAX}]$; đúng $\\forall x \\iff m \\le \\text{MIN}$.',
@@ -73,7 +79,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Hỏi số nghiệm thực của $f(x)=0$ hoặc số giao điểm $f(x)=g(x)$ trên $[a; b]$.',
       en: 'Count distinct real roots of $f(x)=g(x)$ on $[a; b]$.',
     },
-    magicNumbers: ['h(x) = f(x) − g(x)', 'Đếm số lần đổi dấu'],
+    magicNumbers: {
+      vi: ['h(x) = f(x) − g(x)', 'Đếm số lần đổi dấu'],
+      en: ['h(x) = f(x) − g(x)', 'Count sign changes'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_EXE', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập $h(x) = f(x) - g(x)$ vào `TABLE`, quét đoạn khảo sát. Mỗi lần $h(x)$ đổi dấu giữa 2 dòng liên tiếp ứng với ít nhất 1 nghiệm thực theo định lý giá trị trung gian.',
@@ -101,7 +110,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Tìm điểm cực đại, cực tiểu hoặc giá trị cực trị của $y = ax^3+bx^2+cx+d$ không cần đạo hàm.',
       en: 'Read local max/min coordinates of quadratics and cubics without differentiating.',
     },
-    magicNumbers: ['MENU → 9 → 2 → 3', 'Bấm = qua nghiệm'],
+    magicNumbers: {
+      vi: ['MENU → 9 → 2 → 3', 'Bấm = qua nghiệm'],
+      en: ['MENU → 9 → 2 → 3', 'Press = through roots'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_2', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 9 → 2` chọn bậc `2` hoặc `3`, nhập hệ số rồi bấm `=` liên tiếp vượt qua các nghiệm — máy tự in tọa độ `Local Max` và `Local Min`.',
@@ -129,7 +141,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'So sánh $f(x)$ và $g(x)$ trên $[a;b]$ hoặc dò nhanh hoành độ giao điểm nguyên.',
       en: 'Compare two curves $f(x)$ and $g(x)$ simultaneously on $[a;b]$.',
     },
-    magicNumbers: ['f(x) = ... =', 'g(x) = ... ='],
+    magicNumbers: {
+      vi: ['f(x) = ... =', 'g(x) = ... ='],
+      en: ['f(x) = ... =', 'g(x) = ... ='],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_X', 'KEY_SQR', 'KEY_EXE', 'KEY_2', 'KEY_POW', 'KEY_X', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 8 (TABLE)`, nhập `f(x)` bấm `=`, nhập tiếp `g(x)` bấm `=`, đặt `Start/End/Step` để đối chiếu trực tiếp 2 cột giá trị.',
@@ -157,7 +172,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Cần giải $y\' \\ge 0$ hoặc $y\' \\le 0$ cho hàm đa thức bậc 3, 4, 5 mà không muốn vẽ bảng xét dấu.',
       en: 'Solve polynomial derivative sign inequalities without drawing sign charts.',
     },
-    magicNumbers: ['MENU → A (phím (-))', 'Bậc 2 / 3 / 4'],
+    magicNumbers: {
+      vi: ['MENU → A (phím (-))', 'Bậc 2 / 3 / 4'],
+      en: ['MENU → A ((-) key)', 'Degree 2 / 3 / 4'],
+    },
     keySequence: ['KEY_MODE', 'KEY_NEG', 'KEY_2', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Đạo hàm $y\'$, vào `MENU → A (INEQ)` chọn bậc và dấu `≥ 0` hoặc `≤ 0`, nhập hệ số để máy trả ngay tập khoảng nghiệm KaTeX.',
@@ -185,7 +203,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Đề chỉ cho đồ thị hoặc bảng xét dấu $f\'(x)$ (có cực trị tại $x_1, x_2, x_3$) và hỏi số cực trị / khoảng đơn điệu của $g(x) = f(u(x)) + v(x)$.',
       en: 'Given only the sign chart/extrema of $f\'(x)$, find extrema or monotonicity of $g(x) = f(u(x)) + v(x)$.',
     },
-    magicNumbers: ['f\'(x) = k(x−x₁)(x−x₂)...', 'g\'(x) = u\'(x)·f\'(u(x)) + v\'(x)'],
+    magicNumbers: {
+      vi: ['f\'(x) = k(x−x₁)(x−x₂)...', 'g\'(x) = u\'(x)·f\'(u(x)) + v\'(x)'],
+      en: ['f\'(x) = k(x−x₁)(x−x₂)...', 'g\'(x) = u\'(x)·f\'(u(x)) + v\'(x)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_X', 'KEY_SUB', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Dựng hàm đại diện $f\'(x) = \\pm(x-x_1)(x-x_2)(x-x_3)$ đúng dấu bảng biến thiên (chọn hệ số $k$ sao cho khớp chiều lên/xuống). Sau đó nhập thẳng $g\'(x) = u\'(x) \\cdot f\'(u(x)) + v\'(x)$ vào `TABLE` đếm số lần đổi dấu!',
@@ -213,7 +234,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Tìm tham số $m$ nguyên để $y = |f(x) + m|$ có đúng $5$ hoặc $7$ điểm cực trị, hoặc $y = f(|x|)$ có $k$ cực trị.',
       en: 'Find integer $m$ so $|f(x)+m|$ or $f(|x|)$ has a specified number of extrema.',
     },
-    magicNumbers: ['Số CT |f(x)+m| = a + b', 'Thử m trực tiếp trong TABLE'],
+    magicNumbers: {
+      vi: ['Số CT |f(x)+m| = a + b', 'Thử m trực tiếp trong TABLE'],
+      en: ['Extrema |f(x)+m| = a + b', 'Test m directly in TABLE'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_ABS', 'KEY_X', 'KEY_SHIFT', 'KEY_SQR', 'KEY_EXE'],
     procedure: {
       vi: 'Nhớ công thức vàng: số cực trị $|f(x)+m| = a + b$ ($a$ = số cực trị của $f(x)$, $b$ = số nghiệm bội lẻ của $f(x) = -m$). Dùng `EQN` tìm các giá trị cực trị $y_{CĐ}, y_{CT}$ của $f(x)$, rồi thử biên $m$ trực tiếp bằng `Abs(f(X)+m)` trong `TABLE`!',
@@ -241,7 +265,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Tìm $m$ nguyên để $y = f(x, m)$ đồng biến (hoặc nghịch biến) trên $(a; b)$ khi $m$ nằm bậc nhất trong $y\'$.',
       en: 'Find $m$ so $y=f(x,m)$ is increasing/decreasing on $(a;b)$ when $y\'$ is linear in $m$.',
     },
-    magicNumbers: ['y\' ≥ 0 ⇔ m ≤ g(x)', 'TABLE trên [a; b]'],
+    magicNumbers: {
+      vi: ['y\' ≥ 0 ⇔ m ≤ g(x)', 'TABLE trên [a; b]'],
+      en: ['y\' ≥ 0 ⇔ m ≤ g(x)', 'TABLE on [a; b]'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_FRAC', 'KEY_EXE', 'KEY_EXE'],
     procedure: {
       vi: 'Tính $y\' \\ge 0$, cô lập $m \\le g(x)$ (hoặc $m \\ge g(x)$) trên $(a; b)$. Vào `TABLE` quét $g(x)$ trên `[a; b]` với `Step = (b-a)/20`: nếu $m \\le g(x)$ lấy $m \\le \\text{MIN}$; nếu $m \\ge g(x)$ lấy $m \\ge \\text{MAX}$.',
@@ -269,7 +296,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Tìm $m$ để $y = |f(x) + m|$ đồng biến trên $(1; 3)$ với 4 đáp án chứa các đoạn giá trị $m$.',
       en: 'Find $m$ so $|f(x)+m|$ is increasing on $(1;3)$ given 4 candidate parameter intervals.',
     },
-    magicNumbers: ['d/dx tại x = 1.1, 2.0, 2.9', 'Thử m biên từ đáp án'],
+    magicNumbers: {
+      vi: ['d/dx tại x = 1.1, 2.0, 2.9', 'Thử m biên từ đáp án'],
+      en: ['d/dx at x = 1.1, 2.0, 2.9', 'Test boundary m from options'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_INT', 'KEY_ABS', 'KEY_X', 'KEY_RIGHT', 'KEY_2', 'KEY_EXE'],
     procedure: {
       vi: 'Lấy một giá trị $m$ nằm trong đáp án A nhưng không thuộc B, thế vào `d/dx(Abs(f(X)+m))` tại 3 điểm `1.1`, `2.0`, `2.9`. Nếu cả 3 đều **dương** ⇒ $m$ thỏa mãn; có 1 điểm **âm** ⇒ loại ngay đáp án chứa $m$ đó!',
@@ -297,7 +327,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Tìm $m$ sao cho $\\max_{[a;b]} |f(x) + m|$ đạt GTNN (hoặc bằng hằng số $k$ cho trước).',
       en: 'Find $m$ minimizing $\\max_{[a;b]} |f(x)+m|$ or setting it equal to $k$.',
     },
-    magicNumbers: ['M = MAX f(x), m₀ = MIN f(x)', 'Min(Max) = (M − m₀)/2', 'm* = −(M + m₀)/2'],
+    magicNumbers: {
+      vi: ['M = MAX f(x), m₀ = MIN f(x)', 'Min(Max) = (M − m₀)/2', 'm* = −(M + m₀)/2'],
+      en: ['M = MAX f(x), m₀ = MIN f(x)', 'Min(Max) = (M − m₀)/2', 'm* = −(M + m₀)/2'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_EXE', 'KEY_EXE'],
     procedure: {
       vi: 'Quét `TABLE` tìm $M = \\max_{[a;b]} f(x)$ và $n = \\min_{[a;b]} f(x)$. Khi đó $\\max |f(x)+m| = \\max(|M+m|, |n+m|)$ đạt GTNN bằng $\\dfrac{M-n}{2}$ khi và chỉ khi **$m = -\\dfrac{M+n}{2}$**!',
@@ -325,7 +358,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Tìm hệ số góc tiếp tuyến $k = f\'(x_0)$ hoặc đếm số tiếp tuyến kẻ từ $A(x_A; y_A)$ đến đồ thị $y=f(x)$.',
       en: 'Find tangent slope $f\'(x_0)$ or count tangents from an external point $A(x_A, y_A)$.',
     },
-    magicNumbers: ['k = d/dx(f, x₀)', 'y₀ − k·x₀', 'TABLE phương trình tiếp điểm'],
+    magicNumbers: {
+      vi: ['k = d/dx(f, x₀)', 'y₀ − k·x₀', 'TABLE phương trình tiếp điểm'],
+      en: ['k = d/dx(f, x₀)', 'y₀ − k·x₀', 'TABLE tangency equation'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_INT', 'KEY_X', 'KEY_RIGHT', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Tại điểm: bấm `SHIFT + ∫` tính $k = f\'(x_0)$ lưu `A`, tính tung độ góc $b = f(x_0) - A \\cdot x_0$. Từ điểm ngoài $A(x_A; y_A)$: đưa PT $f(x) - y_A = f\'(x)(x - x_A)$ vào `TABLE` đếm số nghiệm $x$ phân biệt!',
@@ -353,7 +389,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Tìm số giao điểm với trục hoành hoặc diện tích/góc tam giác tạo bởi 3 điểm cực trị của $y = ax^4+bx^2+c$.',
       en: 'Find roots or the triangle formed by the 3 extrema of $y = ax^4+bx^2+c$.',
     },
-    magicNumbers: ['MENU → 9 → 2 → 4', 'ab < 0 ⇒ 3 cực trị', 'x = ±√(-b/2a)'],
+    magicNumbers: {
+      vi: ['MENU → 9 → 2 → 4', 'ab < 0 ⇒ 3 cực trị', 'x = ±√(-b/2a)'],
+      en: ['MENU → 9 → 2 → 4', 'ab < 0 ⇒ 3 extrema', 'x = ±√(-b/2a)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_2', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 9 → 2 → 4` nhập `(a, 0, b, 0, c)` đọc ngay đủ 4 nghiệm thực/phức. Để kiểm tra tam giác 3 cực trị vuông/đều: tính nhanh $A(0; c)$ và $B(\\sqrt{-b/2a}; c - b^2/4a)$ rồi dùng `VECTOR` đo góc!',
@@ -381,7 +420,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Đề cho hình vẽ đồ thị $y = f(x)$ đi qua các điểm lưới và hỏi đó là đồ thị của hàm số nào trong 4 đáp án.',
       en: 'Match a plotted graph passing through grid points to 1 of 4 equations.',
     },
-    magicNumbers: ['CALC X = 0 (giao Oy)', 'CALC X = 1', 'CALC X = 100 (dấu nhánh phải)'],
+    magicNumbers: {
+      vi: ['CALC X = 0 (giao Oy)', 'CALC X = 1', 'CALC X = 100 (dấu nhánh phải)'],
+      en: ['CALC X = 0 (y-intercept)', 'CALC X = 1', 'CALC X = 100 (right-tail sign)'],
+    },
     keySequence: ['KEY_CALC', 'KEY_0', 'KEY_EXE', 'KEY_CALC', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Đọc 2 điểm rõ nét trên hình (như $(0; y_0)$ và $(1; y_1)$) cộng chiều nhánh phải ($x \\to +\\infty$). `CALC` nhanh tại `0`, `1`, `100` để chốt ngay đáp án khớp 100% không cần phân tích dấu $a, b, c, d$.',
@@ -409,7 +451,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Cần xác định nhanh $f\'\'(x_0) < 0$ (cực đại) hay $> 0$ (cực tiểu) hoặc kiểm tra điểm uốn cho hàm phức tạp.',
       en: 'Test concavity ($f\'\'(x_0) \\lessgtr 0$) or inflection points for complex functions.',
     },
-    magicNumbers: ['h = 0.001', '(f(x+h) − 2f(x) + f(x−h)) / h²'],
+    magicNumbers: {
+      vi: ['h = 0.001', '(f(x+h) − 2f(x) + f(x−h)) / h²'],
+      en: ['h = 0.001', '(f(x+h) − 2f(x) + f(x−h)) / h²'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_CALC', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Dùng công thức sai phân trung tâm cấp 2: $f\'\'(x_0) \\approx \\dfrac{f(x_0+0.001) - 2f(x_0) + f(x_0-0.001)}{0.001^2}$. Nếu kết quả âm là điểm cực đại/lõm; dương là cực tiểu/lồi; $\\approx 0$ là điểm uốn!',
@@ -437,7 +482,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Cho ràng buộc $x^2 + y^2 = 4$ hoặc $x + 2y = 5$, tìm Min–Max của $P(x, y)$.',
       en: 'Optimize $P(x, y)$ subject to a circle/line constraint $g(x, y) = 0$.',
     },
-    magicNumbers: ['x = R·cos(θ), y = R·sin(θ)', 'TABLE θ ∈ [0; 360] (DEG)'],
+    magicNumbers: {
+      vi: ['x = R·cos(θ), y = R·sin(θ)', 'TABLE θ ∈ [0; 360] (DEG)'],
+      en: ['x = R·cos(θ), y = R·sin(θ)', 'TABLE θ ∈ [0; 360] (DEG)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_COS', 'KEY_X', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Nếu ràng buộc là đường thẳng: rút $y$ theo $x$ rồi quét `TABLE`. Nếu ràng buộc là đường tròn $(x-a)^2+(y-b)^2=R^2$: lượng giác hóa $x = a + R\\cos X, y = b + R\\sin X$ (chế độ `DEG`) rồi quét `TABLE` từ `0` đến `360`, `Step = 15`!',
@@ -465,7 +513,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Chương trình Toán 12 mới (CT 2018): tìm đường tiệm cận xiên $y = ax + b$ của $y = \\dfrac{px^2+qx+r}{cx+d}$.',
       en: 'Find slant asymptote $y = ax + b$ of rational functions in the 2018 curriculum.',
     },
-    magicNumbers: ['a = f(10⁶) / 10⁶', 'b = f(10⁶) − a·10⁶'],
+    magicNumbers: {
+      vi: ['a = f(10⁶) / 10⁶', 'b = f(10⁶) − a·10⁶'],
+      en: ['a = f(10⁶) / 10⁶', 'b = f(10⁶) − a·10⁶'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_CALC', 'KEY_1', 'KEY_EXP', 'KEY_6', 'KEY_EXE'],
     procedure: {
       vi: 'Bấm `CALC` tính $a = \\lim \\frac{f(x)}{x}$ tại `X = 10^6` (lưu vào `A`). Sau đó nhập $f(X) - A \\cdot X$, `CALC` tại `X = 10^6` ra ngay hệ số $b$ của tiệm cận xiên $y = ax + b$!',
@@ -493,7 +544,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Viết phương trình đường thẳng đi qua hai điểm cực đại, cực tiểu của $y = ax^3+bx^2+cx+d$ mà không cần chia đa thức $y$ cho $y\'$.',
       en: 'Find the line joining the two extrema of a cubic without polynomial long division.',
     },
-    magicNumbers: ['EQN bậc 3 → (x₁,y₁), (x₂,y₂)', 'EQN hệ 2 ẩn → k, b'],
+    magicNumbers: {
+      vi: ['EQN bậc 3 → (x₁,y₁), (x₂,y₂)', 'EQN hệ 2 ẩn → k, b'],
+      en: ['EQN cubic → (x₁,y₁), (x₂,y₂)', 'EQN 2-var system → k, b'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_2', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Bước 1: vào `MENU → 9 → 2 → 3` đọc 2 điểm cực trị $(x_1; y_1)$ và $(x_2; y_2)$. Bước 2: vào `MENU → 9 → 1 → 2` (Hệ 2 ẩn) nhập `x₁·k + 1·b = y₁` và `x₂·k + 1·b = y₂` ra ngay đường thẳng $y = kx + b$!',
@@ -521,7 +575,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Tìm $m$ để $y = \\dfrac{x - 1}{x^2 - 2mx + m + 2}$ có đúng 2 (hoặc 3) đường tiệm cận.',
       en: 'Find $m$ so a parameterized rational function has exactly 2 or 3 asymptotes.',
     },
-    magicNumbers: ['Thay m biên', 'Giải mẫu = 0 (EQN)', 'Kiểm tra rút gọn tử'],
+    magicNumbers: {
+      vi: ['Thay m biên', 'Giải mẫu = 0 (EQN)', 'Kiểm tra rút gọn tử'],
+      en: ['Sub boundary m', 'Solve denom = 0 (EQN)', 'Check numerator cancellation'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_2', 'KEY_2', 'KEY_EXE'],
     procedure: {
       vi: 'Thế giá trị $m$ nằm trong đáp án này nhưng không thuộc đáp án kia vào mẫu số, bấm `EQN` tìm nghiệm mẫu $x_1, x_2$, rồi `CALC` hàm ban đầu tại $x_i + 10^{-5}$: nếu mẫu triệt tiêu với tử (ra số hữu hạn) thì không phải TCĐ!',
@@ -549,7 +606,10 @@ export const TRICKS_FUNCTIONS: CalculatorTrick[] = [
       vi: 'Tìm GTLN/GTNN của $y = f(\\sin x + \\cos x)$ hoặc $y = f(x^2 - 2x)$ trên đoạn $[a; b]$.',
       en: 'Find global extrema of $f(u(x))$ on $[a; b]$ using nested domain mapping.',
     },
-    magicNumbers: ['Tầng 1: quét u(x) → [u_min; u_max]', 'Tầng 2: quét f(t) trên [u_min; u_max]'],
+    magicNumbers: {
+      vi: ['Tầng 1: quét u(x) → [u_min; u_max]', 'Tầng 2: quét f(t) trên [u_min; u_max]'],
+      en: ['Stage 1: scan u(x) → [u_min; u_max]', 'Stage 2: scan f(t) on [u_min; u_max]'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_SIN', 'KEY_X', 'KEY_RPAREN', 'KEY_ADD', 'KEY_COS', 'KEY_X', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Tầng 1: quét `TABLE` cho hàm trong $u(x)$ trên $[a;b]$ để chốt miền giá trị $[u_{\\min}; u_{\\max}]$. Tầng 2: quét `TABLE` cho hàm ngoài $f(t)$ trên đúng đoạn $[u_{\\min}; u_{\\max}]$ vừa tìm ra!',

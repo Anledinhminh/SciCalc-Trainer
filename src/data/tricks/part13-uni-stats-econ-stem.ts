@@ -17,7 +17,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Cho chuỗi lợi suất thị trường $R_m$ (`X`) và cổ phiếu $R_i$ (`Y`), tính hệ số rủi ro hệ thống $\\beta_{\\text{CAPM}} = \\frac{\\text{Cov}(R_m, R_i)}{\\text{Var}(R_m)}$ và $R^2$.',
       en: 'Compute CAPM systematic risk $\\beta$, correlation $r$, and $R^2$ from paired asset-market returns.',
     },
-    magicNumbers: ['STAT → 2 (y = a + bx)', 'OPTN → 2 đọc b = β_CAPM', 'Cov(X,Y) = b · s_x²'],
+    magicNumbers: {
+      vi: ['STAT → 2 (y = a + bx)', 'OPTN → 2 đọc b = β_CAPM', 'Cov(X,Y) = b · s_x²'],
+      en: ['STAT → 2 (y = a + bx)', 'OPTN → 2 read b = β_CAPM', 'Cov(X,Y) = b · s_x²'],
+    },
     keySequence: ['KEY_MODE', 'KEY_6', 'KEY_2', 'KEY_OPTN', 'KEY_2'],
     procedure: {
       vi: 'Vào `MENU → 6 → 2 (y = a+bx)`, nhập lợi suất thị trường vào `X` (`0.02, -0.01, 0.04, 0.01, 0.03`) và cổ phiếu vào `Y` (`0.03, -0.02, 0.05, 0.015, 0.04`). Bấm `OPTN → 2`: độ dốc **`b = 1.4054`** chính là $\\beta_{\\text{CAPM}}$ và `r = 0.9904`! Muốn lấy hiệp phương sai mẫu, chỉ việc nhân `b * s_x^2`.',
@@ -45,7 +48,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Bảng dữ liệu cặp $(x_i, y_i)$ đi kèm cột số lần lặp/trọng số $n_i$ (WLS hoặc bảng tương quan XSTK), không muốn nhập trùng nhiều dòng giống nhau.',
       en: 'Fit weighted least squares or grouped 2-variable frequency tables without duplicating identical $(x_i, y_i)$ rows.',
     },
-    magicNumbers: ['STAT → 2 (2-Var)', 'OPTN → 4 bật Freq ON', 'Cột X, Y, Freq → OPTN → 2'],
+    magicNumbers: {
+      vi: ['STAT → 2 (2-Var)', 'OPTN → 4 bật Freq ON', 'Cột X, Y, Freq → OPTN → 2'],
+      en: ['STAT → 2 (2-Var)', 'OPTN → 4 set Freq ON', 'Col X, Y, Freq → OPTN → 2'],
+    },
     keySequence: ['KEY_MODE', 'KEY_6', 'KEY_2', 'KEY_OPTN', 'KEY_4', 'KEY_OPTN', 'KEY_2'],
     procedure: {
       vi: 'Trong `STAT → 2`, bấm `OPTN → 4` đảm bảo `Freq ON` (hiện 3 cột `X | Y | Freq`). Nhập `(1, 3, f=2)`, `(2, 5, f=5)`, `(3, 8, f=3)`, bấm `OPTN → 2` $\\Rightarrow$ máy tính đúng tổng trọng số **`n = 10`**, đường hồi quy **`y = 0.1429 + 2.5510x`**, **`r = 0.9905`**!',
@@ -73,7 +79,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Dữ liệu thực nghiệm có dạng cong parabol (năng suất theo liều lượng, lợi nhuận theo giá bán), cần khớp $y = a + bx + cx^2$ và tìm đỉnh tối ưu.',
       en: 'Fit quadratic response curves $y = a + bx + cx^2$ to experimental data and locate the empirical extremum.',
     },
-    magicNumbers: ['MENU → 6 → 3 (y = a+bx+cx²)', 'Đỉnh x* = −b / (2c)', 'Dự báo ŷ(x)'],
+    magicNumbers: {
+      vi: ['MENU → 6 → 3 (y = a+bx+cx²)', 'Đỉnh x* = −b / (2c)', 'Dự báo ŷ(x)'],
+      en: ['MENU → 6 → 3 (y = a+bx+cx²)', 'Vertex x* = −b / (2c)', 'Forecast ŷ(x)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_6', 'KEY_3', 'KEY_OPTN', 'KEY_2'],
     procedure: {
       vi: 'Vào `MENU → 6 → 3 (Quadratic)`, nhập `(1,8), (2,14), (3,16), (4,14), (5,8)`, bấm `OPTN → 2` đọc ngay `a = -2`, `b = 12`, `c = -2`. Tính hoành độ đỉnh tối ưu $x^* = -b/(2c) = 3$, và bấm dự báo `ŷ(3.5) = 15.5` ngay trên màn hình kết quả!',
@@ -101,7 +110,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Thiết kế khảo sát XSTK cần ước lượng trung bình (hoặc tỉ lệ $p$) với độ tin cậy $1-\\alpha$ và sai số biên không quá $E$: hỏi cỡ mẫu tối thiểu $n$.',
       en: 'Determine minimum survey sample size $n$ for a target confidence level and margin of error $E$.',
     },
-    magicNumbers: ['DIST → 3 (CENTER, Area=0.95)', 'COMP: (Ans·σ / E)²', 'Làm tròn LÊN ⌈n⌉'],
+    magicNumbers: {
+      vi: ['DIST → 3 (CENTER, Area=0.95)', 'COMP: (Ans·σ / E)²', 'Làm tròn LÊN ⌈n⌉'],
+      en: ['DIST → 3 (CENTER, Area=0.95)', 'COMP: (Ans·σ / E)²', 'Round UP ⌈n⌉'],
+    },
     keySequence: ['KEY_MODE', 'KEY_7', 'KEY_3', 'KEY_EXE', 'KEY_MODE', 'KEY_1', 'KEY_LPAREN', 'KEY_ANS', 'KEY_MUL', 'KEY_1', 'KEY_2', 'KEY_DIV', 'KEY_3', 'KEY_RPAREN', 'KEY_SQR', 'KEY_EXE'],
     procedure: {
       vi: 'Cần KTC $95\\%$, $\\sigma = 12$, sai số $E \\le 3$: vào `MENU → 7 → 3 (Inv Normal)` chọn `Tail: CENTER, Area = 0.95, σ = 1, μ = 0` $\\Rightarrow z = 1.95996$ (tự lưu vào `Ans`). Chuyển về `COMP` (`MENU → 1`), bấm `(Ans * 12 / 3)^2 = 61.463` $\\Rightarrow$ làm tròn lên **`n = 62`**!',
@@ -129,7 +141,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Khi $n$ rất lớn ($n \\ge 50$) và $p$ rất nhỏ ($np \\le 5$), cần xấp xỉ $B(n, p) \\approx P(\\lambda = np)$ hoặc đối chiếu sai số giữa phân phối gốc và Poisson.',
       en: 'Approximate rare-event Binomial probabilities with Poisson($\\lambda = np$) and compare exact discrepancy in `DIST`.',
     },
-    magicNumbers: ['λ = n·p', 'Binomial CD vs Poisson CD (Trang 2)', 'P(X ≥ 1) = 1 − PoissonPD(0, λ)'],
+    magicNumbers: {
+      vi: ['λ = n·p', 'Binomial CD vs Poisson CD (Trang 2)', 'P(X ≥ 1) = 1 − PoissonPD(0, λ)'],
+      en: ['λ = n·p', 'Binomial CD vs Poisson CD (Page 2)', 'P(X ≥ 1) = 1 − PoissonPD(0, λ)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_7', 'KEY_DOWN', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Với $n=500, p=0.004 \\Rightarrow \\lambda = 500\\times 0.004 = 2$: bấm `DIST → ▼ → 1 (Binomial CD)` cho `k=3` ra **`0.85749`**, đối chiếu `DIST → ▼ → 3 (Poisson CD)` với `k=3, λ=2` ra **`0.85712`** (lệch chỉ $0.00037$!). Tính nhanh biến cố "có ít nhất 1 lỗi": `1 - PoissonPD(0, 2) = 0.86466`.',
@@ -157,7 +172,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Tính $P(a \\le X \\le b)$ cho $X \\sim B(n, p)$ theo định lý De Moivre–Laplace dùng phân phối chuẩn kèm **hiệu chỉnh liên tục** trong bài thi XSTK ĐH.',
       en: 'Apply De Moivre–Laplace Normal approximation with $\\pm 0.5$ continuity correction and cross-check against exact `Binomial CD`.',
     },
-    magicNumbers: ['μ = n·p, σ = √(n·p·(1−p))', 'Lower = a − 0.5, Upper = b + 0.5', 'Normal CD (DIST → 2)'],
+    magicNumbers: {
+      vi: ['μ = n·p, σ = √(n·p·(1−p))', 'Lower = a − 0.5, Upper = b + 0.5', 'Normal CD (DIST → 2)'],
+      en: ['μ = n·p, σ = √(n·p·(1−p))', 'Lower = a − 0.5, Upper = b + 0.5', 'Normal CD (DIST → 2)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_7', 'KEY_2', 'KEY_3', 'KEY_4', 'KEY_DOT', 'KEY_5', 'KEY_EXE', 'KEY_4', 'KEY_5', 'KEY_DOT', 'KEY_5', 'KEY_EXE'],
     procedure: {
       vi: 'Với $B(100, 0.4)$, có $\\mu = 40, \\sigma = \\sqrt{24}$. Tính $P(35 \\le X \\le 45)$: vào `MENU → 7 → 2 (Normal CD)`, nới biên thành **`Lower = 34.5`**, **`Upper = 45.5`**, `σ = sqrt(24)`, `μ = 40` $\\Rightarrow$ **`0.73843`** (khớp sát nút giá trị thật `BinomialCD(45) - BinomialCD(34) = 0.73857`!).',
@@ -185,7 +203,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'So sánh 2 gói lãi suất danh nghĩa khác kỳ ghép lãi (ghép tháng, ghép quý, ghép ngày, hay liên tục) để chọn lãi suất thực hiệu dụng (EAR) tốt hơn.',
       en: 'Convert nominal APR across compounding frequencies to EAR and compare offers cleanly via `VERIFY`.',
     },
-    magicNumbers: ['EAR = (1 + r/m)^m − 1', 'Liên tục: e^r − 1', 'VERIFY đối chiếu 2 vế'],
+    magicNumbers: {
+      vi: ['EAR = (1 + r/m)^m − 1', 'Liên tục: e^r − 1', 'VERIFY đối chiếu 2 vế'],
+      en: ['EAR = (1 + r/m)^m − 1', 'Continuous: e^r − 1', 'VERIFY compare both sides'],
+    },
     keySequence: ['KEY_LPAREN', 'KEY_1', 'KEY_ADD', 'KEY_0', 'KEY_DOT', 'KEY_1', 'KEY_2', 'KEY_DIV', 'KEY_1', 'KEY_2', 'KEY_RPAREN', 'KEY_POW', 'KEY_1', 'KEY_2', 'KEY_RIGHT', 'KEY_SUB', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Gói A: `12%/năm` ghép lãi tháng $\\Rightarrow$ bấm `(1 + 0.12/12)^12 - 1` = **`0.126825`** (`12.6825%`). Gói liên tục: `e^0.12 - 1` = **`0.127497`** (`12.7497%`). Để chốt nhanh hơn gói C `12.6%/năm`, vào `MENU → D (VERIFY)` kiểm `(1+0.12/12)^12 - 1 > 0.126` $\\Rightarrow$ **`TRUE`**!',
@@ -213,7 +234,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Cho mệnh giá $F$, coupon $C$, kỳ hạn $n$ và giá thị trường $P_0$, tính lợi suất đáo hạn YTM và thời gian đáo hạn bình quân điều chỉnh $D_{\\text{mod}} = -\\frac{1}{P}\\frac{dP}{dy}$.',
       en: 'Solve exact bond Yield to Maturity (YTM) and compute Modified Duration without building cash-flow tables.',
     },
-    magicNumbers: ['P(y) = C·(1−(1+y)⁻ⁿ)/y + F/(1+y)ⁿ', 'SOLVE P(X)=P₀ → STO A', 'D_mod = −(1/P₀)·diff(P(X), A)'],
+    magicNumbers: {
+      vi: ['P(y) = C·(1−(1+y)⁻ⁿ)/y + F/(1+y)ⁿ', 'SOLVE P(X)=P₀ → STO A', 'D_mod = −(1/P₀)·diff(P(X), A)'],
+      en: ['P(y) = C·(1−(1+y)⁻ⁿ)/y + F/(1+y)ⁿ', 'SOLVE P(X)=P₀ → STO A', 'D_mod = −(1/P₀)·diff(P(X), A)'],
+    },
     keySequence: ['KEY_NEG', 'KEY_LPAREN', 'KEY_1', 'KEY_DIV', 'KEY_9', 'KEY_5', 'KEY_8', 'KEY_RPAREN', 'KEY_SHIFT', 'KEY_INT', 'KEY_6', 'KEY_0', 'KEY_MUL', 'KEY_LPAREN', 'KEY_1', 'KEY_SUB', 'KEY_LPAREN', 'KEY_1', 'KEY_ADD', 'KEY_X', 'KEY_RPAREN', 'KEY_POW', 'KEY_NEG', 'KEY_5', 'KEY_RPAREN', 'KEY_RPAREN', 'KEY_DIV', 'KEY_X', 'KEY_ADD', 'KEY_1', 'KEY_0', 'KEY_0', 'KEY_0', 'KEY_DIV', 'KEY_LPAREN', 'KEY_1', 'KEY_ADD', 'KEY_X', 'KEY_RPAREN', 'KEY_POW', 'KEY_5', 'KEY_RPAREN', 'KEY_COMMA', 'KEY_ALPHA', 'KEY_NEG', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Trái phiếu 5 năm, coupon $60$, mệnh giá $1000$, giá $958$: chạy `SOLVE` cho `60*(1-(1+X)^(-5))/X + 1000/(1+X)^5 = 958` từ `X = 0.07` $\\Rightarrow$ **`YTM = 0.07025`** (`7.025% → STO A`). Bấm tiếp `-(1/958)*diff(P(X), A)` ra ngay Modified Duration **`4.1597` năm** (và Macaulay Duration $= D_{\\text{mod}}(1+A) = 4.452$ năm)!',
@@ -241,7 +265,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Cho hàm cầu ngược $P_d(Q)$ và hàm cung ngược $P_s(Q)$ (kể cả phi tuyến bậc 2, căn, mũ), tìm điểm cân bằng $(Q^*, P^*)$, thặng dư tiêu dùng $CS$ và sản xuất $PS$.',
       en: 'Find market equilibrium $(Q^*, P^*)$ and evaluate Consumer and Producer Surplus for linear or nonlinear curves.',
     },
-    magicNumbers: ['SOLVE Pd(X) = Ps(X) → STO A (Q*)', 'Ps(A) → STO B (P*)', 'CS = ∫₀ᴬ (Pd−B), PS = ∫₀ᴬ (B−Ps)'],
+    magicNumbers: {
+      vi: ['SOLVE Pd(X) = Ps(X) → STO A (Q*)', 'Ps(A) → STO B (P*)', 'CS = ∫₀ᴬ (Pd−B), PS = ∫₀ᴬ (B−Ps)'],
+      en: ['SOLVE Pd(X) = Ps(X) → STO A (Q*)', 'Ps(A) → STO B (P*)', 'CS = ∫₀ᴬ (Pd−B), PS = ∫₀ᴬ (B−Ps)'],
+    },
     keySequence: ['KEY_INT', 'KEY_1', 'KEY_0', 'KEY_0', 'KEY_SUB', 'KEY_2', 'KEY_X', 'KEY_SUB', 'KEY_ALPHA', 'KEY_ABS', 'KEY_RIGHT', 'KEY_0', 'KEY_RIGHT', 'KEY_ALPHA', 'KEY_NEG', 'KEY_EXE'],
     procedure: {
       vi: 'Với $P_d = 100 - 2Q$, $P_s = 10 + Q$: chạy `SOLVE` cho `100 - 2X = 10 + X` $\\Rightarrow$ **`Q* = 30`** (`STO A`), tính `10 + A` = **`P* = 40`** (`STO B`). Bấm `int(100 - 2X - B, 0, A)` = **`900`** ($CS$) và `int(B - (10 + X), 0, A)` = **`450`** ($PS$)!',
@@ -269,7 +296,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Kiểm định độ phù hợp phân phối (XSTK, Di truyền Sinh học, Kinh tế) với bảng tần số quan sát $O_i$ và kỳ vọng $E_i$ qua nhiều nhóm.',
       en: 'Compute multi-category Pearson $\\chi^2$ test statistics cleanly without summing $k$ fractions by hand.',
     },
-    magicNumbers: ['Cột A: O_i, Cột B: E_i', 'C1:Ck = (A1−B1)² / B1', 'SUM(C1:Ck)'],
+    magicNumbers: {
+      vi: ['Cột A: O_i, Cột B: E_i', 'C1:Ck = (A1−B1)² / B1', 'SUM(C1:Ck)'],
+      en: ['Col A: O_i, Col B: E_i', 'C1:Ck = (A1−B1)² / B1', 'SUM(C1:Ck)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_ABS', 'KEY_OPTN', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Kiểm định xúc xắc tung 120 lần: nhập quan sát `O = [15, 22, 18, 25, 19, 21]` vào `A1:A6`, nhập kỳ vọng `20` vào `B1:B6` (dùng nhanh `OPTN → 2 Fill Value`). Dùng `OPTN → 1 (Fill Formula)` điền `C1:C6` bằng `=(A1-B1)^2/B1`, rồi gõ `C7 = =SUM(C1:C6)` $\\Rightarrow$ đọc ngay **`χ² = 3`**!',
@@ -297,7 +327,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Tách nhanh giá trị thập phân 3 kênh R, G, B từ mã màu HEX `#3A7FD2`, hoặc trích các trường bit 8-bit nằm ở giữa thanh ghi 32-bit.',
       en: 'Extract R/G/B bytes from 24-bit hex colors or isolate middle bitfields using integer division as right-shift.',
     },
-    magicNumbers: ['/ h100 (tương đương >> 8)', '/ h10000 (tương đương >> 16)', 'AND hFF (lọc 8 bit)'],
+    magicNumbers: {
+      vi: ['/ h100 (tương đương >> 8)', '/ h10000 (tương đương >> 16)', 'AND hFF (lọc 8 bit)'],
+      en: ['/ h100 (equals >> 8)', '/ h10000 (equals >> 16)', 'AND hFF (mask 8 bits)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_3', 'KEY_SQR', 'KEY_LPAREN', 'KEY_OPTN', 'KEY_DOWN', 'KEY_2', 'KEY_3', 'KEY_NEG', 'KEY_7', 'KEY_TAN', 'KEY_SIN', 'KEY_2', 'KEY_DIV', 'KEY_OPTN', 'KEY_DOWN', 'KEY_2', 'KEY_1', 'KEY_0', 'KEY_0', 'KEY_RPAREN', 'KEY_OPTN', 'KEY_1', 'KEY_OPTN', 'KEY_DOWN', 'KEY_2', 'KEY_TAN', 'KEY_TAN', 'KEY_EXE'],
     procedure: {
       vi: 'Trong `BASE-N` (`DEC`), dùng phép chia nguyên cho `h100` ($2^8$) hoặc `h10000` ($2^{16}$) thay cho phép dịch phải `>>`. Với `#3A7FD2`: `R = (h3A7FD2 / h10000) AND hFF` = **`58`**; `G = (h3A7FD2 / h100) AND hFF` = **`127`**; `B = h3A7FD2 AND hFF` = **`210`**!',
@@ -325,7 +358,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Tính byte checksum LRC/XOR cho chuỗi dữ liệu HEX truyền nối tiếp, hoặc khôi phục đĩa/byte bị mất trong hệ thống chẵn lẻ XOR.',
       en: 'Compute longitudinal XOR checksums across hex frames or recover a missing RAID/packet byte.',
     },
-    magicNumbers: ['HEX (x^□)', 'OPTN → 3 (XOR)', 'Kiểm khung hợp lệ: tổng XOR = 0'],
+    magicNumbers: {
+      vi: ['HEX (x^□)', 'OPTN → 3 (XOR)', 'Kiểm khung hợp lệ: tổng XOR = 0'],
+      en: ['HEX (x^□)', 'OPTN → 3 (XOR)', 'Valid frame check: total XOR = 0'],
+    },
     keySequence: ['KEY_MODE', 'KEY_3', 'KEY_POW', 'KEY_4', 'KEY_NEG', 'KEY_OPTN', 'KEY_3', 'KEY_3', 'KEY_LOGBASE', 'KEY_OPTN', 'KEY_3', 'KEY_1', 'KEY_TAN', 'KEY_OPTN', 'KEY_3', 'KEY_8', 'KEY_0', 'KEY_EXE'],
     procedure: {
       vi: 'Chuyển `BASE-N` sang **`HEX`** (`x^□`). Nhập chuỗi gói 4 byte `4A XOR 3C XOR 1F XOR 80` (`OPTN → 3` chèn `XOR`) $\\Rightarrow$ máy xuất ngay checksum **`E9`**. Phía nhận chỉ cần lấy cả chuỗi `... XOR E9`: kết quả bằng **`0`** chứng tỏ gói tin không lỗi bit đơn!',
@@ -353,7 +389,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Phân tích hàm truyền phức $H(j\\omega)$ của mạch lọc RC/RLC bậc 1–2 (Điện tử / Điều khiển tự động) để vẽ điểm biên độ dB và góc pha Bode.',
       en: 'Evaluate complex frequency response $H(j\\omega)$, decibel gain $20\\log_{10}|H|$, and phase lag directly.',
     },
-    magicNumbers: ['CMPLX: H(jω) → OPTN → 5 (r∠θ)', 'COMP: 20*log(Ans) (dB)'],
+    magicNumbers: {
+      vi: ['CMPLX: H(jω) → OPTN → 5 (r∠θ)', 'COMP: 20*log(Ans) (dB)'],
+      en: ['CMPLX: H(jω) → OPTN → 5 (r∠θ)', 'COMP: 20*log(Ans) (dB)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_FRAC', 'KEY_1', 'KEY_RIGHT', 'KEY_1', 'KEY_ADD', 'KEY_I', 'KEY_EXE', 'KEY_OPTN', 'KEY_5'],
     procedure: {
       vi: 'Bật `DEG` trong `CMPLX`. Với mạch lọc thông thấp RC $H(j\\omega) = \\frac{1}{1 + j\\omega RC}$ tại tần số cắt $\\omega = \\omega_c$: bấm `1/(1+i) =` rồi `OPTN → 5 (▶r∠θ)` đọc ngay **`√2/2 ∠ -45°`** (`0.7071 ∠ -45°`). Chuyển sang `COMP` (`MENU → 1`) hoặc bấm `20*log(sqrt(0.5))` đọc ngay **`-3.0103 dB`**!',
@@ -381,7 +420,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Bài toán đường dây truyền sóng (Kỹ thuật Siêu cao tần / Anten): cho trở kháng tải $Z_L$ và trở kháng đặc tính $Z_0$, tìm $\\Gamma$ và $\\text{VSWR} = \\frac{1+|\\Gamma|}{1-|\\Gamma|}$.',
       en: 'Compute complex reflection coefficient $\\Gamma$ and standing-wave ratio VSWR for mismatched RF loads.',
     },
-    magicNumbers: ['Z_L → STO A, Z₀ → STO B', 'Γ = (A−B)/(A+B) → STO C', 'VSWR = (1+Abs(C))/(1−Abs(C))'],
+    magicNumbers: {
+      vi: ['Z_L → STO A, Z₀ → STO B', 'Γ = (A−B)/(A+B) → STO C', 'VSWR = (1+Abs(C))/(1−Abs(C))'],
+      en: ['Z_L → STO A, Z₀ → STO B', 'Γ = (A−B)/(A+B) → STO C', 'VSWR = (1+Abs(C))/(1−Abs(C))'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_FRAC', 'KEY_ALPHA', 'KEY_NEG', 'KEY_SUB', 'KEY_ALPHA', 'KEY_ABS', 'KEY_RIGHT', 'KEY_ALPHA', 'KEY_NEG', 'KEY_ADD', 'KEY_ALPHA', 'KEY_ABS', 'KEY_EXE', 'KEY_OPTN', 'KEY_5'],
     procedure: {
       vi: 'Trong `CMPLX` (`DEG`), lưu $Z_L = 75 + 25i \\to A$, $Z_0 = 50 \\to B$. Bấm `(A-B)/(A+B) =` (`STO C`) rồi `OPTN → 5` đọc **`Γ = √13/13 ∠ 33.69°`** (`0.27735 ∠ 33.69°`). Tính tiếp ngay trong `CMPLX`: `(1+Abs(C))/(1-Abs(C)) =` ra **`VSWR = 1.7676`**!',
@@ -409,7 +451,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Tính giá trị chính của lũy thừa phức $i^i$, logarit phức $\\ln(-1)$, hoặc hàm lượng giác biến phức $\\sin(1+i), \\cos(2i)$ môn Giải tích phức.',
       en: 'Compute principal values of $i^i$, $\\ln(-1)$, $e^{z}$, and complex trig $\\sin(z), \\cos(z)$ directly.',
     },
-    magicNumbers: ['Bắt buộc bật RAD!', 'i^i = 0.20788 (e^(−π/2))', 'ln(-1) = πi, sin(1+i)'],
+    magicNumbers: {
+      vi: ['Bắt buộc bật RAD!', 'i^i = 0.20788 (e^(−π/2))', 'ln(-1) = πi, sin(1+i)'],
+      en: ['Must use RAD mode!', 'i^i = 0.20788 (e^(−π/2))', 'ln(-1) = πi, sin(1+i)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_I', 'KEY_POW', 'KEY_I', 'KEY_EXE'],
     procedure: {
       vi: 'Chuyển sang **`RAD`** (`SHIFT + MENU → 2`). Trong `CMPLX`, gõ thẳng `i^i =` $\\Rightarrow$ **`0.207879576`** (chính xác $e^{-\\pi/2}$); gõ `ln(-1) =` $\\Rightarrow$ **`3.14159265i`** ($\\pi i$); gõ `sin(1+i) =` $\\Rightarrow$ **`1.29846 + 0.63496i`**!',
@@ -437,7 +482,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Tính công thức dạng tổng nghịch đảo $\\frac{1}{X} = \\frac{1}{A} + \\frac{1}{B} + \\frac{1}{C}$ (điện trở mắc song song, tụ nối tiếp, tiêu cự thấu kính, khối lượng rút gọn $\\mu$).',
       en: 'Evaluate harmonic/reciprocal combinations $(A^{-1} + B^{-1} + C^{-1})^{-1}$ in one keystroke sequence without fractions.',
     },
-    magicNumbers: ['SHIFT + x^□ (tức ^(-1))', '(20⁻¹ + 30⁻¹)⁻¹ = 12', '(100⁻¹ + 150⁻¹ + 300⁻¹)⁻¹ = 50'],
+    magicNumbers: {
+      vi: ['SHIFT + x^□ (tức ^(-1))', '(20⁻¹ + 30⁻¹)⁻¹ = 12', '(100⁻¹ + 150⁻¹ + 300⁻¹)⁻¹ = 50'],
+      en: ['SHIFT + x^□ (i.e. ^(-1))', '(20⁻¹ + 30⁻¹)⁻¹ = 12', '(100⁻¹ + 150⁻¹ + 300⁻¹)⁻¹ = 50'],
+    },
     keySequence: ['KEY_LPAREN', 'KEY_2', 'KEY_0', 'KEY_SHIFT', 'KEY_POW', 'KEY_ADD', 'KEY_3', 'KEY_0', 'KEY_SHIFT', 'KEY_POW', 'KEY_RPAREN', 'KEY_SHIFT', 'KEY_POW', 'KEY_EXE'],
     procedure: {
       vi: 'Thay vì gõ nhiều tầng phân số $\\frac{1}{\\frac{1}{A}+\\frac{1}{B}}$, dùng phím `SHIFT + x^□` (`^(-1)`): thấu kính $d=20, d\'=30 \\Rightarrow$ gõ `(20^(-1)+30^(-1))^(-1)` = **`12`**; 3 điện trở `100, 150, 300 Ω` mắc song song $\\Rightarrow$ `(100^(-1)+150^(-1)+300^(-1))^(-1)` = **`50 Ω`**!',
@@ -465,7 +513,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Bài toán Thuyết tương đối hẹp: tính hệ số Lorentz $\\gamma$, giãn nở thời gian, co độ dài, hoặc động năng $E_k = (\\gamma - 1)m_0 c^2$ theo MeV.',
       en: 'Compute Lorentz factor $\\gamma$ and relativistic kinetic energy in MeV using exact CODATA constants.',
     },
-    magicNumbers: ['γ = 1/√(1 − β²) → STO A', 'SHIFT + 7 (m_e, c₀, eV)', '(A−1)·m_e·c₀² / (10⁶·eV)'],
+    magicNumbers: {
+      vi: ['γ = 1/√(1 − β²) → STO A', 'SHIFT + 7 (m_e, c₀, eV)', '(A−1)·m_e·c₀² / (10⁶·eV)'],
+      en: ['γ = 1/√(1 − β²) → STO A', 'SHIFT + 7 (m_e, c₀, eV)', '(A−1)·m_e·c₀² / (10⁶·eV)'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_1', 'KEY_RIGHT', 'KEY_SQRT', 'KEY_1', 'KEY_SUB', 'KEY_0', 'KEY_DOT', 'KEY_8', 'KEY_SQR', 'KEY_EXE', 'KEY_STO', 'KEY_NEG'],
     procedure: {
       vi: 'Với electron chuyển động ở $v = 0.8c$: bấm `1/sqrt(1 - 0.8^2) =` **`5/3`** (`STO A`). Mở `SHIFT + 7 (CODATA)` chèn `me`, `c0`, `eV`, bấm `(A - 1) * me * c0^2 / (10^6 * eV) =` ra ngay động năng **`0.3407 MeV`**!',
@@ -493,7 +544,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'Tính thế điện cực / sức điện động pin theo phương trình Nernst ở nhiệt độ $T$ bất kỳ ($\\ne 298\\text{ K}$) hoặc năng lượng hoạt hóa $E_a$ trong động hóa học.',
       en: 'Evaluate electrochemical Nernst potentials at arbitrary $T \\ne 298\\text{ K}$ or Arrhenius activation energies using exact `R` and `F`.',
     },
-    magicNumbers: ['SHIFT + 7 → R, F', 'E = E° − (R·T/(n·F))·ln(Q)', 'Dùng ln (tự nhiên), T tính theo K'],
+    magicNumbers: {
+      vi: ['SHIFT + 7 → R, F', 'E = E° − (R·T/(n·F))·ln(Q)', 'Dùng ln (tự nhiên), T tính theo K'],
+      en: ['SHIFT + 7 → R, F', 'E = E° − (R·T/(n·F))·ln(Q)', 'Use natural ln, T in Kelvin'],
+    },
     keySequence: ['KEY_1', 'KEY_DOT', 'KEY_1', 'KEY_SUB', 'KEY_SHIFT', 'KEY_7'],
     procedure: {
       vi: 'Pin có $E^\\circ = 1.10\\text{ V}, n = 2, Q = 10$ hoạt động ở $T = 310\\text{ K}$ ($37^\\circ\\text{C}$): gọi `R` (`8.31446`) và `F` (`96485.33`) từ `SHIFT + 7 (CODATA)`, bấm `1.10 - (R * 310 / (2 * F)) * ln(10) =` **`1.0692 V`** (sạch sai số thay vì dùng công thức rút gọn `0.0592` chỉ đúng ở $298\\text{ K}$)!',
@@ -521,7 +575,10 @@ export const TRICKS_UNI_STATS_ECON_STEM: CalculatorTrick[] = [
       vi: 'So sánh hai thuật toán có số phép toán $T_1(n)$ và $T_2(n)$ (như $100n\\log_2 n$ vs $n^2$ hay $8n^2$ vs $64n\\log_2 n$), hỏi từ kích thước dữ liệu $n_0$ nào thì thuật toán 1 nhanh hơn.',
       en: 'Locate the crossover input size $n_0$ where an $O(n\\log_2 n)$ algorithm outperforms an $O(n^2)$ algorithm.',
     },
-    magicNumbers: ['TABLE f(X) & g(X) định vị miền', 'SOLVE với đoán x₀ LỚN (1000)', 'Tránh nghiệm tầm thường n ≈ 1'],
+    magicNumbers: {
+      vi: ['TABLE f(X) & g(X) định vị miền', 'SOLVE với đoán x₀ LỚN (1000)', 'Tránh nghiệm tầm thường n ≈ 1'],
+      en: ['TABLE f(X) & g(X) locate interval', 'SOLVE with LARGE seed x₀ (1000)', 'Avoid trivial root n ≈ 1'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_1', 'KEY_0', 'KEY_0', 'KEY_X', 'KEY_LOGBASE', 'KEY_2', 'KEY_RIGHT', 'KEY_X', 'KEY_EXE', 'KEY_X', 'KEY_SQR', 'KEY_EXE'],
     procedure: {
       vi: 'Quét song song trong `TABLE`: `f(X) = 100*X*logBase(2, X)` và `g(X) = X^2` từ `100` đến `1200` (`Step = 100`) thấy hai cột đảo chiều ngay sát `1000` (`996578 < 1000000`). Sang `COMP`, chạy `SOLVE` cho `100*X*logBase(2, X) = X^2` với đoán **`X₀ = 1000`** $\\Rightarrow$ **`n₀ = 996.0002`**, tức là từ **`n ≥ 997`** thuật toán $O(n\\log_2 n)$ nhanh hơn!',

@@ -348,7 +348,7 @@ export function App() {
                       className="rounded-lg border p-6 text-xs font-mono-tech opacity-60"
                       style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-surface)' }}
                     >
-                      {trainer.locale === 'vi' ? 'Đang tải Kho 132 Trick Lỏ...' : 'Loading 132 Trick Vault...'}
+                      {trainer.locale === 'vi' ? 'Đang tải Kho 212 Trick Lỏ...' : 'Loading 212 Trick Vault...'}
                     </div>
                   }
                 >

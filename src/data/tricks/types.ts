@@ -14,7 +14,7 @@ export interface CalculatorTrick {
   speedTag: TrickSpeedTag;
   title: { vi: string; en: string };
   trigger: { vi: string; en: string };
-  magicNumbers: string[];
+  magicNumbers: { vi: string[]; en: string[] };
   keySequence: KeyId[];
   procedure: { vi: string; en: string };
   trapWarning: { vi: string; en: string };

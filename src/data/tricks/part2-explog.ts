@@ -17,7 +17,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Rút gọn biểu thức chứa căn lồng nhau, lũy thừa hữu tỉ hoặc $\\log_a(b)$ với 4 đáp án.',
       en: 'Simplify nested radicals, fractional powers, or logarithms among 4 choices.',
     },
-    magicNumbers: ['X = 3', 'X = 2.5', 'Tránh X = 1'],
+    magicNumbers: {
+      vi: ['X = 3', 'X = 2.5', 'Tránh X = 1'],
+      en: ['X = 3', 'X = 2.5', 'Avoid X = 1'],
+    },
     keySequence: ['KEY_CALC', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập nguyên biểu thức đề bài, `CALC` với `X = 3` (lưu `A`), sau đó `CALC` 4 đáp án tại cùng `X = 3`. Đáp án nào khớp đúng `A` là chọn ngay.',
@@ -45,7 +48,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Phương trình trộn mũ và đa thức ($2^x + x = 5$) hỏi giá trị $T = x_0^2 + 2x_0$.',
       en: 'Mixed exponential-polynomial equations asking for $T(x_0)$.',
     },
-    magicNumbers: ['ALPHA + CALC (=)', 'SHIFT + CALC (SOLVE)', 'STO → (-) [A]'],
+    magicNumbers: {
+      vi: ['ALPHA + CALC (=)', 'SHIFT + CALC (SOLVE)', 'STO → (-) [A]'],
+      en: ['ALPHA + CALC (=)', 'SHIFT + CALC (SOLVE)', 'STO → (-) [A]'],
+    },
     keySequence: ['KEY_ALPHA', 'KEY_CALC', 'KEY_SHIFT', 'KEY_CALC', 'KEY_1', 'KEY_EXE', 'KEY_STO', 'KEY_NEG'],
     procedure: {
       vi: 'Nhập phương trình (`ALPHA + CALC` gõ `=`), bấm `SHIFT + CALC` dò nghiệm $x_0$, lưu trọn độ chính xác vào `A` (`STO → (-)`), rồi bấm trực tiếp biểu thức $T(A)$.',
@@ -73,7 +79,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Phương trình mũ–log 2 biến cồng kềnh dạng $\\log_2\\frac{2x+y+1}{x+y} = x + 2y - 1$ cần rút quan hệ tuyến tính giữa $x$ và $y$.',
       en: 'Complex 2-variable exp/log equations hiding a simple algebraic relation between $x$ and $y$.',
     },
-    magicNumbers: ['Gán Y = 100 (hoặc 10)', 'SHIFT SOLVE tìm X', 'Dịch quan hệ X theo Y'],
+    magicNumbers: {
+      vi: ['Gán Y = 100 (hoặc 10)', 'SHIFT SOLVE tìm X', 'Dịch quan hệ X theo Y'],
+      en: ['Set Y = 100 (or 10)', 'SHIFT SOLVE for X', 'Decode X-to-Y relation'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_CALC', 'KEY_1', 'KEY_0', 'KEY_0', 'KEY_EXE'],
     procedure: {
       vi: 'Thay trực tiếp $y = 100$ (hoặc $y = 10$ nếu $2^y$ quá lớn gây tràn) vào phương trình, bấm `SHIFT + CALC (SOLVE)` tìm $x$. Ví dụ ra `X = 201` (với `Y = 100`) ⇒ dịch ngay **`x = 2y + 1`**! Thử kiểm chứng lại với `Y = 5` để chắc chắn 100%.',
@@ -101,7 +110,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Phương trình mũ–log có 2 hoặc 3 nghiệm thực không đẹp, cần tính tổng $x_1 + x_2$ hoặc tích $x_1 x_2$.',
       en: 'Transcendental equations with 2–3 irrational roots asking for $x_1 + x_2$ or $x_1 x_2$.',
     },
-    magicNumbers: ['Nghiệm 1 → STO A', 'Chia (X − A) → SOLVE tiếp → STO B'],
+    magicNumbers: {
+      vi: ['Nghiệm 1 → STO A', 'Chia (X − A) → SOLVE tiếp → STO B'],
+      en: ['Root 1 → STO A', 'Divide by (X − A) → SOLVE → STO B'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_X', 'KEY_SUB', 'KEY_ALPHA', 'KEY_NEG', 'KEY_SHIFT', 'KEY_CALC', 'KEY_EXE'],
     procedure: {
       vi: 'Giải nghiệm 1 bằng `SHIFT + CALC` rồi lưu vào `A` (`STO → (-)`). Sau đó bọc phân số `f(X) / (X - A) = 0` và `SHIFT + CALC` lại — máy buộc phải nhảy sang nghiệm thứ 2 (lưu vào `B`)! Lặp tiếp chia `(X - A)(X - B)` nếu có 3 nghiệm.',
@@ -129,7 +141,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Có bao nhiêu cặp số nguyên dương $(x; y)$ thỏa $y \\le 2025$ và $\\log_2(x+y) \\ge x - y$ (câu 9.4+ kinh điển THPT QG).',
       en: 'Count integer pairs $(x, y)$ satisfying a 2-variable exp/log inequality.',
     },
-    magicNumbers: ['Rút y theo x hoặc chặn x ∈ [1; k]', 'TABLE Step = 1 đếm từng lớp'],
+    magicNumbers: {
+      vi: ['Rút y theo x hoặc chặn x ∈ [1; k]', 'TABLE Step = 1 đếm từng lớp'],
+      en: ['Isolate y(x) or bound x ∈ [1; k]', 'TABLE Step = 1 count per layer'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_EXE', 'KEY_EXE', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Bước 1: dùng hàm đặc trưng (Trick `#23`) rút bất đẳng thức về $g(x) \\le y \\le h(x)$. Bước 2: chạy `TABLE` với `Step = 1` cho `f(x) = g(x)` và `g(x) = h(x)` (chế độ 2 hàm song song!), mỗi dòng nguyên $x$ đếm số nguyên `⌊h(x)⌋ − ⌈g(x)⌉ + 1`!',
@@ -157,7 +172,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Tìm tập nghiệm BPT $\\log_a(f(x)) > b$ hoặc $a^{f(x)} \\le g(x)$ với 4 đáp án dạng khoảng.',
       en: 'Solve exp/log inequalities given 4 candidate intervals.',
     },
-    magicNumbers: ['Chọn X phân tách 2 đáp án', 'Thử biên X = x₀ + 0.001'],
+    magicNumbers: {
+      vi: ['Chọn X phân tách 2 đáp án', 'Thử biên X = x₀ + 0.001'],
+      en: ['Pick X splitting 2 options', 'Test boundary X = x₀ + 0.001'],
+    },
     keySequence: ['KEY_LOGBASE', 'KEY_2', 'KEY_RIGHT', 'KEY_X', 'KEY_CALC', 'KEY_6', 'KEY_EXE'],
     procedure: {
       vi: 'Chuyển về `VT − VP`, bấm `CALC` tại giá trị $X$ nằm trong đáp án này nhưng không nằm trong đáp án kia. Ra đúng dấu là giữ lại, sai dấu hoặc `Math ERROR` là gạch ngay!',
@@ -185,7 +203,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Đặt $a = \\log_2 3, b = \\log_5 3$, hãy biểu diễn $\\log_{15} 24$ theo $a$ và $b$.',
       en: 'Express a target logarithm in terms of given base logs $a, b, c$.',
     },
-    magicNumbers: ['log₂(3) → STO A', 'log₅(3) → STO B', 'log₁₅(24) → STO C'],
+    magicNumbers: {
+      vi: ['log₂(3) → STO A', 'log₅(3) → STO B', 'log₁₅(24) → STO C'],
+      en: ['log₂(3) → STO A', 'log₅(3) → STO B', 'log₁₅(24) → STO C'],
+    },
     keySequence: ['KEY_LOGBASE', 'KEY_2', 'KEY_RIGHT', 'KEY_3', 'KEY_EXE', 'KEY_STO', 'KEY_NEG'],
     procedure: {
       vi: 'Gán `logBase(2,3) → A`, `logBase(5,3) → B`, rồi tính mục tiêu `logBase(15,24) → C`. Bấm biểu thức từng đáp án theo `A, B` trừ đi `C` — đáp án ra `0` là trúng 100%!',
@@ -213,7 +234,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Gửi đều $A$ triệu đầu mỗi tháng với lãi suất $r\\%/$tháng hỏi sau $n$ tháng được bao nhiêu, hoặc vay $T$ triệu trả góp $m$ triệu/tháng sau mấy tháng hết nợ.',
       en: 'Recurring monthly compound deposits or loan amortization schedules.',
     },
-    magicNumbers: ['Gửi đều: ∑_{X=1}^n A(1+r)^X', 'Trả góp: SOLVE tìm n'],
+    magicNumbers: {
+      vi: ['Gửi đều: ∑_{X=1}^n A(1+r)^X', 'Trả góp: SOLVE tìm n'],
+      en: ['Annuity: ∑_{X=1}^n A(1+r)^X', 'Loan: SOLVE for n'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_LOGBASE', 'KEY_1', 'KEY_DOT', 'KEY_0', 'KEY_1', 'KEY_POW', 'KEY_X', 'KEY_EXE'],
     procedure: {
       vi: 'Gửi đều đầu tháng: bấm thẳng `∑(A*(1+r)^X, 1, n)` không cần học thuộc công thức dài! Vay trả góp: nhập `T*(1+r)^X - m*((1+r)^X - 1)/r = 0` rồi bấm `SHIFT + CALC (SOLVE)` tìm số tháng $X$!',
@@ -241,7 +265,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Phương trình $4^x - 5\\cdot 2^x + 4 = 0$ hoặc $9^x - m\\cdot 3^x + 2 = 0$ hỏi tổng $x_1 + x_2$.',
       en: 'Quadratic exponential equations asking for roots or $x_1 + x_2$.',
     },
-    magicNumbers: ['t = aˣ > 0', 'x₁ + x₂ = logₐ(c/a)'],
+    magicNumbers: {
+      vi: ['t = aˣ > 0', 'x₁ + x₂ = logₐ(c/a)'],
+      en: ['t = aˣ > 0', 'x₁ + x₂ = logₐ(c/a)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_2', 'KEY_2', 'KEY_EXE'],
     procedure: {
       vi: 'Giải bậc 2 theo $t = a^x$ trong `EQN` (`MENU → 9 → 2 → 2`), loại nghiệm $t \\le 0$, rồi bấm `logBase(a, t)`. Mẹo tổng nghiệm: theo Vi-ét $t_1 t_2 = c/a \\Rightarrow x_1 + x_2 = \\log_a(c/a)$!',
@@ -269,7 +296,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Tìm $m$ để $9^x - 2(m+1)3^x + 3m = 0$ có 2 nghiệm thực phân biệt thỏa $x_1, x_2 \\in (0; 2)$.',
       en: 'Find $m$ so a parameterized exponential equation has 2 roots inside $(0; 2)$.',
     },
-    magicNumbers: ['Đổi x ∈ (0;2) → t = 3ˣ ∈ (1;9)', 'Cô lập m = g(t) trong TABLE'],
+    magicNumbers: {
+      vi: ['Đổi x ∈ (0;2) → t = 3ˣ ∈ (1;9)', 'Cô lập m = g(t) trong TABLE'],
+      en: ['Map x ∈ (0;2) → t = 3ˣ ∈ (1;9)', 'Isolate m = g(t) in TABLE'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_FRAC', 'KEY_EXE', 'KEY_EXE'],
     procedure: {
       vi: 'Đặt $t = 3^x$, đổi khoảng $x \\in (0; 2) \\Rightarrow t \\in (1; 9)$. Cô lập $m = \\dfrac{t^2 - 2t}{2t - 3}$, nhập vào `TABLE` quét $t \\in [1; 9]$ để vẽ nhanh bảng biến thiên và đếm số giao điểm với đường ngang $y = m$!',
@@ -297,7 +327,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Cho phương trình mũ–log 2 biến, yêu cầu tìm GTNN/GTLN của $P = x^2 + y^2 - 2x + 3y$.',
       en: 'Given a 2-variable exp/log equation, find the min/max of a target expression $P(x, y)$.',
     },
-    magicNumbers: ['Trick #23 → rút y(x)', 'Thế vào P(x, y(x)) → TABLE'],
+    magicNumbers: {
+      vi: ['Trick #23 → rút y(x)', 'Thế vào P(x, y(x)) → TABLE'],
+      en: ['Trick #23 → isolate y(x)', 'Sub into P(x, y(x)) → TABLE'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_X', 'KEY_SQR', 'KEY_EXE', 'KEY_EXE'],
     procedure: {
       vi: 'Dùng Trick `#23` tìm nhanh mối liên hệ $y = ax + b$ (hoặc $y = k/x$). Thế thẳng $y$ vào $P(x, y)$ để thành hàm 1 biến $P(x)$, rồi quét `TABLE` tìm `MIN / MAX` trên miền điều kiện $x > 0$!',
@@ -325,7 +358,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Biết sau $t_1$ giờ số lượng tăng gấp $k$ lần, hỏi sau bao lâu tăng gấp $M$ lần (hoặc còn $10\\%$ khối lượng ban đầu).',
       en: 'Find doubling time, half-life, or threshold time in exponential growth/decay.',
     },
-    magicNumbers: ['r = ln(k)/t₁ → STO A', 'SOLVE e^(A·X) = M'],
+    magicNumbers: {
+      vi: ['r = ln(k)/t₁ → STO A', 'SOLVE e^(A·X) = M'],
+      en: ['r = ln(k)/t₁ → STO A', 'SOLVE e^(A·X) = M'],
+    },
     keySequence: ['KEY_LN', 'KEY_2', 'KEY_RPAREN', 'KEY_DIV', 'KEY_3', 'KEY_EXE', 'KEY_STO', 'KEY_NEG'],
     procedure: {
       vi: 'Tính hệ số $r = \\frac{\\ln k}{t_1}$ lưu vào `A`, rồi nhập $e^{A \\cdot X} = M$ và bấm `SHIFT + CALC (SOLVE)` ra ngay thời gian $X$ chính xác!',
@@ -353,7 +389,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Số $2^{2026}$ hoặc $5^{1000}$ khi viết trong hệ thập phân có bao nhiêu chữ số?',
       en: 'How many decimal digits does $2^{2026}$ or $5^{1000}$ have?',
     },
-    magicNumbers: ['Số chữ số = ⌊b · log(a)⌋ + 1'],
+    magicNumbers: {
+      vi: ['Số chữ số = ⌊b · log(a)⌋ + 1'],
+      en: ['Digits = ⌊b · log(a)⌋ + 1'],
+    },
     keySequence: ['KEY_2', 'KEY_0', 'KEY_2', 'KEY_6', 'KEY_MUL', 'KEY_LOG', 'KEY_2', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Không bấm trực tiếp $2^{2026}$ (sẽ tràn `Math ERROR`). Bấm `2026 * log(2) = 609.88...` ⇒ lấy phần nguyên cộng `1` ra ngay **`610` chữ số**!',
@@ -381,7 +420,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Hệ $\\begin{cases} \\log_2(x+y) = 3 \\\\ 2^x + 3^y = 17 \\end{cases}$ hỏi giá trị $x^2 + y^2$.',
       en: 'Solve coupled exponential/log 2-variable systems quickly.',
     },
-    magicNumbers: ['Rút y = 8 − X', 'SHIFT SOLVE 2^X + 3^(8-X) = 17'],
+    magicNumbers: {
+      vi: ['Rút y = 8 − X', 'SHIFT SOLVE 2^X + 3^(8-X) = 17'],
+      en: ['Isolate y = 8 − X', 'SHIFT SOLVE 2^X + 3^(8-X) = 17'],
+    },
     keySequence: ['KEY_2', 'KEY_POW', 'KEY_X', 'KEY_RIGHT', 'KEY_ADD', 'KEY_3', 'KEY_POW', 'KEY_8', 'KEY_SUB', 'KEY_X', 'KEY_RIGHT', 'KEY_SHIFT', 'KEY_CALC', 'KEY_EXE'],
     procedure: {
       vi: 'Từ phương trình đơn giản hơn rút $y$ theo $X$ (ví dụ $x+y=2^3=8 \\Rightarrow y = 8-X$), thế thẳng vào phương trình thứ 2 rồi bấm `SHIFT + CALC (SOLVE)` ra $X$ (`STO A`) và $Y = 8 - A$!',
@@ -409,7 +451,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Bất phương trình $\\log_{g(x)}(f(x)) > k$ (cơ số chứa ẩn $x$, tự luận phải chia 2 trường hợp $0<g<1$ và $g>1$).',
       en: 'Variable-base logarithmic inequalities without manual $0<g<1$ vs $g>1$ splits.',
     },
-    magicNumbers: ['logBase(g(X), f(X)) − k', 'TABLE Step = 0.25'],
+    magicNumbers: {
+      vi: ['logBase(g(X), f(X)) − k', 'TABLE Step = 0.25'],
+      en: ['logBase(g(X), f(X)) − k', 'TABLE Step = 0.25'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_LOGBASE', 'KEY_X', 'KEY_SUB', 'KEY_1', 'KEY_RIGHT', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập thẳng `logBase(g(X), f(X)) - k` vào `TABLE` (máy tự báo `ERROR` tại vùng vi phạm điều kiện $g(x) \\le 0, g(x)=1, f(x)\\le 0$!). Chỉ cần đọc các đoạn mà kết quả dương và đối chiếu đáp án!',
@@ -437,7 +482,10 @@ export const TRICKS_EXPLOG: CalculatorTrick[] = [
       vi: 'Khai triển/rút gọn biểu thức đa thức thành $px^2 + qx + r$ hoặc giải hệ thức hàm đặc trưng.',
       en: 'Decode expanded polynomial coefficients or algebraic relations via $x = 100$ or $1000$.',
     },
-    magicNumbers: ['X = 100 (cụm 2 chữ số)', 'X = 1000 (cụm 3 chữ số)'],
+    magicNumbers: {
+      vi: ['X = 100 (cụm 2 chữ số)', 'X = 1000 (cụm 3 chữ số)'],
+      en: ['X = 100 (2-digit blocks)', 'X = 1000 (3-digit blocks)'],
+    },
     keySequence: ['KEY_CALC', 'KEY_1', 'KEY_0', 'KEY_0', 'KEY_EXE'],
     procedure: {
       vi: 'Bấm `CALC` tại `X = 100` (hoặc `1000`). Tách kết quả từ phải sang trái từng cụm 2 (hoặc 3) chữ số: cụm $> 50$ thì trừ $100$ và nhớ $+1$ sang bậc cao hơn (ví dụ `9901` = `1 | -1 | 01` $\\Rightarrow x^2 - x + 1$).',

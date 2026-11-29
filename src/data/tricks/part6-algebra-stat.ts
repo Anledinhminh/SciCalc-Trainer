@@ -17,7 +17,10 @@ export const TRICKS_ALGEBRA_STAT: CalculatorTrick[] = [
       vi: 'Tính xác suất chọn bi/học sinh $\\dfrac{C_6^2 C_4^1}{C_{10}^3}$ ra ngay phân số tối giản.',
       en: 'Compute classical probability fractions in one line.',
     },
-    magicNumbers: ['SHIFT + ÷ (C)', 'SHIFT + × (P)', 'SHIFT + ( (!)'],
+    magicNumbers: {
+      vi: ['SHIFT + ÷ (C)', 'SHIFT + × (P)', 'SHIFT + ( (!)'],
+      en: ['SHIFT + ÷ (C)', 'SHIFT + × (P)', 'SHIFT + ( (!)'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_6', 'KEY_SHIFT', 'KEY_DIV', 'KEY_2', 'KEY_RIGHT', 'KEY_1', 'KEY_0', 'KEY_SHIFT', 'KEY_DIV', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Bấm `□/□`, gõ tử $n(A)$ và mẫu $n(\\Omega)$ bằng `SHIFT + ÷` (`C`), `SHIFT + ×` (`P`), `SHIFT + (` (`!`). Máy tự rút gọn thành phân số tối giản.',
@@ -45,7 +48,10 @@ export const TRICKS_ALGEBRA_STAT: CalculatorTrick[] = [
       vi: 'Tìm hệ số của $x^5$ (hoặc số hạng không chứa $x$) trong khai triển $(2x^2 - 1/x)^9$.',
       en: 'Find a specific power coefficient or constant term in a binomial expansion.',
     },
-    magicNumbers: ['Bậc x: p(n − X) + qX = k', 'Hệ số: nCX · a^(n−X) · b^X'],
+    magicNumbers: {
+      vi: ['Bậc x: p(n − X) + qX = k', 'Hệ số: nCX · a^(n−X) · b^X'],
+      en: ['Power of x: p(n − X) + qX = k', 'Coeff: nCX · a^(n−X) · b^X'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_9', 'KEY_SHIFT', 'KEY_DIV', 'KEY_X', 'KEY_EXE'],
     procedure: {
       vi: 'Giải nhanh $p(n - k) + qk = m$ tìm chỉ số $k$ (hoặc quét song song 2 hàm trong `TABLE`: `f(X)` = số mũ $x$, `g(X)` = `nCX * a^(n-X) * b^X`, `Start = 0, End = n, Step = 1`) — nhìn dòng `f(X) = m` đọc thẳng hệ số bên cột `g(X)`!',
@@ -73,7 +79,10 @@ export const TRICKS_ALGEBRA_STAT: CalculatorTrick[] = [
       vi: 'Bài toán xét nghiệm y tế / chọn hộp sản phẩm phế phẩm tính $P(A|B) = \\dfrac{P(A)P(B|A)}{P(A)P(B|A) + P(\\bar{A})P(B|\\bar{A})}$.',
       en: 'Medical screening or multi-urn Bayes posterior probability problems.',
     },
-    magicNumbers: ['p₁ = P(A)·P(B|A) → STO A', 'p₂ = P(Ā)·P(B|Ā) → STO B', 'P(A|B) = A/(A+B)'],
+    magicNumbers: {
+      vi: ['p₁ = P(A)·P(B|A) → STO A', 'p₂ = P(Ā)·P(B|Ā) → STO B', 'P(A|B) = A/(A+B)'],
+      en: ['p₁ = P(A)·P(B|A) → STO A', 'p₂ = P(Ā)·P(B|Ā) → STO B', 'P(A|B) = A/(A+B)'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_ALPHA', 'KEY_NEG', 'KEY_RIGHT', 'KEY_ALPHA', 'KEY_NEG', 'KEY_ADD', 'KEY_ALPHA', 'KEY_ABS', 'KEY_EXE'],
     procedure: {
       vi: 'Tính nhánh thuận `P(A)*P(B|A) → STO A`, nhánh bù `(1-P(A))*P(B|Ā) → STO B`. Khi đó xác suất toàn phần là `A + B`, còn xác suất hậu nghiệm Bayes là `A / (A + B)` — không bao giờ nhầm số thập phân!',
@@ -101,7 +110,10 @@ export const TRICKS_ALGEBRA_STAT: CalculatorTrick[] = [
       vi: 'Bảng số liệu ghép nhóm $[a_i; b_i)$ lớp 12 hỏi $\\bar{x}, \\sigma_x, s_x, Q_1, M_e, Q_3$ và khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1$.',
       en: 'Grade 12 grouped-interval frequency tables asking for $\\bar{x}, s_x, Q_1, M_e, Q_3, \\text{IQR}$.',
     },
-    magicNumbers: ['MENU → 6 → 6 (Ghép nhóm)', 'OPTN → 2 (Tính toán)', 'Δ_Q = Q3 − Q1'],
+    magicNumbers: {
+      vi: ['MENU → 6 → 6 (Ghép nhóm)', 'OPTN → 2 (Tính toán)', 'Δ_Q = Q3 − Q1'],
+      en: ['MENU → 6 → 6 (Grouped)', 'OPTN → 2 (1-Var Calc)', 'IQR = Q3 − Q1'],
+    },
     keySequence: ['KEY_MODE', 'KEY_6', 'KEY_6', 'KEY_OPTN', 'KEY_2'],
     procedure: {
       vi: 'Vào `MENU → 6 → 6 (Ghép nhóm [a;b))`, nhập cận dưới, cận trên và tần số từng nhóm, bấm `OPTN → 2` đọc ngay $n, \\bar{x}, \\sigma_x, s_x, Q_1, \\text{Med}, Q_3$. Lấy `Q3 − Q1` ra khoảng tứ phân vị $\\Delta_Q$!',
@@ -129,7 +141,10 @@ export const TRICKS_ALGEBRA_STAT: CalculatorTrick[] = [
       vi: 'Cần tách $x^4 + 2x^3 + 5x^2 + 4x + 4 = (x^2 + ax + b)(x^2 + cx + d)$ dù phương trình vô nghiệm thực.',
       en: 'Factor an irreducible-looking real quartic into two real quadratic factors.',
     },
-    magicNumbers: ['MENU → 9 → 2 → 4 → cặp nghiệm phức liên hợp z, z̄', 'x² − 2Re(z)·x + |z|²'],
+    magicNumbers: {
+      vi: ['MENU → 9 → 2 → 4 → cặp nghiệm phức liên hợp z, z̄', 'x² − 2Re(z)·x + |z|²'],
+      en: ['MENU → 9 → 2 → 4 → conjugate pair z, z̄', 'x² − 2Re(z)·x + |z|²'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_2', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Giải PT bậc 4 trong `MENU → 9 → 2 → 4`, máy trả về 2 cặp nghiệm phức liên hợp $u \\pm vi$ và $p \\pm qi$. Ghép từng cặp thành tam thức thực bằng công thức Vi-ét: **`(x² − 2u·x + u² + v²)(x² − 2p·x + p² + q²)`**!',
@@ -157,7 +172,10 @@ export const TRICKS_ALGEBRA_STAT: CalculatorTrick[] = [
       vi: 'Bắn 10 phát đạn độc lập (xác suất trúng mỗi phát $p = 0.7$), tính xác suất trúng đúng 8 phát (`PD`) hoặc trúng ít nhất 7 phát (`1 − CD(6)`).',
       en: 'Compute exact $P(X=k)$ or cumulative $P(X \\ge k)$ in Bernoulli trials.',
     },
-    magicNumbers: ['MENU → 7 → 4 (Binomial PD)', 'MENU → 7 → ▼ → 1 (Binomial CD)'],
+    magicNumbers: {
+      vi: ['MENU → 7 → 4 (Binomial PD)', 'MENU → 7 → ▼ → 1 (Binomial CD)'],
+      en: ['MENU → 7 → 4 (Binomial PD)', 'MENU → 7 → ▼ → 1 (Binomial CD)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_7', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 7 (DIST)`: chọn `4: Binomial PD` cho $P(X = k)$, hoặc bấm `▼ → 1: Binomial CD` cho $P(X \\le k)$. Để tính $P(X \\ge k)$ bấm `1 − BinomialCD(k − 1, n, p)`!',
@@ -185,7 +203,10 @@ export const TRICKS_ALGEBRA_STAT: CalculatorTrick[] = [
       vi: 'Phương trình $\\sin 2x + \\cos x = 0$ có bao nhiêu nghiệm trên đoạn $[0; 2\\pi]$?',
       en: 'Count distinct solutions of a trigonometric equation on $[0; 2\\pi]$.',
     },
-    magicNumbers: ['Chuyển DEG: [0; 360], Step = 15', 'Đếm số lần = 0 hoặc đổi dấu'],
+    magicNumbers: {
+      vi: ['Chuyển DEG: [0; 360], Step = 15', 'Đếm số lần = 0 hoặc đổi dấu'],
+      en: ['Switch DEG: [0; 360], Step = 15', 'Count zeros or sign changes'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_MODE', 'KEY_1', 'KEY_MODE', 'KEY_8', 'KEY_EXE'],
     procedure: {
       vi: 'Chuyển góc sang `DEG` (`SHIFT + MENU → 1`) cho số cực đẹp! Vào `TABLE`, quét `VT − VP` từ `Start = 0`, `End = 360`, `Step = 15`. Đếm trực tiếp số dòng bằng `0` và số lần đổi dấu!',
@@ -213,7 +234,10 @@ export const TRICKS_ALGEBRA_STAT: CalculatorTrick[] = [
       vi: 'Cho $u_1 = 2, u_{n+1} = \\sqrt{2 + u_n}$, tìm $u_{10}$ hoặc $\\lim u_n$.',
       en: 'Find $u_k$, partial sum $S_k$, or limit $L$ of a recursive sequence.',
     },
-    magicNumbers: ['SPREADSHEET A1=u₁, A2==f(A1)', 'COMP: u₁ = → f(Ans) = = =...', 'Giới hạn: SOLVE X = f(X)'],
+    magicNumbers: {
+      vi: ['SPREADSHEET A1=u₁, A2==f(A1)', 'COMP: u₁ = → f(Ans) = = =...', 'Giới hạn: SOLVE X = f(X)'],
+      en: ['SPREADSHEET A1=u₁, A2==f(A1)', 'COMP: u₁ = → f(Ans) = = =...', 'Limit: SOLVE X = f(X)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_ABS', 'KEY_OPTN', 'KEY_1'],
     procedure: {
       vi: 'Để tính $u_n$ và tổng $S_n$: dùng `SPREADSHEET (MENU → B)` kết hợp `=SUM(A1:A10)`. Để tìm ngay $\\lim u_n$ khi dãy hội tụ: bấm `u₁ =` rồi `f(Ans)` nhấn `=` liên tục 15 lần, hoặc `SHIFT + CALC` giải thẳng phương trình điểm bất động $X = f(X)$!',
@@ -241,7 +265,10 @@ export const TRICKS_ALGEBRA_STAT: CalculatorTrick[] = [
       vi: 'Tính tổng $S_n = \\frac{1}{1\\cdot 2} + \\frac{1}{2\\cdot 3} + \\dots + \\frac{1}{n(n+1)}$ trong 4 đáp án chứa $n$.',
       en: 'Match a finite summation $S_n$ to one of 4 closed-form expressions in $n$.',
     },
-    magicNumbers: ['∑_{X=1}^{10} u(X) → STO A', 'Thay n = 10 vào 4 đáp án'],
+    magicNumbers: {
+      vi: ['∑_{X=1}^{10} u(X) → STO A', 'Thay n = 10 vào 4 đáp án'],
+      en: ['∑_{X=1}^{10} u(X) → STO A', 'Sub n = 10 into 4 options'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_LOGBASE', 'KEY_FRAC', 'KEY_1', 'KEY_RIGHT', 'KEY_X', 'KEY_EXE'],
     procedure: {
       vi: 'Thay $n = 10$ (nhỏ gọn, tính cực nhanh!), bấm `SHIFT + logₐ` (`∑`) từ `1` đến `10` lưu vào `A`, rồi thay `n = 10` vào 4 đáp án — đáp án nào khớp đúng `A` là chọn ngay!',
@@ -269,7 +296,10 @@ export const TRICKS_ALGEBRA_STAT: CalculatorTrick[] = [
       vi: 'So sánh $\\sqrt{2}+\\sqrt{3}$ với $\\sqrt{10}$, hoặc kiểm tra bất đẳng thức 2–3 biến tại biên đối xứng $a=b=c$ và biên lệch $a=10, b=0.1$.',
       en: 'Compare irrational quantities or test inequalities at symmetric and skewed points.',
     },
-    magicNumbers: ['MENU → D (VERIFY)', 'OPTN chọn =, ≠, >, <, ≥, ≤'],
+    magicNumbers: {
+      vi: ['MENU → D (VERIFY)', 'OPTN chọn =, ≠, >, <, ≥, ≤'],
+      en: ['MENU → D (VERIFY)', 'OPTN pick =, ≠, >, <, ≥, ≤'],
+    },
     keySequence: ['KEY_MODE', 'KEY_SIN', 'KEY_OPTN', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → D (VERIFY)`, nhập 2 vế và chọn dấu so sánh bằng phím `OPTN`, bấm `=` máy báo thẳng `TRUE` / `FALSE` cùng giá trị 2 vế.',
@@ -297,7 +327,10 @@ export const TRICKS_ALGEBRA_STAT: CalculatorTrick[] = [
       vi: 'Số $3600$ có bao nhiêu ước nguyên dương? Tìm ƯCLN / BCNN của 2 số lớn.',
       en: 'Count positive divisors of an integer or find GCD / LCM quickly.',
     },
-    magicNumbers: ['SHIFT + Abs (FACT)', 'OPTN → Hàm → GCD / LCM', 'Số ước = (α₁+1)(α₂+1)...'],
+    magicNumbers: {
+      vi: ['SHIFT + Abs (FACT)', 'OPTN → Hàm → GCD / LCM', 'Số ước = (α₁+1)(α₂+1)...'],
+      en: ['SHIFT + Abs (FACT)', 'OPTN → Func → GCD / LCM', 'Divisors = (α₁+1)(α₂+1)...'],
+    },
     keySequence: ['KEY_3', 'KEY_6', 'KEY_0', 'KEY_0', 'KEY_EXE', 'KEY_SHIFT', 'KEY_ABS'],
     procedure: {
       vi: 'Gõ số rồi nhấn `=`, sau đó bấm `SHIFT + Abs (FACT)` để máy tách thành $p_1^{\\alpha_1} p_2^{\\alpha_2} \\dots$ (ví dụ $360 = 2^3 \\times 3^2 \\times 5^1$). Tổng số ước nguyên dương là $(\\alpha_1+1)(\\alpha_2+1)\\dots = 4\\cdot 3\\cdot 2 = 24$!',
@@ -325,7 +358,10 @@ export const TRICKS_ALGEBRA_STAT: CalculatorTrick[] = [
       vi: 'Bài toán tam suất Hóa học, đồng dạng tam giác, tỉ lệ pha chế $A : B = C : X$ hoặc $A : B = X : D$.',
       en: 'Solve proportions $A:B = X:D$ or $A:B = C:X$ without cross-multiplication errors.',
     },
-    magicNumbers: ['MENU → C (phím log)', '1: A:B = X:D', '2: A:B = C:X'],
+    magicNumbers: {
+      vi: ['MENU → C (phím log)', '1: A:B = X:D', '2: A:B = C:X'],
+      en: ['MENU → C (log key)', '1: A:B = X:D', '2: A:B = C:X'],
+    },
     keySequence: ['KEY_MODE', 'KEY_LOG', 'KEY_2', 'KEY_3', 'KEY_EXE', 'KEY_4', 'KEY_EXE', 'KEY_9', 'KEY_EXE'],
     procedure: {
       vi: 'Bấm `MENU → C (log)`, chọn dạng `1` hoặc `2`, nhập 3 số đã biết kèm phím `=` để máy xuất ngay $X$ dưới dạng phân số tối giản.',

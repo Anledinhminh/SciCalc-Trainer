@@ -17,7 +17,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Tính $z$, $\\bar{z}$, $|z|$, phần thực/ảo hoặc biểu diễn lượng giác $r\\angle\\theta$.',
       en: 'Compute $z$, $\\bar{z}$, $|z|$, real/imaginary parts, and polar form.',
     },
-    magicNumbers: ['ENG → i', 'OPTN → 1..6', 'Abs → |z|'],
+    magicNumbers: {
+      vi: ['ENG → i', 'OPTN → 1..6', 'Abs → |z|'],
+      en: ['ENG → i', 'OPTN → 1..6', 'Abs → |z|'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_OPTN', 'KEY_2', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 2 (CMPLX)`, phím `ENG` gõ `i`, bấm `OPTN` gọi `1:Arg(`, `2:Conjg(`, `3:ReP(`, `4:ImP(`, `5:▶r∠θ`, `6:▶a+bi`.',
@@ -45,7 +48,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Cho $|z - (a+bi)| = R$, tìm GTLN/GTNN của biểu thức phức tạp $P = |z - z_1| + k|z - z_2|$ hoặc $|z^2 + az + b|$.',
       en: 'Given $|z - z_0| = R$, find exact Min/Max of complex expressions like $|z-z_1| + k|z-z_2|$.',
     },
-    magicNumbers: ['x = a + R·cos(X), y = b + R·sin(X)', 'TABLE X ∈ [0; 360] (DEG)'],
+    magicNumbers: {
+      vi: ['x = a + R·cos(X), y = b + R·sin(X)', 'TABLE X ∈ [0; 360] (DEG)'],
+      en: ['x = a + R·cos(X), y = b + R·sin(X)', 'TABLE X ∈ [0; 360] (DEG)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_SQRT', 'KEY_COS', 'KEY_X', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Đặt máy ở `DEG`. Từ $|z - (a+bi)| = R$, tham số hóa $x = a + R\\cos X, y = b + R\\sin X$. Viết $|z - (c+di)| = \\sqrt{(x-c)^2 + (y-d)^2}$ rồi quét `TABLE` từ `0` đến `360` (`Step = 15`), sau đó quét tinh quanh góc tối ưu với `Step = 1`!',
@@ -73,7 +79,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Giải phương trình $(2+i)z + (1-3i)\\bar{z} = 5 + 4i$ tìm $z = a + bi$ mà không cần nhân phá tay.',
       en: 'Solve linear equations mixing $z$ and $\\bar{z}$ without manual expansion.',
     },
-    magicNumbers: ['z = 100 + 0.01i', 'Tách thực/ảo → Hệ 2 ẩn EQN'],
+    magicNumbers: {
+      vi: ['z = 100 + 0.01i', 'Tách thực/ảo → Hệ 2 ẩn EQN'],
+      en: ['z = 100 + 0.01i', 'Split Re/Im → 2-var EQN'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_1', 'KEY_0', 'KEY_0', 'KEY_ADD', 'KEY_0', 'KEY_DOT', 'KEY_0', 'KEY_1', 'KEY_I', 'KEY_EXE'],
     procedure: {
       vi: 'Trong `CMPLX`, nhập vế trái `VT(z)` với `z = 1` (được $p_1 + q_1 i$ là hệ số của $a$), rồi bấm với `z = i` (được $p_2 + q_2 i$ là hệ số của $b$)! Đưa vào `EQN` hệ 2 ẩn: `p₁a + p₂b = Re(VP)` và `q₁a + q₂b = Im(VP)` ra ngay $(a, b)$ chính xác tuyệt đối!',
@@ -101,7 +110,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Tính $(1 + i)^{2026}$ hoặc $\\left(\\frac{1 + i\\sqrt{3}}{2}\\right)^{2025}$ (bấm trực tiếp bị tràn số!).',
       en: 'Compute high integer powers of complex numbers without overflow.',
     },
-    magicNumbers: ['OPTN → 5 (▶r∠θ)', 'rⁿ ∠ (n·θ mod 360°)'],
+    magicNumbers: {
+      vi: ['OPTN → 5 (▶r∠θ)', 'rⁿ ∠ (n·θ mod 360°)'],
+      en: ['OPTN → 5 (▶r∠θ)', 'rⁿ ∠ (n·θ mod 360°)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_1', 'KEY_ADD', 'KEY_I', 'KEY_EXE', 'KEY_OPTN', 'KEY_5'],
     procedure: {
       vi: 'Bật `DEG`, nhập cơ số $z$ trong `CMPLX`, bấm `OPTN → 5 (▶r∠θ)` đọc $r$ và góc $\\theta$ (ví dụ $1+i = \\sqrt{2}\\angle 45^\\circ$). Tính góc mới $n\\theta \\pmod{360^\\circ}$ (bấm `2026*45` chia 360 lấy phần dư), suy ra ngay $z^n = r^n(\\cos\\varphi + i\\sin\\varphi)$!',
@@ -129,7 +141,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Biết $|z - z_0| = R$, tìm tâm và bán kính đường tròn quỹ tích của $w = (2+i)z + 3 - i$ hoặc phân tuyến tính.',
       en: 'Find center and radius of the locus of $w(z)$ when $z$ traces a circle.',
     },
-    magicNumbers: ['Chọn 3 điểm trên |z−z₀|=R: z₀+R, z₀−R, z₀+Ri', 'Tính w₁, w₂, w₃ → EQN tâm đường tròn'],
+    magicNumbers: {
+      vi: ['Chọn 3 điểm trên |z−z₀|=R: z₀+R, z₀−R, z₀+Ri', 'Tính w₁, w₂, w₃ → EQN tâm đường tròn'],
+      en: ['Pick 3 pts on |z−z₀|=R: z₀+R, z₀−R, z₀+Ri', 'Compute w₁, w₂, w₃ → EQN circle center'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_CALC', 'KEY_EXE'],
     procedure: {
       vi: 'Chọn 3 điểm cực dễ trên đường tròn gốc: $z_1 = z_0 + R$, $z_2 = z_0 - R$, $z_3 = z_0 + Ri$. Tính 3 ảnh $w_1, w_2, w_3$ trong `CMPLX`. Với phép tuyến tính $w = Az + B$, tâm ngay là trung điểm $(w_1 + w_2)/2$ và bán kính là $|w_1 - w_2|/2$!',
@@ -157,7 +172,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Giải PT bậc 2 hệ số phức có $\\Delta = 3 + 4i$ cần lấy căn bậc 2 của $\\Delta$.',
       en: 'Take $\\sqrt{a + bi}$ quickly when solving complex-coefficient quadratics.',
     },
-    magicNumbers: ['Pol(a, b) → r, θ', '√r ∠ (θ/2) → Rec(√r, θ/2)'],
+    magicNumbers: {
+      vi: ['Pol(a, b) → r, θ', '√r ∠ (θ/2) → Rec(√r, θ/2)'],
+      en: ['Pol(a, b) → r, θ', '√r ∠ (θ/2) → Rec(√r, θ/2)'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_ADD', 'KEY_3', 'KEY_SHIFT', 'KEY_RPAREN', 'KEY_4', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Bấm `Pol(a, b)` (tự lưu $r \\to X, \\theta \\to Y$). Sau đó bấm ngay `Rec(sqrt(X), Y/2)` ra cặp $(u, v)$ — hai căn bậc 2 chính là $\\pm(u + vi)$!',
@@ -185,7 +203,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Cho $z_1, z_2$ là 2 nghiệm phức của $z^2 - 2z + 5 = 0$, tính $P = |z_1|^2 + |z_2|^2$ hoặc $z_1^3 + z_2^3$.',
       en: 'Find complex roots of real-coefficient polynomials and evaluate symmetric expressions.',
     },
-    magicNumbers: ['MENU → 9 → 2 → 2', 'Đọc z₁ = 1 + 2i, z₂ = 1 − 2i'],
+    magicNumbers: {
+      vi: ['MENU → 9 → 2 → 2', 'Đọc z₁ = 1 + 2i, z₂ = 1 − 2i'],
+      en: ['MENU → 9 → 2 → 2', 'Read z₁ = 1 + 2i, z₂ = 1 − 2i'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_2', 'KEY_2', 'KEY_1', 'KEY_EXE', 'KEY_NEG', 'KEY_2', 'KEY_EXE', 'KEY_5', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 9 → 2` chọn bậc 2/3/4, máy xuất thẳng nghiệm phức $a \\pm bi$. Chuyển sang `CMPLX` bấm trực tiếp biểu thức theo $z_1, z_2$.',
@@ -213,7 +234,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Cho $|z_1| = |z_2| = 1$ và $|z_1 + z_2| = \\sqrt{3}$, tính $|z_1 - z_2|$ hoặc $|2z_1 + 3z_2|$.',
       en: 'Given $|z_1|=|z_2|=r$ and $|z_1+z_2|=k$, compute $|az_1+bz_2|$.',
     },
-    magicNumbers: ['Chọn z₁ = 1', 'cos(θ) = (|z₁+z₂|² − 2)/2', 'z₂ = cosθ + i·sinθ'],
+    magicNumbers: {
+      vi: ['Chọn z₁ = 1', 'cos(θ) = (|z₁+z₂|² − 2)/2', 'z₂ = cosθ + i·sinθ'],
+      en: ['Pick z₁ = 1', 'cos(θ) = (|z₁+z₂|² − 2)/2', 'z₂ = cosθ + i·sinθ'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_ABS', 'KEY_2', 'KEY_ADD', 'KEY_3', 'KEY_SHIFT', 'KEY_I', 'KEY_EXE'],
     procedure: {
       vi: 'Do tính bất biến quay quanh gốc $O$, cố định ngay $z_1 = 1$, còn $z_2 = 1\\angle\\theta$. Từ $|1 + e^{i\\theta}|^2 = 2 + 2\\cos\\theta = k^2 \\Rightarrow \\theta = \\arccos((k^2-2)/2)$, rồi bấm thẳng `Abs(2 + 3*(1∠θ))` trong `CMPLX`!',
@@ -241,7 +265,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Cho 3 điểm biểu diễn $z_1, z_2, z_3$, tính góc $\\widehat{BAC}$ hoặc kiểm tra $\\triangle ABC$ vuông/đều.',
       en: 'Compute angles between complex points or test right/equilateral triangles.',
     },
-    magicNumbers: ['OPTN → 1 (Arg)', '±90° ⇒ vuông', '±60° & |tỉ số|=1 ⇒ đều'],
+    magicNumbers: {
+      vi: ['OPTN → 1 (Arg)', '±90° ⇒ vuông', '±60° & |tỉ số|=1 ⇒ đều'],
+      en: ['OPTN → 1 (Arg)', '±90° ⇒ orthogonal', '±60° & |ratio|=1 ⇒ equilateral'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_OPTN', 'KEY_1', 'KEY_FRAC', 'KEY_EXE'],
     procedure: {
       vi: 'Bật `DEG`, bấm thương $w = \\dfrac{z_2 - z_1}{z_3 - z_1}$ trong `CMPLX` rồi bấm `OPTN → 5 (▶r∠θ)`: góc $\\theta$ chính là góc định hướng $(\\vec{AC}, \\vec{AB})$ và $r = AB/AC$!',
@@ -269,7 +296,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Cho $|z - 1 - 2i| = |z + 3 - 4i|$, tìm Min của $|z - 2 + i|$ hoặc $|z - z_1| + |z - z_2|$.',
       en: 'Minimize $|z - z_1| + |z - z_2|$ along a perpendicular bisector line.',
     },
-    magicNumbers: ['Viết y = mx + c của trung trực', 'Quét TABLE theo x'],
+    magicNumbers: {
+      vi: ['Viết y = mx + c của trung trực', 'Quét TABLE theo x'],
+      en: ['Write bisector y = mx + c', 'Scan TABLE over x'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_SQRT', 'KEY_EXE'],
     procedure: {
       vi: 'Nhẩm nhanh phương trình đường thẳng trung trực $y = kx + c$ của đoạn $AB$, thế vào biểu thức mô-đun theo 1 biến $X$ rồi quét `TABLE` để đọc ngay `MIN` chính xác!',
@@ -297,7 +327,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Cho $|z - 3| + |z + 3| = 10$, tìm Min/Max của $|z - 1 - 2i|$.',
       en: 'Optimize $|z - z_0|$ on an ellipse $|z-c|+|z+c|=2a$.',
     },
-    magicNumbers: ['b = √(a² − c²)', 'x = a·cos(X), y = b·sin(X)', 'TABLE [0; 360]'],
+    magicNumbers: {
+      vi: ['b = √(a² − c²)', 'x = a·cos(X), y = b·sin(X)', 'TABLE [0; 360]'],
+      en: ['b = √(a² − c²)', 'x = a·cos(X), y = b·sin(X)', 'TABLE [0; 360]'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_SQRT', 'KEY_5', 'KEY_COS', 'KEY_X', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Tính $b = \\sqrt{a^2 - c^2}$ (ví dụ $a=5, c=3 \\Rightarrow b=4$). Đặt $x = a\\cos X, y = b\\sin X$ (`DEG`), nhập $|z - z_0| = \\sqrt{(x-x_0)^2+(y-y_0)^2}$ vào `TABLE` quét `[0; 360]` ra ngay cả `MAX` lẫn `MIN`!',
@@ -325,7 +358,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Tìm $z$ sao cho $w = \\dfrac{z + 2i}{z - 1}$ là số thuần ảo ($\\text{Re}(w) = 0$) hoặc số thực ($\\text{Im}(w) = 0$).',
       en: 'Check candidate $z$ values so $w(z)$ is purely real or purely imaginary.',
     },
-    magicNumbers: ['OPTN → 3 (ReP)', 'OPTN → 4 (ImP)'],
+    magicNumbers: {
+      vi: ['OPTN → 3 (ReP)', 'OPTN → 4 (ImP)'],
+      en: ['OPTN → 3 (ReP)', 'OPTN → 4 (ImP)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_OPTN', 'KEY_3', 'KEY_FRAC', 'KEY_EXE'],
     procedure: {
       vi: 'Trong `CMPLX`, bọc `ReP(w)` (thuần ảo $\\iff$ ra `0`) hoặc `ImP(w)` (số thực $\\iff$ ra `0`), rồi thử trực tiếp các giá trị $z$ từ 4 đáp án!',
@@ -353,7 +389,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Hệ $\\begin{cases} (1+i)z + 2w = 3+i \\\\ z - i w = 2-i \\end{cases}$ hỏi $|z| + |w|$.',
       en: 'Solve 2×2 complex linear systems by expanding into 4 real unknowns.',
     },
-    magicNumbers: ['z = x + yi, w = u + vi', 'MENU → 9 → 1 → 4 (Hệ 4 ẩn)'],
+    magicNumbers: {
+      vi: ['z = x + yi, w = u + vi', 'MENU → 9 → 1 → 4 (Hệ 4 ẩn)'],
+      en: ['z = x + yi, w = u + vi', 'MENU → 9 → 1 → 4 (4-var system)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_1', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Tách $z = x + yi, w = u + vi$, tách phần thực & phần ảo mỗi phương trình để thu hệ tuyến tính 4 ẩn $(x, y, u, v)$, nhập vào `MENU → 9 → 1 → 4` ra ngay cả $z$ lẫn $w$!',
@@ -381,7 +420,10 @@ export const TRICKS_COMPLEX: CalculatorTrick[] = [
       vi: 'Tìm đa thức dư $R(x) = ax + b$ khi chia $P(x) = x^{10} + 3x^5 - 2x + 1$ cho $x^2 + 1$.',
       en: 'Find remainder $ax + b$ when dividing $P(x)$ by $x^2 + 1$.',
     },
-    magicNumbers: ['P(i) = a·i + b', 'Đọc thẳng phần thực b, phần ảo a!'],
+    magicNumbers: {
+      vi: ['P(i) = a·i + b', 'Đọc thẳng phần thực b, phần ảo a!'],
+      en: ['P(i) = a·i + b', 'Read real b, imag a directly!'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_CALC', 'KEY_I', 'KEY_EXE'],
     procedure: {
       vi: 'Vì $P(x) = Q(x)(x^2+1) + ax + b$, thay $x = i$ (nghiệm của $x^2+1=0$) ta có ngay **$P(i) = b + ai$**! Chỉ cần nhập $P(X)$ trong `CMPLX` rồi bấm `CALC X = i` — phần ảo là $a$, phần thực là $b$!',

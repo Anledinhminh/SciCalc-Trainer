@@ -17,7 +17,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Đã có giá trị riêng $\\lambda$ của ma trận $A$ cấp $3\\times 3$, cần tìm véc-tơ riêng $v \\ne 0$ thỏa $(A - \\lambda I)v = 0$.',
       en: 'Given eigenvalue $\\lambda$ of a $3\\times 3$ matrix $A$, find eigenvector $v$ satisfying $(A-\\lambda I)v=0$.',
     },
-    magicNumbers: ['Đặt z = 1 (tự do)', 'Giải 2 phương trình đầu bằng EQN 2 ẩn', 'Thử lại MatA * v = λv'],
+    magicNumbers: {
+      vi: ['Đặt z = 1 (tự do)', 'Giải 2 phương trình đầu bằng EQN 2 ẩn', 'Thử lại MatA * v = λv'],
+      en: ['Set z = 1 (free)', 'Solve first 2 eqns via 2-var EQN', 'Verify MatA * v = λv'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_1', 'KEY_2', 'KEY_EXE'],
     procedure: {
       vi: 'Trừ $\\lambda$ trên đường chéo chính của $A$. Đặt biến tự do $z = 1$, chuyển cột 3 sang vế phải rồi bấm `MENU → 9 → 1 → 2` (Hệ 2 ẩn) trên 2 phương trình độc lập đầu để đọc ngay $(x, y, 1)$. Nhân khử mẫu để có véc-tơ riêng nguyên đẹp!',
@@ -45,7 +48,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Cho 2 cơ sở $B, B\'$ của $\\mathbb{R}^3$ (hoặc $\\mathbb{R}^4$), tìm ma trận chuyển từ $B$ sang $B\'$ hoặc tọa độ véc-tơ $x$ trong cơ sở mới.',
       en: 'Compute the transition matrix between bases $B$ and $B\'$ or transform coordinates $[x]_{B\'}$.',
     },
-    magicNumbers: ['Xếp véc-tơ cơ sở theo CỘT', 'P = MatA^(-1) * MatB', '[x]_B\' = MatB^(-1) * [x]_E'],
+    magicNumbers: {
+      vi: ['Xếp véc-tơ cơ sở theo CỘT', 'P = MatA^(-1) * MatB', '[x]_B\' = MatB^(-1) * [x]_E'],
+      en: ['Enter basis vectors as COLS', 'P = MatA^(-1) * MatB', '[x]_B\' = MatB^(-1) * [x]_E'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_1', 'KEY_3', 'KEY_3', 'KEY_AC', 'KEY_OPTN', 'KEY_3', 'KEY_SHIFT', 'KEY_POW', 'KEY_MUL', 'KEY_OPTN', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Xếp các véc-tơ của $B$ thành **cột** của `MatA`, các véc-tơ của $B\'$ thành **cột** của `MatB`. Bấm `AC` → `MatA^(-1) * MatB =` ra ngay ma trận chuyển cơ sở $P_{B\\to B\'}$! Nếu tìm tọa độ $[x]_B$, lưu cột $x$ vào `MatC` (3×1) rồi bấm `MatA^(-1) * MatC =`!',
@@ -73,7 +79,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Cho $Q(x_1, x_2, x_3) = \\sum a_{ii}x_i^2 + \\sum_{i<j} b_{ij}x_ix_j$, hỏi dạng toàn phương xác định dương, xác định âm hay không xác định.',
       en: 'Determine whether a quadratic form is positive definite, negative definite, or indefinite.',
     },
-    magicNumbers: ['a_ij = b_ij / 2 (chia đôi chéo!)', 'Δ₁, Δ₂, Δ₃ > 0 ⇒ XĐ dương', 'Δ₁ < 0, Δ₂ > 0, Δ₃ < 0 ⇒ XĐ âm'],
+    magicNumbers: {
+      vi: ['a_ij = b_ij / 2 (chia đôi chéo!)', 'Δ₁, Δ₂, Δ₃ > 0 ⇒ XĐ dương', 'Δ₁ < 0, Δ₂ > 0, Δ₃ < 0 ⇒ XĐ âm'],
+      en: ['a_ij = b_ij / 2 (halve off-diag!)', 'Δ₁, Δ₂, Δ₃ > 0 ⇒ Pos. Def.', 'Δ₁ < 0, Δ₂ > 0, Δ₃ < 0 ⇒ Neg. Def.'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_1', 'KEY_3', 'KEY_3', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_2', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Lập ma trận đối xứng $A$ (`MatA`) với phần tử ngoài đường chéo bằng **một nửa** hệ số tích chéo $x_ix_j$. Tính $\\Delta_1 = a_{11}$, $\\Delta_2 = a_{11}a_{22}-a_{12}^2$, và bấm `Det(MatA)` lấy $\\Delta_3$. Cả 3 dương ⇒ xác định dương; đan dấu $(-, +, -)$ ⇒ xác định âm!',
@@ -101,7 +110,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Trực chuẩn hóa hệ véc-tơ $\\{v_1, v_2, v_3\\}$ trong $\\mathbb{R}^3$ hoặc tìm hình chiếu trực giao $\\text{proj}_{u}(v)$.',
       en: 'Orthonormalize vectors in $\\mathbb{R}^3$ or compute $\\text{proj}_{u}(v)$ error-free.',
     },
-    magicNumbers: ['k = (VctB · VctA) / |VctA|²', 'w₂ = VctB − k·VctA', 'e = UnitV(VctA)'],
+    magicNumbers: {
+      vi: ['k = (VctB · VctA) / |VctA|²', 'w₂ = VctB − k·VctA', 'e = UnitV(VctA)'],
+      en: ['k = (VctB · VctA) / |VctA|²', 'w₂ = VctB − k·VctA', 'e = UnitV(VctA)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_5', 'KEY_1', 'KEY_3', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_2', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập $v_1$ vào `VctA`, $v_2$ vào `VctB`. Bấm `OPTN → ▼ → 2 (Dot)` tính $v_2 \\cdot v_1$ và chia cho `Abs(VctA)^2` lấy hệ số chiếu $k$. Bấm tiếp `VctB - k*VctA` lấy véc-tơ trực giao $w_2$, cuối cùng dùng `OPTN → ▼ → 4 (UnitV)` chuẩn hóa độ dài về `1`!',
@@ -129,7 +141,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Tìm $m$ để hệ thuần nhất $AX = 0$ có nghiệm không tầm thường, hoặc hệ $AX = B$ có nghiệm duy nhất / vô nghiệm.',
       en: 'Find parameter $m$ for non-trivial solutions of $AX=0$ or unique/no solutions of $AX=B$.',
     },
-    magicNumbers: ['Det(A) = 0 ⇒ vô số nghiệm (AX=0)', 'Rank(A) < Rank(A|B) ⇒ vô nghiệm'],
+    magicNumbers: {
+      vi: ['Det(A) = 0 ⇒ vô số nghiệm (AX=0)', 'Rank(A) < Rank(A|B) ⇒ vô nghiệm'],
+      en: ['Det(A) = 0 ⇒ inf. solutions (AX=0)', 'Rank(A) < Rank(A|B) ⇒ no solution'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_1', 'KEY_3', 'KEY_3', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_5', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Với 4 đáp án chứa $m$: thế trực tiếp từng giá trị $m$ vào `MatA` rồi bấm `Det(MatA)`. Để phân biệt vô nghiệm vs vô số nghiệm ở hệ $AX=B$, nhập ma trận mở rộng $[A|B]$ (3×4) vào `MatB` và so sánh `Rank(MatA)` với `Rank(MatB)`!',
@@ -157,7 +172,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Kiểm tra điểm dừng $(x_0, y_0)$ của $f(x, y)$ là cực tiểu, cực đại hay điểm yên ngựa (Giải tích 2).',
       en: 'Classify stationary point $(x_0, y_0)$ as local min, local max, or saddle point.',
     },
-    magicNumbers: ['h = 0.001', 'r ≈ (f(x₀+h,y₀)−2f₀+f(x₀−h,y₀))/h²', 'Δ = r·t − s²'],
+    magicNumbers: {
+      vi: ['h = 0.001', 'r ≈ (f(x₀+h,y₀)−2f₀+f(x₀−h,y₀))/h²', 'Δ = r·t − s²'],
+      en: ['h = 0.001', 'r ≈ (f(x₀+h,y₀)−2f₀+f(x₀−h,y₀))/h²', 'Δ = r·t − s²'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_LPAREN', 'KEY_CALC', 'KEY_0', 'KEY_DOT', 'KEY_0', 'KEY_0', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Tại điểm dừng $(x_0, y_0)$, chọn $h = 10^{-3}$: dùng `CALC` 2 biến `X, Y` tính nhanh $r = f\'\'_{xx} \\approx \\frac{f(x_0+h,y_0)-2f(x_0,y_0)+f(x_0-h,y_0)}{h^2}$, tương tự cho $t = f\'\'_{yy}$ và $s = f\'\'_{xy}$. Nếu $\\Delta = rt - s^2 > 0$: $r > 0$ là cực tiểu, $r < 0$ là cực đại; $\\Delta < 0$ là **điểm yên ngựa**!',
@@ -185,7 +203,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Tính tích phân kép $\\int_c^d \\int_{a(y)}^{b(y)} f(x,y)\\,dx\\,dy$ trên miền chữ nhật, hình tròn (tọa độ cực) hay tam giác.',
       en: 'Numerically evaluate or verify double integrals on rectangular, polar, or triangular regions.',
     },
-    magicNumbers: ['Tách biến: (∫g(x)dx)·(∫h(y)dy)', 'Tổng quát: (d−c)/6 · (I(c) + 4I(m) + I(d))'],
+    magicNumbers: {
+      vi: ['Tách biến: (∫g(x)dx)·(∫h(y)dy)', 'Tổng quát: (d−c)/6 · (I(c) + 4I(m) + I(d))'],
+      en: ['Separable: (∫g(x)dx)·(∫h(y)dy)', 'General: (d−c)/6 · (I(c) + 4I(m) + I(d))'],
+    },
     keySequence: ['KEY_INT', 'KEY_X', 'KEY_RIGHT', 'KEY_0', 'KEY_RIGHT', 'KEY_1', 'KEY_MUL', 'KEY_INT', 'KEY_X', 'KEY_SQR', 'KEY_RIGHT', 'KEY_0', 'KEY_RIGHT', 'KEY_2', 'KEY_EXE'],
     procedure: {
       vi: 'Nếu hàm tách biến $f(x,y)=g(x)h(y)$ trên hình chữ nhật (hoặc tọa độ cực với $r\\,dr\\,d\\varphi$), bấm thẳng tích 2 phím `∫` trong 1 dòng! Nếu không tách biến, bấm 3 tích phân theo $x$ tại $y_0 = c, y_1 = \\frac{c+d}{2}, y_2 = d$ lưu vào `A, B, C` rồi bấm `(d-c)/6 * (A + 4B + C)` — sai số cực nhỏ!',
@@ -213,7 +234,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Tính tích phân đường dọc đoạn thẳng, parabol hoặc cung tròn $\\int_C f(x,y)\\,ds$ hay công $\\int_C P\\,dx + Q\\,dy$.',
       en: 'Compute scalar or vector line integrals along segments, parabolas, or circular arcs.',
     },
-    magicNumbers: ['Loại 1: ds = √(x\'² + y\'²) dt', 'Loại 2: P(t)x\'(t) + Q(t)y\'(t)', 'Cung tròn: x = R cos X, y = R sin X (RAD)'],
+    magicNumbers: {
+      vi: ['Loại 1: ds = √(x\'² + y\'²) dt', 'Loại 2: P(t)x\'(t) + Q(t)y\'(t)', 'Cung tròn: x = R cos X, y = R sin X (RAD)'],
+      en: ['Type 1: ds = √(x\'² + y\'²) dt', 'Type 2: P(t)x\'(t) + Q(t)y\'(t)', 'Circle arc: x = R cos X, y = R sin X (RAD)'],
+    },
     keySequence: ['KEY_INT', 'KEY_SIN', 'KEY_X', 'KEY_RPAREN', 'KEY_RIGHT', 'KEY_0', 'KEY_RIGHT', 'KEY_SHIFT', 'KEY_EXP', 'KEY_EXE'],
     procedure: {
       vi: 'Tham số hóa đường cong $C$ bằng 1 biến `X` trên $[t_1, t_2]$ (đoạn $AB$: $x = x_A + (x_B-x_A)t$; cung tròn: $x = R\\cos t, y = R\\sin t$). Thay vào biểu thức rồi bấm đúng 1 lần phím `∫` trên `[t₁, t₂]` ra đáp án chính xác!',
@@ -241,7 +265,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Tìm nghiệm tổng quát / nghiệm riêng thỏa $y(0), y\'(0)$ của $ay\'\' + by\' + cy = f(x)$ (Giải tích 2 / Kỹ thuật).',
       en: 'Solve homogeneous or inhomogeneous 2nd-order linear ODEs and verify candidate answers.',
     },
-    magicNumbers: ['ak² + bk + c = 0 trong EQN bậc 2', 'y\'\'(x₀) ≈ (y(x₀+h)−2y(x₀)+y(x₀−h))/h²', 'h = 0.001'],
+    magicNumbers: {
+      vi: ['ak² + bk + c = 0 trong EQN bậc 2', 'y\'\'(x₀) ≈ (y(x₀+h)−2y(x₀)+y(x₀−h))/h²', 'h = 0.001'],
+      en: ['ak² + bk + c = 0 in Deg-2 EQN', 'y\'\'(x₀) ≈ (y(x₀+h)−2y(x₀)+y(x₀−h))/h²', 'h = 0.001'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_2', 'KEY_2', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 9 → 2 → 2` giải $ak^2 + bk + c = 0$: 2 nghiệm thực ⇒ $C_1e^{k_1x}+C_2e^{k_2x}$; nghiệm kép ⇒ $(C_1+C_2x)e^{kx}$; nghiệm phức $\\alpha\\pm\\beta i$ ⇒ $e^{\\alpha x}(C_1\\cos\\beta x+C_2\\sin\\beta x)$. Để kiểm tra trắc nghiệm hàm $y(x)$ đáp án, tính $y(1.2), y\'(1.2)$ bằng `d/dx` và $y\'\'(1.2)$ bằng sai phân $h = 10^{-3}$ rồi thế vào vế trái!',
@@ -269,7 +296,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Bài toán giá trị đầu $y\' = f(x, y), y(x_0) = y_0$ yêu cầu lập bảng lặp Euler với bước $h = 0.1$ hoặc $0.2$ đến $x_n$.',
       en: 'Build an Euler-method table $x_n, y_n$ for an initial-value ODE step by step.',
     },
-    magicNumbers: ['Cột A: =A1+h', 'Cột B: =B1 + h*f(A1,B1)', 'MENU → B (SPREADSHEET)'],
+    magicNumbers: {
+      vi: ['Cột A: =A1+h', 'Cột B: =B1 + h*f(A1,B1)', 'MENU → B (SPREADSHEET)'],
+      en: ['Col A: =A1+h', 'Col B: =B1 + h*f(A1,B1)', 'MENU → B (SPREADSHEET)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_ABS', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → B (SPREADSHEET)`: nhập $x_0$ vào `A1`, $y_0$ vào `B1`. Ở `A2` gõ `=A1+0.1` (bước $h$); ở `B2` gõ công thức Euler `=B1+0.1*(A1+B1)` (thay biểu thức $f(A1,B1)$). Chép xuống các dòng tiếp theo để đọc trọn bảng $(x_k, y_k)$ sạch sai số cộng dồn!',
@@ -297,7 +327,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Tìm ảnh Laplace $F(s)$ của $f(t)$, tìm ngược $\\mathcal{L}^{-1}\\{F(s)\\}$, hoặc tính hệ số chuỗi Fourier $a_n, b_n$ (Tín hiệu & Hệ thống / Giải tích 3).',
       en: 'Verify forward/inverse Laplace transforms or Fourier series coefficients $a_n, b_n$ numerically.',
     },
-    magicNumbers: ['s = 2 hoặc s = 3 (đủ lớn để hội tụ)', 'F(s) ≈ ∫₀¹⁵ f(X)·e^(−sX) dX', 'a_n = (1/π)∫_{-π}^{π} f(X)cos(nX)dX'],
+    magicNumbers: {
+      vi: ['s = 2 hoặc s = 3 (đủ lớn để hội tụ)', 'F(s) ≈ ∫₀¹⁵ f(X)·e^(−sX) dX', 'a_n = (1/π)∫_{-π}^{π} f(X)cos(nX)dX'],
+      en: ['s = 2 or s = 3 (for fast decay)', 'F(s) ≈ ∫₀¹⁵ f(X)·e^(−sX) dX', 'a_n = (1/π)∫_{-π}^{π} f(X)cos(nX)dX'],
+    },
     keySequence: ['KEY_INT', 'KEY_X', 'KEY_MUL', 'KEY_SHIFT', 'KEY_LN', 'KEY_NEG', 'KEY_2', 'KEY_X', 'KEY_RIGHT', 'KEY_RIGHT', 'KEY_0', 'KEY_RIGHT', 'KEY_1', 'KEY_5', 'KEY_EXE'],
     procedure: {
       vi: 'Chọn một số thực dương $s$ lớn hơn bậc tăng mũ của $f(t)$ (thường $s = 2$ hoặc $s = 3$). Bấm `int(f(X)*e^(-2X), 0, 15)` rồi so sánh với giá trị $F(2)$ của 4 đáp án — phá mọi bài Laplace xuôi & ngược trong 15 giây! Tương tự, tính hệ số Fourier $a_1, b_1$ trực tiếp bằng `∫` ở chế độ **`RAD`**!',
@@ -325,7 +358,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Giải gần đúng phương trình phi tuyến $f(x) = 0$ bằng phương pháp tiếp tuyến (Newton) hoặc lặp đơn $x_{n+1} = \\varphi(x_n)$ cần ghi từng bước $x_1, x_2, x_3, x_4$.',
       en: 'Generate consecutive Newton–Raphson or fixed-point iterates $x_1, x_2, x_3, \\dots$ cleanly.',
     },
-    magicNumbers: ['Nạp x₀ = (lưu Ans)', 'Ans − f(Ans) / f\'(Ans)', 'Bấm = liên tục đọc x₁, x₂, x₃...'],
+    magicNumbers: {
+      vi: ['Nạp x₀ = (lưu Ans)', 'Ans − f(Ans) / f\'(Ans)', 'Bấm = liên tục đọc x₁, x₂, x₃...'],
+      en: ['Store x₀ = (into Ans)', 'Ans − f(Ans) / f\'(Ans)', 'Press = repeatedly for x₁, x₂, x₃...'],
+    },
     keySequence: ['KEY_1', 'KEY_EXE', 'KEY_ANS', 'KEY_SUB', 'KEY_FRAC', 'KEY_ANS', 'KEY_SQR', 'KEY_SUB', 'KEY_2', 'KEY_RIGHT', 'KEY_2', 'KEY_ANS', 'KEY_EXE'],
     procedure: {
       vi: 'Bước 1: Nhập giá trị khởi đầu `x₀` rồi nhấn `=` để nạp vào `Ans`. Bước 2: Gõ đúng 1 công thức lặp `Ans - f(Ans)/f\'(Ans)` (hoặc `φ(Ans)`). Bước 3: Chỉ việc bấm `=` liên tiếp — mỗi lần nhấn cho ra chính xác $x_1, x_2, x_3, x_4$ với 10 chữ số, dừng ngay khi 2 bước liên tiếp khớp nhau!',
@@ -353,7 +389,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Cho 3 điểm (bậc 2) hoặc 4 điểm $(x_i, y_i)$ (bậc 3), tìm đa thức nội suy $P(x)$ và tính gần đúng $P(x^*)$.',
       en: 'Construct the unique degree 2 or 3 interpolating polynomial through 3 or 4 data nodes.',
     },
-    magicNumbers: ['P₃(x) = a x³ + b x² + c x + d', 'MENU → 9 → 1 → 4 (Hệ 4 ẩn)'],
+    magicNumbers: {
+      vi: ['P₃(x) = a x³ + b x² + c x + d', 'MENU → 9 → 1 → 4 (Hệ 4 ẩn)'],
+      en: ['P₃(x) = a x³ + b x² + c x + d', 'MENU → 9 → 1 → 4 (4-var system)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_9', 'KEY_1', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Vì đa thức nội suy đi qua $n+1$ mốc là **duy nhất**, thay 4 điểm $(x_i, y_i)$ vào hệ Vandermonde $x_i^3 a + x_i^2 b + x_i c + d = y_i$ trong `MENU → 9 → 1 → 4 (EQN)`. Bấm `=` đọc thẳng hệ số $a, b, c, d$ không bao giờ nhầm dấu khi khai triển tử số Lagrange!',
@@ -381,7 +420,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Tính gần đúng $\\int_a^b f(x)\\,dx$ chia $n$ đoạn bằng công thức Hình thang hoặc Simpson 1/3 ($n$ chẵn) trong môn Phương pháp tính.',
       en: 'Compute Composite Trapezoidal or Simpson 1/3 approximations with $n$ subintervals.',
     },
-    magicNumbers: ['Step = (b − a) / n', 'Simpson: h/3 · [y₀ + y_n + 4∑y_lẻ + 2∑y_chẵn]', 'Đối chiếu phím ∫'],
+    magicNumbers: {
+      vi: ['Step = (b − a) / n', 'Simpson: h/3 · [y₀ + y_n + 4∑y_lẻ + 2∑y_chẵn]', 'Đối chiếu phím ∫'],
+      en: ['Step = (b − a) / n', 'Simpson: h/3 · [y₀ + y_n + 4∑y_odd + 2∑y_even]', 'Cross-check with ∫ key'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 8 (TABLE)`, nhập $f(x)$ với `Start = a`, `End = b`, `Step = (b-a)/n` để chép trọn cột $y_0, y_1, \\dots, y_n$ ra giấy thi. Sau đó sang `COMP` bấm tổng `∑` theo hệ số $(1, 4, 2, 4, \\dots, 1)$ và đối chiếu độ lệch với giá trị thực từ phím `∫`!',
@@ -409,7 +451,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Cho bảng phân phối xác suất rời rạc $(x_i; p_i)$ với $\\sum p_i = 1$, hỏi $E(X), V(X), \\sigma(X)$ hoặc $E(aX+b)$.',
       en: 'Given a discrete probability table $(x_i, p_i)$, compute $E(X)$, $V(X)$, and $\\sigma(X)$.',
     },
-    magicNumbers: ['MENU → 6 → 1 (1-Var)', 'Cột X = x_i, Cột Freq = p_i', 'E(X) = x̄, V(X) = σ_x² (KHÔNG dùng s_x!)'],
+    magicNumbers: {
+      vi: ['MENU → 6 → 1 (1-Var)', 'Cột X = x_i, Cột Freq = p_i', 'E(X) = x̄, V(X) = σ_x² (KHÔNG dùng s_x!)'],
+      en: ['MENU → 6 → 1 (1-Var)', 'Col X = x_i, Col Freq = p_i', 'E(X) = x̄, V(X) = σ_x² (NOT s_x!)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_6', 'KEY_1', 'KEY_OPTN', 'KEY_2'],
     procedure: {
       vi: 'Vào `MENU → 6 (STAT) → 1 (1-Var)`, nhập giá trị $x_i$ vào cột `X` và xác suất $p_i$ (dạng thập phân như `0.2`, `0.5`...) vào cột `Freq`. Bấm `OPTN → 2`: đọc ngay **$\\bar{x} = E(X)$** và **$\\sigma_x^2 = V(X)$** (lấy $\\sigma_x$ bình phương lên)!',
@@ -437,7 +482,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Tính $P(X = k)$, $P(X \\le k)$, $P(X \\ge k)$ hoặc $P(a \\le X \\le b)$ cho biến ngẫu nhiên Nhị thức hoặc Poisson (XSTK ĐH).',
       en: 'Evaluate exact or cumulative Binomial and Poisson probabilities directly.',
     },
-    magicNumbers: ['P(X = k) → PD', 'P(X ≤ k) → CD', 'P(X ≥ k) = 1 − CD(k − 1)'],
+    magicNumbers: {
+      vi: ['P(X = k) → PD', 'P(X ≤ k) → CD', 'P(X ≥ k) = 1 − CD(k − 1)'],
+      en: ['P(X = k) → PD', 'P(X ≤ k) → CD', 'P(X ≥ k) = 1 − CD(k − 1)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_7', 'KEY_4', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 7 (DIST)`: chọn `4: Binomial PD` cho $P(X=k)$, bấm `▼` để chọn `1: Binomial CD` cho $P(X\\le k)$, `2: Poisson PD`, `3: Poisson CD`. Khi cần $P(a \\le X \\le b)$, tính hiệu **`CD(b) − CD(a − 1)`**!',
@@ -465,7 +513,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Cho hàm mật độ $f(x) = k\\cdot g(x)$ trên $[a, b]$, yêu cầu tìm $k$, $P(c \\le X \\le d)$, $E(X)$, $V(X)$.',
       en: 'Find normalization $k$, interval probabilities, $E(X)$, and $V(X)$ from a PDF $f(x) = k\\,g(x)$.',
     },
-    magicNumbers: ['k = 1 / ∫_a^b g(x)dx → STO A', 'E(X) = ∫ A·X·g(X) → STO B', 'V(X) = ∫ A·X²·g(X) − B²'],
+    magicNumbers: {
+      vi: ['k = 1 / ∫_a^b g(x)dx → STO A', 'E(X) = ∫ A·X·g(X) → STO B', 'V(X) = ∫ A·X²·g(X) − B²'],
+      en: ['k = 1 / ∫_a^b g(x)dx → STO A', 'E(X) = ∫ A·X·g(X) → STO B', 'V(X) = ∫ A·X²·g(X) − B²'],
+    },
     keySequence: ['KEY_INT', 'KEY_X', 'KEY_RIGHT', 'KEY_0', 'KEY_RIGHT', 'KEY_2', 'KEY_EXE', 'KEY_STO', 'KEY_A'],
     procedure: {
       vi: 'Bước 1: Bấm `int(g(X), a, b)` rồi lấy `1 / Ans` lưu `STO A` (chính là hằng số $k$). Bước 2: Bấm `int(A*X*g(X), a, b)` lưu `STO B` ($= E(X)$). Bước 3: Bấm `int(A*X^2*g(X), a, b) - B^2` ra ngay phương sai $V(X)$ sạch sai số!',
@@ -493,7 +544,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Tính giá trị hiện tại ròng $\\text{NPV}$, giá trị trái phiếu, trả góp đều, hoặc tìm suất sinh lời nội bộ **IRR** sao cho $\\text{NPV}(r) = 0$.',
       en: 'Compute NPV, bond pricing, fixed annuities, or solve for IRR where $\\text{NPV}(r) = 0$.',
     },
-    magicNumbers: ['NPV = −C₀ + ∑_{X=1}^{n} CF/(1+r)^X', 'Tìm IRR: nhập NPV(X) = 0 → SOLVE X = 0.1'],
+    magicNumbers: {
+      vi: ['NPV = −C₀ + ∑_{X=1}^{n} CF/(1+r)^X', 'Tìm IRR: nhập NPV(X) = 0 → SOLVE X = 0.1'],
+      en: ['NPV = −C₀ + ∑_{X=1}^{n} CF/(1+r)^X', 'IRR: enter NPV(X) = 0 → SOLVE X = 0.1'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_LOGBASE', 'KEY_FRAC', 'KEY_1', 'KEY_0', 'KEY_0', 'KEY_RIGHT', 'KEY_LPAREN', 'KEY_1', 'KEY_ADD', 'KEY_0', 'KEY_DOT', 'KEY_1', 'KEY_RPAREN', 'KEY_POW', 'KEY_X', 'KEY_EXE'],
     procedure: {
       vi: 'Với dòng tiền đều $CF$ trong $n$ kỳ chiết khấu $r$: gõ `-C0 + sum(CF / (1+r)^X, 1, n)` ra ngay `NPV` (hoặc giá trái phiếu khi cộng thêm `F/(1+r)^n`). Muốn tìm **IRR**, thay $r$ bằng `X`, đặt `= 0` rồi bấm `SHIFT + CALC (SOLVE)` với giá trị đoán `X = 0.1`!',
@@ -521,7 +575,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Tìm $d = e^{-1} \\bmod \\varphi(n)$ trong mã hóa RSA hoặc giải phương trình đồng dư $ax \\equiv b \\pmod m$.',
       en: 'Find RSA private key $d = e^{-1} \\bmod \\varphi(n)$ or solve $ax \\equiv b \\pmod m$.',
     },
-    magicNumbers: ['f(X) = (m·X + b) / a', 'Quét TABLE Start=0, Step=1', 'Dòng nào f(X) NGUYÊN là nghiệm!'],
+    magicNumbers: {
+      vi: ['f(X) = (m·X + b) / a', 'Quét TABLE Start=0, Step=1', 'Dòng nào f(X) NGUYÊN là nghiệm!'],
+      en: ['f(X) = (m·X + b) / a', 'Scan TABLE Start=0, Step=1', 'Integer f(X) row gives solution!'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_FRAC', 'KEY_LPAREN', 'KEY_2', 'KEY_6', 'KEY_X', 'KEY_ADD', 'KEY_1', 'KEY_RPAREN', 'KEY_RIGHT', 'KEY_7', 'KEY_EXE'],
     procedure: {
       vi: 'Phương trình $ax \\equiv b \\pmod m \\Leftrightarrow x = \\frac{m k + b}{a}$ ($k \\in \\mathbb{Z}$). Vào `MENU → 8 (TABLE)`, nhập `f(X) = (m*X + b)/a`, quét `Start = 0, End = a - 1, Step = 1`. Dòng đầu tiên cho `f(X)` là **số nguyên** chính là nghiệm $x$ (rút gọn $\\bmod m$ nếu cần)!',
@@ -549,7 +606,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Giải hệ thức truy hồi tuyến tính cấp 2 (Toán rời rạc / Phân tích thuật toán) tìm công thức đóng $a_n$ từ $a_0, a_1$.',
       en: 'Find and double-check closed-form solutions of linear recurrences with initial terms $a_0, a_1$.',
     },
-    magicNumbers: ['A1 = a₀, A2 = a₁', 'A3 = c₁*A2 + c₂*A1 + f(n)', 'So sánh a₅, a₆ với 4 đáp án'],
+    magicNumbers: {
+      vi: ['A1 = a₀, A2 = a₁', 'A3 = c₁*A2 + c₂*A1 + f(n)', 'So sánh a₅, a₆ với 4 đáp án'],
+      en: ['A1 = a₀, A2 = a₁', 'A3 = c₁*A2 + c₂*A1 + f(n)', 'Compare a₅, a₆ against 4 options'],
+    },
     keySequence: ['KEY_MODE', 'KEY_ABS', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → B (SPREADSHEET)`: nhập $a_0$ vào `A1`, $a_1$ vào `A2`, nhập công thức truy hồi vào `A3` (ví dụ `=5*A2-6*A1`) rồi kéo đến `A6` để lấy chính xác $a_5$. Sau đó thay $n = 5$ vào công thức tổng quát ở 4 đáp án — khớp 100% là chốt ngay, không lo giải nhầm hằng số $C_1, C_2$!',
@@ -577,7 +637,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Biểu diễn số âm $-N$ dạng bù 2 (8-bit / 16-bit / 32-bit HEX hoặc BIN) hoặc kiểm tra phép cộng trừ số có dấu môn Kiến trúc máy tính.',
       en: 'Convert negative integers to 8/16/32-bit two\'s complement HEX/BIN in Computer Architecture.',
     },
-    magicNumbers: ['DEC: gõ −N =', 'Đọc 8 bit cuối (8-bit) / 2 ký tự HEX cuối', 'OPTN → 4 (NOT) + 1'],
+    magicNumbers: {
+      vi: ['DEC: gõ −N =', 'Đọc 8 bit cuối (8-bit) / 2 ký tự HEX cuối', 'OPTN → 4 (NOT) + 1'],
+      en: ['DEC: type −N =', 'Read last 8 bits / last 2 HEX digits', 'OPTN → 4 (NOT) + 1'],
+    },
     keySequence: ['KEY_MODE', 'KEY_3', 'KEY_SQR', 'KEY_NEG', 'KEY_4', 'KEY_5', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 3 (BASE-N)`, chọn `DEC` (`x²`), gõ số âm `-45 =`. Màn hình lập tức hiện biểu diễn **bù 2 32-bit** ở cả `HEX` và `BIN`: với hệ 8-bit chỉ cần cắt đúng **8 bit cuối** (hoặc **2 chữ số HEX cuối**), với 16-bit lấy 4 chữ số HEX cuối!',
@@ -605,7 +668,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Giải hệ 2 dòng điện nhánh phức $Z_{11}I_1 + Z_{12}I_2 = U_1, Z_{21}I_1 + Z_{22}I_2 = U_2$ hoặc tính công suất tác dụng $P$, phản kháng $Q$ từ $S = U I^*$.',
       en: 'Solve 2-loop AC phasor equations via complex Cramer determinants or compute $S = P + jQ = U I^*$.',
     },
-    magicNumbers: ['D = Z₁₁Z₂₂ − Z₁₂Z₂₁', 'I₁ = (U₁Z₂₂ − U₂Z₁₂) / D', 'S = U · Conjg(I) → P = ReP, Q = ImP'],
+    magicNumbers: {
+      vi: ['D = Z₁₁Z₂₂ − Z₁₂Z₂₁', 'I₁ = (U₁Z₂₂ − U₂Z₁₂) / D', 'S = U · Conjg(I) → P = ReP, Q = ImP'],
+      en: ['D = Z₁₁Z₂₂ − Z₁₂Z₂₁', 'I₁ = (U₁Z₂₂ − U₂Z₁₂) / D', 'S = U · Conjg(I) → P = ReP, Q = ImP'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_OPTN', 'KEY_2', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 2 (CMPLX)`: bấm định thức phức `D = Z11*Z22 - Z12*Z21`, tính dòng nhánh `I1 = (U1*Z22 - U2*Z12)/D` rồi bấm `OPTN → 5 (▶r∠θ)` đọc biên độ & pha! Tính công suất phức cực gọn: bấm `U * Conjg(I)` (`OPTN → 2`), phần thực là công suất tác dụng $P$ (W), phần ảo là công suất phản kháng $Q$ (VAr)!',
@@ -633,7 +699,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Tính $[H^+]$ và $\\text{pH}$ dung dịch axit yếu / bazơ yếu / cân bằng khí $K_c, K_p$ khi không thể bỏ qua $x$ so với $C_0$.',
       en: 'Solve exact weak-acid/base or gas-phase equilibrium equations without fragile $x \\ll C_0$ approximations.',
     },
-    magicNumbers: ['X² / (C₀ − X) = Ka', 'SHIFT + CALC (SOLVE), đoán X = 0.001', 'pH = −log(Ans)'],
+    magicNumbers: {
+      vi: ['X² / (C₀ − X) = Ka', 'SHIFT + CALC (SOLVE), đoán X = 0.001', 'pH = −log(Ans)'],
+      en: ['X² / (C₀ − X) = Ka', 'SHIFT + CALC (SOLVE), guess X = 0.001', 'pH = −log(Ans)'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_X', 'KEY_SQR', 'KEY_RIGHT', 'KEY_0', 'KEY_DOT', 'KEY_1', 'KEY_SUB', 'KEY_X', 'KEY_ALPHA', 'KEY_CALC', 'KEY_1', 'KEY_DOT', 'KEY_8', 'KEY_EXP', 'KEY_NEG', 'KEY_5', 'KEY_SHIFT', 'KEY_CALC', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập thẳng phương trình hằng số cân bằng $\\frac{X^2}{C_0 - X} = K_a$ (dùng `ALPHA + CALC` cho dấu `=`). Bấm `SHIFT + CALC (SOLVE)` với giá trị đoán nhỏ dương `X = 0.001` (nằm trong $(0, C_0)$) để máy tìm đúng nghiệm dương $[H^+]$. Cuối cùng bấm `-log(Ans)` đọc ngay pH chính xác!',
@@ -661,7 +730,10 @@ export const TRICKS_UNIVERSITY_PRO: CalculatorTrick[] = [
       vi: 'Viết báo cáo Thí nghiệm Vật lý Đại cương với $n = 5..10$ lần đo, cần tính $\\bar{x}$, sai số ngẫu nhiên $\\Delta\\bar{x} = t_{p,n-1}\\frac{s_x}{\\sqrt{n}}$ và xử lý góc độ–phút–giây.',
       en: 'Process $n$ repeated lab measurements for $\\bar{x}$, random error $t\\cdot s_x/\\sqrt{n}$, and DMS optical angles.',
     },
-    magicNumbers: ['STAT → 1 (1-Var) → OPTN → 2', 'Dùng s_x (chia n−1), KHÔNG dùng σ_x!', 'Δx̄ = t · s_x / √n'],
+    magicNumbers: {
+      vi: ['STAT → 1 (1-Var) → OPTN → 2', 'Dùng s_x (chia n−1), KHÔNG dùng σ_x!', 'Δx̄ = t · s_x / √n'],
+      en: ['STAT → 1 (1-Var) → OPTN → 2', 'Use s_x (n−1 denom), NOT σ_x!', 'Δx̄ = t · s_x / √n'],
+    },
     keySequence: ['KEY_MODE', 'KEY_6', 'KEY_1', 'KEY_OPTN', 'KEY_2'],
     procedure: {
       vi: 'Nhập $n$ giá trị đo vào `MENU → 6 (STAT) → 1 (1-Var)` (để cột `Freq = 1`), bấm `OPTN → 2` đọc ngay $\\bar{x}$ và **độ lệch chuẩn mẫu hiệu chỉnh $s_x$**. Sau đó tính sai số ngẫu nhiên $t \\cdot s_x / \\sqrt{n}$ (tra $t$ nhanh trong `DIST`) và tổng hợp sai số toàn phần $\\Delta x = \\sqrt{\\Delta\\bar{x}^2 + \\Delta_{\\text{dc}}^2}$!',

@@ -16,7 +16,9 @@ export const MatrixVectorScreen: React.FC = () => {
           <div className="flex-1 flex flex-col justify-between">
             <div className="lcd-inv px-1.5 py-0.5 flex justify-between font-bold text-[9px]">
               <span>{locale === 'vi' ? 'Tạo ma trận (Define)' : 'Define Matrix'}</span>
-              <button type="button" onClick={() => s.pressKey('KEY_AC')} className="cursor-pointer">[AC] Tính</button>
+              <button type="button" onClick={() => s.pressKey('KEY_AC')} className="cursor-pointer">
+                [AC] {locale === 'vi' ? 'Tính' : 'Calc'}
+              </button>
             </div>
             <div className="grid grid-cols-2 gap-1 flex-1 content-center">
               {([
@@ -176,7 +178,9 @@ export const MatrixVectorScreen: React.FC = () => {
         <div className="flex-1 flex flex-col justify-between">
           <div className="lcd-inv px-1.5 py-0.5 flex justify-between font-bold text-[9px]">
             <span>{locale === 'vi' ? 'Tạo véc-tơ (Define)' : 'Define Vector'}</span>
-            <button type="button" onClick={() => s.pressKey('KEY_AC')} className="cursor-pointer">[AC] Tính</button>
+            <button type="button" onClick={() => s.pressKey('KEY_AC')} className="cursor-pointer">
+              [AC] {locale === 'vi' ? 'Tính' : 'Calc'}
+            </button>
           </div>
           <div className="grid grid-cols-2 gap-1 flex-1 content-center">
             {([

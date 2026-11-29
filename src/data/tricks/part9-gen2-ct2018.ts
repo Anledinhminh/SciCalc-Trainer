@@ -17,7 +17,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Cho hai mặt phẳng cắt nhau $(P): a_1x+b_1y+c_1z=d_1$ và $(Q): a_2x+b_2y+c_2z=d_2$, tìm ngay điểm đi qua và VTCP đường thẳng giao tuyến $\\Delta$.',
       en: 'Given two intersecting planes $(P)$ and $(Q)$ in 3D, extract a point and direction vector of their intersection line.',
     },
-    magicNumbers: ['MatA 2×4', 'OPTN → ▼ → 6 (Rref)', 'z = t (cột 3 đổi dấu)'],
+    magicNumbers: {
+      vi: ['MatA 2×4', 'OPTN → ▼ → 6 (Rref)', 'z = t (cột 3 đổi dấu)'],
+      en: ['MatA 2×4', 'OPTN → ▼ → 6 (Rref)', 'z = t (negate col 3)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_1', 'KEY_2', 'KEY_4', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_6', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 4 (MATRIX)`, tạo `MatA` cỡ `2×4` chứa hệ số hai mặt phẳng (cột 4 là vế phải $d_i$). Ví dụ $(P): x+y+z=3$ và $(Q): x-y+2z=2$: bấm `Rref(MatA)` (`OPTN → ▼ → 6`) ra $\\begin{pmatrix}1 & 0 & 3/2 & 5/2 \\\\ 0 & 1 & -1/2 & 1/2\\end{pmatrix}$. Cho $z = 2t$, đọc ngay điểm đi qua $(\\frac{5}{2}; \\frac{1}{2}; 0)$ và VTCP $\\vec{u} = (-3; 1; 2)$!',
@@ -45,7 +48,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Cân bằng phản ứng oxi hóa–khử nhiều chất dạng $a\\,\\text{FeS}_2 + b\\,\\text{O}_2 \\to c\\,\\text{Fe}_2\\text{O}_3 + d\\,\\text{SO}_2$ bằng bảo toàn nguyên tố.',
       en: 'Balance multi-species redox equations via element conservation without trial-and-error.',
     },
-    magicNumbers: ['MatA 3×4 (bảo toàn 3 nguyên tố)', 'Rref(MatA)', 'Quy đồng mẫu cột 4'],
+    magicNumbers: {
+      vi: ['MatA 3×4 (bảo toàn 3 nguyên tố)', 'Rref(MatA)', 'Quy đồng mẫu cột 4'],
+      en: ['MatA 3×4 (3 element rows)', 'Rref(MatA)', 'Clear denominators in col 4'],
+    },
     keySequence: ['KEY_MODE', 'KEY_4', 'KEY_1', 'KEY_3', 'KEY_4', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_6', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Lập 3 phương trình bảo toàn Fe, S, O với chất tham gia mang dấu `+`, sản phẩm mang dấu `-`: hàng 1 `[1, 0, -2, 0]`, hàng 2 `[2, 0, 0, -1]`, hàng 3 `[0, 2, -3, -2]`. Bấm `Rref(MatA)`: cột 4 ra ngay $(-\\frac{1}{2}, -\\frac{11}{8}, -\\frac{1}{4})^T$. Chọn hệ số chất cuối $d = 8$ (mẫu chung), đổi dấu cột 4 đọc bộ nguyên `4 : 11 : 2 : 8`!',
@@ -73,7 +79,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Tìm hình chiếu $H$ của điểm $M$ lên đường thẳng $d(A, \\vec{u})$ trong Oxyz hoặc tách véc-tơ thành thành phần song song & vuông góc.',
       en: 'Find orthogonal projection $H$ of point $M$ onto line $d(A, \\vec{u})$ or decompose vectors in one line.',
     },
-    magicNumbers: ['OPTN → ▼ → 5 (Proj)', 'H = VctC + Proj(VctA,VctB)', 'v_⊥ = VctA − Proj(...)'],
+    magicNumbers: {
+      vi: ['OPTN → ▼ → 5 (Proj)', 'H = VctC + Proj(VctA,VctB)', 'v_⊥ = VctA − Proj(...)'],
+      en: ['OPTN → ▼ → 5 (Proj)', 'H = VctC + Proj(VctA,VctB)', 'v_⊥ = VctA − Proj(...)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_5', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_5', 'KEY_OPTN', 'KEY_3', 'KEY_SHIFT', 'KEY_RPAREN', 'KEY_OPTN', 'KEY_4', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Lưu `VctA` = $\\vec{AM}=(3;4;5)$, `VctB` = $\\vec{u}=(1;2;2)$, `VctC` = $\\vec{OA}=(1;0;-1)$. Trong màn hình tính `VECTOR`, gọi `Proj(VctA,VctB)` (`OPTN → ▼ → 5`) ra $(\\frac{7}{3};\\frac{14}{3};\\frac{14}{3})$. Bấm `VctC+Proj(VctA,VctB)` đọc thẳng tọa độ $H(\\frac{10}{3};\\frac{14}{3};\\frac{11}{3})$, còn `VctA-Proj(VctA,VctB)` ra ngay $v_\\perp = (\\frac{2}{3};-\\frac{2}{3};\\frac{1}{3})$!',
@@ -101,7 +110,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Cho $\\triangle ABC$ hoặc hai đường thẳng cắt nhau $d_1, d_2$ trong Oxyz, tìm véc-tơ chỉ phương đường phân giác trong (hoặc ngoài) góc tạo bởi $\\vec{u}, \\vec{v}$.',
       en: 'Find internal/external angle bisector direction vectors of two 3D rays or triangle sides.',
     },
-    magicNumbers: ['OPTN → ▼ → 4 (UnitV)', 'Trong: UnitV(A) + UnitV(B)', 'Ngoài: UnitV(A) − UnitV(B)'],
+    magicNumbers: {
+      vi: ['OPTN → ▼ → 4 (UnitV)', 'Trong: UnitV(A) + UnitV(B)', 'Ngoài: UnitV(A) − UnitV(B)'],
+      en: ['OPTN → ▼ → 4 (UnitV)', 'Internal: UnitV(A) + UnitV(B)', 'External: UnitV(A) − UnitV(B)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_5', 'KEY_AC', 'KEY_OPTN', 'KEY_DOWN', 'KEY_4', 'KEY_OPTN', 'KEY_3', 'KEY_RPAREN', 'KEY_ADD', 'KEY_OPTN', 'KEY_DOWN', 'KEY_4', 'KEY_OPTN', 'KEY_4', 'KEY_RPAREN', 'KEY_EXE'],
     procedure: {
       vi: 'Lưu $\\vec{AB}=(3;4;0)$ vào `VctA` và $\\vec{AC}=(0;0;5)$ vào `VctB`. Bấm `UnitV(VctA)+UnitV(VctB)` (`OPTN → ▼ → 4`) ra ngay véc-tơ phân giác trong $(\\frac{3}{5}; \\frac{4}{5}; 1)$ (nhân `5` cho bộ nguyên $(3;4;5)$). Kiểm chứng lại bằng `Angle(VctA, VctAns) = 45°` (chia đôi đúng góc $90^\\circ$)!',
@@ -129,7 +141,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Vay vốn $P$ triệu trả gốc đều mỗi tháng trong $n$ tháng theo **dư nợ giảm dần** với lãi suất $r\\%/$tháng, cần biết lãi tháng thứ $k$ và tổng tiền phải trả.',
       en: 'Compute monthly interest and cumulative payments for declining-balance amortized loans.',
     },
-    magicNumbers: ['OPTN → 4 (khóa ô tuyệt đối)', 'OPTN → 1 (Fill Formula)', 'SUM(B1:B12)'],
+    magicNumbers: {
+      vi: ['OPTN → 4 (khóa ô tuyệt đối)', 'OPTN → 1 (Fill Formula)', 'SUM(B1:B12)'],
+      en: ['OPTN → 4 (lock abs cell)', 'OPTN → 1 (Fill Formula)', 'SUM(B1:B12)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_ABS', 'KEY_OPTN', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → B (SPREADSHEET)`: đặt lãi suất `0.01` vào `E1`, gốc trả đều `10` vào `E2`. Dòng 1: `A1=120` (dư nợ), `B1==A1*$E$1` (`1.2`), `C1==$E$2+B1`. Dùng `OPTN → 1 (Fill Formula)` kéo `A2:A12` (`=A1-$E$2`), `B2:B12` (`=A2*$E$1`), `C2:C12` (`=$E$2+B2`). Tại dòng 13 dùng `=SUM(B1:B12)` đọc ngay **tổng lãi `7.8`** và **tổng trả `127.8`**!',
@@ -157,7 +172,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Bài toán CT 2018 có 3–5 phân xưởng/hộp sản phẩm với xác suất tiên nghiệm $P(H_i)$ và tỉ lệ phế phẩm $P(E|H_i)$, hỏi $P(E)$ và toàn bộ hậu nghiệm $P(H_i|E)$.',
       en: 'Compute total probability $P(E)$ and all posterior probabilities $P(H_i|E)$ for 3–5 branches cleanly.',
     },
-    magicNumbers: ['C1:C3 = A1*B1', 'C4 = SUM(C1:C3)', 'D1:D3 = C1/$C$4'],
+    magicNumbers: {
+      vi: ['C1:C3 = A1*B1', 'C4 = SUM(C1:C3)', 'D1:D3 = C1/$C$4'],
+      en: ['C1:C3 = A1*B1', 'C4 = SUM(C1:C3)', 'D1:D3 = C1/$C$4'],
+    },
     keySequence: ['KEY_MODE', 'KEY_ABS', 'KEY_OPTN', 'KEY_1', 'KEY_EXE'],
     procedure: {
       vi: 'Nhập $P(H_i)$ vào cột `A1:A3` (`0.3, 0.5, 0.2`), $P(E|H_i)$ vào `B1:B3` (`0.02, 0.03, 0.05`). Dùng `Fill Formula` điền `C1:C3` bằng `=A1*B1`. Gõ `C4 = =SUM(C1:C3)` đọc ngay xác suất toàn phần **`0.031`**. Điền `D1:D3` bằng `=C1/$C$4` thu trọn bộ hậu nghiệm: **`0.1935; 0.4839; 0.3226`**!',
@@ -185,7 +203,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Cho biến chuẩn $X \\sim N(\\mu, \\sigma^2)$, tìm ngưỡng lọt Top $10\\%$ cao nhất (`RIGHT`) hoặc khoảng đối xứng chứa $90\\%$ sản phẩm đạt chuẩn (`CENTER`).',
       en: 'Find upper tail cutoffs or symmetric central intervals directly on $N(\\mu, \\sigma^2)$ without converting to $Z$.',
     },
-    magicNumbers: ['MENU → 7 → 3 (Inv Normal)', 'Tail: RIGHT (Top p%)', 'Tail: CENTER (cặp [lower, upper])'],
+    magicNumbers: {
+      vi: ['MENU → 7 → 3 (Inv Normal)', 'Tail: RIGHT (Top p%)', 'Tail: CENTER (cặp [lower, upper])'],
+      en: ['MENU → 7 → 3 (Inv Normal)', 'Tail: RIGHT (Top p%)', 'Tail: CENTER ([lower, upper])'],
+    },
     keySequence: ['KEY_MODE', 'KEY_7', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → 7 → 3 (Inverse Normal)`: với điểm thi ĐGNL $N(700, 80^2)$, chọn **`Tail: RIGHT`**, nhập `Area = 0.1`, `σ = 80`, `μ = 700` $\\Rightarrow$ ngưỡng Top 10% là **`802.52`**. Chọn **`Tail: CENTER`**, `Area = 0.9` $\\Rightarrow$ máy trả trực tiếp cả cặp biên **`[568.41; 831.59]`**!',
@@ -213,7 +234,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Sau khi khớp mô hình hồi quy trong `STAT` (tuyến tính, mũ $ab^x$, logarit...), cần dự báo giá trị $y$ tại $x_0$ hoặc tìm $x$ để đạt ngưỡng $y_0$ mà không làm tròn $a, b$.',
       en: 'Interpolate/extrapolate $\\hat{y}(x_0)$ or solve inverse $\\hat{x}(y_0)$ directly from fitted `STAT` regressions without rounding $a, b$.',
     },
-    magicNumbers: ['OPTN → 2 (Kết quả)', 'ŷ(x) dự báo xuôi', 'x̂(y) nội suy ngược → Ans'],
+    magicNumbers: {
+      vi: ['OPTN → 2 (Kết quả)', 'ŷ(x) dự báo xuôi', 'x̂(y) nội suy ngược → Ans'],
+      en: ['OPTN → 2 (Stat Results)', 'ŷ(x) forward prediction', 'x̂(y) inverse lookup → Ans'],
+    },
     keySequence: ['KEY_MODE', 'KEY_6', 'KEY_7', 'KEY_OPTN', 'KEY_2'],
     procedure: {
       vi: 'Chọn mô hình `7: y = a·b^x` trong `STAT`, nhập `(0,100), (1,120), (2,144), (3,172.8)`, bấm `OPTN → 2` thu được $a=100, b=1.2$. Ngay tại màn hình kết quả, dùng công cụ dự báo nhập **`ŷ(5) = 248.832`** và nhập ngược **`x̂(300) = 6.0257`** (tự lưu vào `Ans`)!',
@@ -241,7 +265,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Mẫu số liệu rời rạc Toán 10/12 CT 2018 hỏi $Q_1, M_e, Q_3$, khoảng tứ phân vị $\\Delta_Q$ và kiểm tra số nào là giá trị bất thường (outlier).',
       en: 'Find quartiles $Q_1, M_e, Q_3$, IQR, and outlier fences $Q_1 - 1.5\\Delta_Q$, $Q_3 + 1.5\\Delta_Q$ for raw samples.',
     },
-    magicNumbers: ['STAT → 1 (1-Var)', 'OPTN → 4 (Freq ON/OFF)', 'Outlier > Q3 + 1.5·IQR'],
+    magicNumbers: {
+      vi: ['STAT → 1 (1-Var)', 'OPTN → 4 (Freq ON/OFF)', 'Outlier > Q3 + 1.5·IQR'],
+      en: ['STAT → 1 (1-Var)', 'OPTN → 4 (Freq ON/OFF)', 'Outlier > Q3 + 1.5·IQR'],
+    },
     keySequence: ['KEY_MODE', 'KEY_6', 'KEY_1', 'KEY_OPTN', 'KEY_4', 'KEY_OPTN', 'KEY_2'],
     procedure: {
       vi: 'Vào `MENU → 6 → 1 (1-Var)`. Nếu dữ liệu không có tần số lặp, bấm `OPTN → 4` tắt cột `Freq` để nhập siêu nhanh dãy `[12, 14, 15, 16, 17, 18, 20, 35]`. Bấm `OPTN → 2` đọc ngay chuẩn Tukey: `Q1 = 14.5`, `Med = 16.5`, `Q3 = 19` $\\Rightarrow \\Delta_Q = 4.5$. Ngưỡng trên $19 + 1.5\\times 4.5 = 25.75 \\Rightarrow$ **`35` là giá trị ngoại lệ**!',
@@ -269,7 +296,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Tìm đỉnh còn lại của hình vuông / tam giác đều khi biết 2 đỉnh trong mặt phẳng phức, hoặc ảnh của $B(z_B)$ qua phép quay tâm $I(z_0)$ góc $\\alpha$ và vị tự tỷ số $k$.',
       en: 'Find rotated/scaled vertices of squares or equilateral triangles around an arbitrary complex center $I(z_0)$.',
     },
-    magicNumbers: ['STO A (tâm I), STO B (điểm B)', 'A + (B − A)*(k∠α)', 'SHIFT + ENG (∠)'],
+    magicNumbers: {
+      vi: ['STO A (tâm I), STO B (điểm B)', 'A + (B − A)*(k∠α)', 'SHIFT + ENG (∠)'],
+      en: ['STO A (center I), STO B (pt B)', 'A + (B − A)*(k∠α)', 'SHIFT + ENG (∠)'],
+    },
     keySequence: ['KEY_MODE', 'KEY_2', 'KEY_ALPHA', 'KEY_NEG', 'KEY_ADD', 'KEY_LPAREN', 'KEY_ALPHA', 'KEY_ABS', 'KEY_SUB', 'KEY_ALPHA', 'KEY_NEG', 'KEY_RPAREN', 'KEY_MUL', 'KEY_2', 'KEY_SHIFT', 'KEY_I', 'KEY_9', 'KEY_0', 'KEY_EXE'],
     procedure: {
       vi: 'Bật `DEG` trong `CMPLX`. Lưu tâm $I(1+i)$ bằng `1+i = STO A`, lưu điểm $B(3+2i)$ bằng `3+2i = STO B`. Muốn quay $B$ quanh $I$ góc $90^\\circ$ và vị tự $k=2$, bấm nguyên 1 dòng `A+(B-A)*(2∠90)` (dùng `SHIFT + ENG` gõ `∠`) $\\Rightarrow$ ra ngay **`-1 + 5i`**!',
@@ -297,7 +327,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Cần xác nhận mệnh đề kẹp 2 đầu dạng $a < \\text{biểu thức} < b$ (hoặc so sánh thứ tự 3 giá trị $A \\le B \\le C$) trong đề trắc nghiệm Đúng/Sai.',
       en: 'Verify double-sided inequalities $a < \\text{expr} < b$ or 3-term ordering in True/False exam questions.',
     },
-    magicNumbers: ['MENU → D (VERIFY)', 'OPTN → 7 (thêm dấu thứ 2)', 'Hỗ trợ biến A..F, Ans'],
+    magicNumbers: {
+      vi: ['MENU → D (VERIFY)', 'OPTN → 7 (thêm dấu thứ 2)', 'Hỗ trợ biến A..F, Ans'],
+      en: ['MENU → D (VERIFY)', 'OPTN → 7 (add 2nd operator)', 'Supports A..F, Ans'],
+    },
     keySequence: ['KEY_MODE', 'KEY_SIN', 'KEY_1', 'KEY_DOT', 'KEY_5', 'KEY_OPTN', 'KEY_4', 'KEY_LN', 'KEY_5', 'KEY_RPAREN', 'KEY_OPTN', 'KEY_7', 'KEY_1', 'KEY_DOT', 'KEY_7', 'KEY_EXE'],
     procedure: {
       vi: 'Vào `MENU → D (VERIFY)`, nhập vế trái `1.5`, bấm `OPTN → 4` chọn `<`, nhập `ln(5)` (hoặc biến `A` vừa tính tích phân), bấm tiếp **`OPTN → 7`** để mở chuỗi dấu thứ hai `< 1.7`, nhấn `=` $\\Rightarrow$ máy báo ngay **`TRUE`** kèm `1.5 < 1.6094 < 1.7`!',
@@ -325,7 +358,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Đã chạy bảng `TABLE` và phát hiện khoảng đổi dấu hoặc cực trị thô, muốn thử nhanh các điểm lẻ (`2.09455`, `pi/6`, `sqrt(2)`) mà không chạy lại `Start/End/Step`.',
       en: 'Refine a root bracket or probe exact non-grid values directly inside the active `TABLE` results.',
     },
-    magicNumbers: ['Di chuyển ▲/▼ tới dòng', 'Gõ thẳng x mới + =', 'Tự cập nhật f(x), MIN, MAX'],
+    magicNumbers: {
+      vi: ['Di chuyển ▲/▼ tới dòng', 'Gõ thẳng x mới + =', 'Tự cập nhật f(x), MIN, MAX'],
+      en: ['Move ▲/▼ to any row', 'Type new x + =', 'Auto-updates f(x), MIN, MAX'],
+    },
     keySequence: ['KEY_MODE', 'KEY_8', 'KEY_X', 'KEY_SHIFT', 'KEY_SQR', 'KEY_SUB', 'KEY_2', 'KEY_X', 'KEY_SUB', 'KEY_5', 'KEY_EXE', 'KEY_EXE', 'KEY_2', 'KEY_EXE', 'KEY_3', 'KEY_EXE', 'KEY_0', 'KEY_DOT', 'KEY_2', 'KEY_5', 'KEY_EXE'],
     procedure: {
       vi: 'Quét $f(x)=x^3-2x-5$ trên `[2; 3]` (`Step=0.25`) thấy đổi dấu giữa `2` và `2.25`. Đứng ngay tại dòng trong bảng `VIEW`, gõ trực tiếp `2.09455 =` $\\Rightarrow$ dòng đó lập tức tính lại **`f(2.09455) = -1.65×10⁻⁵`** và cập nhật đồng thời `g(x)`, `MIN`, `MAX`, chỉ báo đổi dấu!',
@@ -353,7 +389,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Bài toán tối ưu lợi nhuận / chi phí Toán 10 CT 2018 với hệ bất phương trình bậc nhất hai ẩn và hàm mục tiêu $F(x,y) = ax + by$.',
       en: 'Optimize linear objective $F(x, y) = ax + by$ over a convex polygonal feasible region.',
     },
-    magicNumbers: ['EQN 2 ẩn tìm đỉnh biên', 'COMP: 3X + 5Y → CALC', 'Bấm = lặp qua các đỉnh'],
+    magicNumbers: {
+      vi: ['EQN 2 ẩn tìm đỉnh biên', 'COMP: 3X + 5Y → CALC', 'Bấm = lặp qua các đỉnh'],
+      en: ['EQN 2-var for corner vertices', 'COMP: 3X + 5Y → CALC', 'Press = to cycle vertices'],
+    },
     keySequence: ['KEY_3', 'KEY_X', 'KEY_ADD', 'KEY_5', 'KEY_Y', 'KEY_CALC', 'KEY_2', 'KEY_EXE', 'KEY_3', 'KEY_EXE'],
     procedure: {
       vi: 'Bước 1: Dùng `EQN` hệ 2 ẩn giải giao điểm các đường biên hợp lệ của miền đa giác nghiệm, thu các đỉnh `(0,4)`, `(2,3)`, `(4,0)`. Bước 2: Sang `COMP` nhập `3X + 5Y`, bấm `CALC` nhập lần lượt `(0,4) → 20`, nhấn `=` lặp `CALC` nhập `(2,3) → 21`, `(4,0) → 12` $\\Rightarrow$ chốt **`Max F = 21`** tại `(2; 3)`!',
@@ -381,7 +420,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Bài toán thực tế mô hình dịch bệnh / quần thể sinh học / lan truyền tin $P(t) = \\frac{K}{1+Ae^{-rt}}$ hỏi lúc đạt ngưỡng $P_0$ hoặc tốc độ tăng trưởng lớn nhất.',
       en: 'Find threshold time $P(t)=P_0$ or maximum growth rate for logistic models $P(t) = \\frac{K}{1+Ae^{-rt}}$.',
     },
-    magicNumbers: ['SOLVE P(X) = P₀', 'Điểm uốn t* = ln(A)/r (P = K/2)', 'Tốc độ cực đại: diff(P(X), t*)'],
+    magicNumbers: {
+      vi: ['SOLVE P(X) = P₀', 'Điểm uốn t* = ln(A)/r (P = K/2)', 'Tốc độ cực đại: diff(P(X), t*)'],
+      en: ['SOLVE P(X) = P₀', 'Inflection t* = ln(A)/r (P = K/2)', 'Peak rate: diff(P(X), t*)'],
+    },
     keySequence: ['KEY_FRAC', 'KEY_1', 'KEY_0', 'KEY_0', 'KEY_0', 'KEY_RIGHT', 'KEY_1', 'KEY_ADD', 'KEY_9', 'KEY_SHIFT', 'KEY_LN', 'KEY_NEG', 'KEY_0', 'KEY_DOT', 'KEY_5', 'KEY_X', 'KEY_RIGHT', 'KEY_ALPHA', 'KEY_CALC', 'KEY_8', 'KEY_0', 'KEY_0', 'KEY_SHIFT', 'KEY_CALC', 'KEY_5', 'KEY_EXE'],
     procedure: {
       vi: 'Với $P(t) = \\frac{1000}{1+9e^{-0.5t}}$: bấm `SHIFT + CALC (SOLVE)` giải $P(X) = 800$ với đoán `X = 5` $\\Rightarrow$ **`t ≈ 7.167`**. Tốc độ tăng trưởng đạt cực đại tại điểm uốn $t^* = \\frac{\\ln A}{r} = \\frac{\\ln 9}{0.5} \\approx 4.3944$ (lúc $P = K/2 = 500$): bấm `diff(P(X), ln(9)/0.5)` đọc ngay tốc độ cực đại **`125`**!',
@@ -409,7 +451,10 @@ export const TRICKS_GEN2_CT2018: CalculatorTrick[] = [
       vi: 'Tính tích dãy số $\\prod_{k=2}^n (1 - \\frac{1}{k^2})$, xác suất trong $n$ người có ít nhất 2 người trùng sinh nhật, hoặc độ tin cậy hệ thống ghép nối.',
       en: 'Evaluate telescoping finite products or multi-factor probability products without manual expansion.',
     },
-    magicNumbers: ['SHIFT + ∑ → prod(', 'prod(1−1/X², 2, 10) = 11/20', '1 − prod(1−X/365, 0, 22)'],
+    magicNumbers: {
+      vi: ['SHIFT + ∑ → prod(', 'prod(1−1/X², 2, 10) = 11/20', '1 − prod(1−X/365, 0, 22)'],
+      en: ['SHIFT + ∑ → prod(', 'prod(1−1/X², 2, 10) = 11/20', '1 − prod(1−X/365, 0, 22)'],
+    },
     keySequence: ['KEY_SHIFT', 'KEY_SIGMA', 'KEY_1', 'KEY_SUB', 'KEY_1', 'KEY_DIV', 'KEY_X', 'KEY_SQR', 'KEY_RIGHT', 'KEY_2', 'KEY_RIGHT', 'KEY_1', 'KEY_0', 'KEY_EXE'],
     procedure: {
       vi: 'Bấm `SHIFT + ∑` để chèn toán tử tích **`prod(`**. Kiểm công thức tích rút gọn tại $n = 10$: `prod(1-1/X^2, 2, 10)` = **`11/20`** (khớp ngay $\\frac{n+1}{2n}$). Tính Nghịch lý Ngày sinh cho 23 người: `1 - prod(1 - X/365, 0, 22)` = **`0.5073`** ($50.73\\%$)!',
