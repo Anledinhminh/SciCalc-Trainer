@@ -14,6 +14,13 @@ import {
   type VectorStage,
 } from './handlers/types';
 import { createInitialCalculatorSlice } from './handlers/initialState';
+import {
+  clearPersistedCalculatorState,
+  extractPersistedSlice,
+  loadPersistedCalculatorState,
+  savePersistedCalculatorState,
+  type PersistedCalcSlice,
+} from './calculatorPersistence';
 import { handleOverlaysKey } from './handlers/overlaysHandler';
 import { handleBaseNKey, handleCompKey } from './handlers/compHandler';
 import { createTableActions, handleTableKey } from './handlers/tableHandler';
@@ -45,8 +52,12 @@ export { createInitialCalculatorSlice } from './handlers/initialState';
 
 export const useCalculatorStore = create<CalculatorState>((set, get) => ({
   ...createInitialCalculatorSlice(),
+  ...loadPersistedCalculatorState(),
 
-  resetAll: () => set((s) => ({ ...createInitialCalculatorSlice(), soundEnabled: s.soundEnabled })),
+  resetAll: () => {
+    clearPersistedCalculatorState();
+    set((s) => ({ ...createInitialCalculatorSlice(), soundEnabled: s.soundEnabled }));
+  },
 
   setMenuOpen: (open) =>
     set((s) => ({
@@ -262,3 +273,30 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     handleCompKey(keyId, s, set, get);
   },
 }));
+
+// Battery-backed CMOS memory persistence: sync durable setup, registers, tables & history
+if (typeof window !== 'undefined') {
+  let prevPersisted: PersistedCalcSlice = extractPersistedSlice(useCalculatorStore.getState());
+  const PERSISTED_KEYS = Object.keys(prevPersisted) as Array<keyof PersistedCalcSlice>;
+  let suppressNextSave = false;
+
+  const originalResetAll = useCalculatorStore.getState().resetAll;
+  useCalculatorStore.setState({
+    resetAll: () => {
+      suppressNextSave = true;
+      originalResetAll();
+      prevPersisted = extractPersistedSlice(useCalculatorStore.getState());
+      suppressNextSave = false;
+    },
+  });
+
+  useCalculatorStore.subscribe((state) => {
+    if (suppressNextSave) return;
+    const next = extractPersistedSlice(state);
+    const changed = PERSISTED_KEYS.some((k) => next[k] !== prevPersisted[k]);
+    if (changed) {
+      prevPersisted = next;
+      savePersistedCalculatorState(state);
+    }
+  });
+}

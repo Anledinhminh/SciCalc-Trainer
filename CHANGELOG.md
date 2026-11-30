@@ -2,6 +2,31 @@
 
 All notable changes to `SciCalc-Trainer` are documented in this file following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] — Hardware-Fidelity Overhaul, 212 Trick Vault, CMOS Persistence & Bundle Optimization
+
+### Added
+- **Hardware-Fidelity Core (`COMP` / 2D Editor / Modifier Flow):**
+  - `SHIFT + =` (`≈`) forced decimal evaluation directly from any exact expression (also via `Shift+Enter` on physical keyboards).
+  - Full `Ans` auto-chaining for postfix operators including `x³` and `x⁻¹`; `STO` evaluates an unsaved expression before storing into `A–F, X, Y, M`.
+  - Repeating decimal notation `0.\overline{3}` in the `S⇔D` cycle (`EXACT → REPEATING → DECIMAL`), 2-way `FACT` prime factorization toggle with integer guard and clean multi-digit `{}` exponents, and `Rnd()` honoring active `Fix`/`Sci` digits.
+  - Multi-statement (`:`) via `ALPHA + ∫` with `Disp` indicator and step-through execution, plus `PreAns` (`ALPHA + Ans`).
+  - Multivariable `SOLVE` target variable selector (`▲/▼` or `◄/►`) allowing solving for any active variable (`A–F, X, Y, M`) rather than locking to `X`.
+  - Interactive `SHIFT + 9 (RESET)` confirmation prompt (`[=]: Yes / [AC]: Cancel`), contextual `OPTN` menu in `COMP` (Hyperbolic, Angle Unit, `ⁿ√□`, `PreAns`), and inline `RCL` variable insertion while editing.
+  - Full 4-mode `SETUP → Input/Output` (`MathI/MathO`, `MathI/DecimalO`, `LineI/LineO`, `LineI/DecimalO`), `SETUP` Table (`f(x)` 45 rows vs `f,g` 30 rows) & Spreadsheet (`AutoCalc`, `Show Formula/Value`), and LCD status bar indicators (`Math`/`Line`, `√`, `DMS`, `Disp`, `◄/►`).
+- **13-Mode Hardware Keypad Parity:**
+  - `BASE-N` Row-1 hardware radix switches (`DEC/HEX/BIN/OCT` on `x²`, `x^□`, `log_□`, `ln`) freeing Row-2 for `A–F`, preserving `Ans` on `AC`.
+  - `CMPLX` inline `▶r∠θ` / `▶a+bi` conversion suffixes and complex transcendental/combinatorial functions (`asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh`, `logBase`, `nthRoot`, `nPr`, `nCr`).
+  - `EQN` separated `Max/Min of x=` and `y=` extrema readout + `S⇔D` toggle; `MATRIX`/`VECTOR` `MatAns`/`VctAns` auto-chaining, `MatAMatB` implicit multiplication, and `S⇔D`; `TABLE` `AC` preserves `f(x)/g(x)` with overwrite-on-type range inputs and `g(x)` domain `ERROR`; `STAT Calc` expression screen + 2-page `OPTN` variables (`x̄, σx, sx, n, ŷ, x̂, a, b, r`); `DIST` full keypad `Tail` picker; `SPREADSHEET` 2-page `OPTN` (`MEAN`, `MIN`, `MAX`, `Edit Cell`, `Recalc`, `Show Form`).
+- **Battery-Backed CMOS Persistence & Mobile Haptics:**
+  - Durable `localStorage` persistence (`src/store/calculatorPersistence.ts`) preserving `SETUP`, variables (`A–F, X, Y, M, Ans, PreAns`), complex memory, matrices, vectors, `STAT` rows, `SPREADSHEET` cells, and `Replay` history across page reloads — cleanly wiped on `SHIFT+9 → Reset All`.
+  - Optional mobile tactile haptic feedback (`navigator.vibrate`) paired with the key-click toggle in `src/utils/sound.ts`.
+- **Expanded 212-Recipe Trick Vault (`src/data/tricks/part1`–`part13`):** Expanded from 132 to **212 bilingual recipes** (119 High School + 93 University STEM across 13 packs).
+- **Real DOM UI Tests & Workers Auto-Deploy:** Added `tests/ui-dom.test.tsx` (`happy-dom` + `@testing-library/react`, 7 DOM tests bringing total to **184/184 Vitest across 7 suites**) and `.github/workflows/deploy-workers.yml` for automatic Cloudflare Workers deployment on `main`.
+
+### Changed
+- **Code-Splitting & Bundle Headroom:** Lazy-loaded secondary LCD screens (`Table`, `EqnIneq`, `MatrixVector`, `StatDist`, `Spreadsheet`, `RatioVerify`), overlays (`Setup`, `Optn`), and `proceduralGenerator.ts`, and split `data-problems` into a dedicated cacheable chunk — cutting `index-*.js` from `115.57 KiB` down to **`76.58 KiB` gzip** (budget tightened from `120 KiB` to `100 KiB`) and total Initial JS to **`253.06 KiB` gzip**.
+- **2D Editor & Physical Keyboard Polish:** Smarter `□/□` term lifting (`2²`, `2X`, `3!`), structure-aware `DEL` unwrapping, full 2D `▲/▼` traversal across `^`/`diff`/`nthRoot`/`∫`/`∑`/`∏`, horizontal LCD cursor auto-scroll with blinking caret, `Replay` restoring both `(expression, result)`, and clean `Escape`/`Enter` blur inside LCD inputs without hijacking `Tab`.
+
 ## [1.1.0] — Gen-2 `SC-X1` Fidelity, Modular Architecture & Offline-First PWA
 
 ### Added

@@ -1,7 +1,7 @@
 {
   "name": "SciCalc-Trainer — SC-X1 Scientific Calculator & Math Trainer",
   "short_name": "SC-X1 Trainer",
-  "description": "Open-source 13-mode scientific calculator simulator, 26+ infinite interactive walkthroughs, 132 bilingual math tricks, and live visual inspector.",
+  "description": "Open-source 13-mode scientific calculator simulator, 26+ infinite interactive walkthroughs, 212 bilingual math tricks, and live visual inspector.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0d0f12",

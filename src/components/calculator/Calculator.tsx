@@ -3,7 +3,7 @@ import { useCalculatorStore } from '../../store/calculatorStore';
 import { useTrainerStore } from '../../store/trainerStore';
 import type { KeyId } from '../../types/keyIds';
 import { formatNumber } from '../../engine';
-import { playKeyClick } from '../../utils/sound';
+import { playKeyClick, triggerHaptic } from '../../utils/sound';
 import { vi } from '../../i18n/vi';
 import { en } from '../../i18n/en';
 import { LcdScreen } from './LcdScreen';
@@ -54,6 +54,7 @@ export const Calculator: React.FC<CalculatorProps> = ({
             ? 'control'
             : 'normal';
         playKeyClick(variant);
+        triggerHaptic(variant);
       }
       setFlashKey(keyId);
       window.setTimeout(() => setFlashKey((prev) => (prev === keyId ? null : prev)), 125);
@@ -203,13 +204,13 @@ export const Calculator: React.FC<CalculatorProps> = ({
               onClick={toggleSound}
               aria-label={
                 locale === 'vi'
-                  ? soundEnabled ? 'Tắt âm bấm phím' : 'Bật âm bấm phím'
-                  : soundEnabled ? 'Mute key click' : 'Unmute key click'
+                  ? soundEnabled ? 'Tắt âm & rung bấm phím' : 'Bật âm & rung bấm phím'
+                  : soundEnabled ? 'Mute key click & haptics' : 'Unmute key click & haptics'
               }
               title={
                 locale === 'vi'
-                  ? soundEnabled ? 'Âm bấm phím: BẬT' : 'Âm bấm phím: TẮT'
-                  : soundEnabled ? 'Key click: ON' : 'Key click: OFF'
+                  ? soundEnabled ? 'Âm & rung bấm phím: BẬT' : 'Âm & rung bấm phím: TẮT'
+                  : soundEnabled ? 'Key click & haptics: ON' : 'Key click & haptics: OFF'
               }
               className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border text-[9px] font-mono-tech opacity-75 hover:opacity-100 cursor-pointer"
               style={{ borderColor: 'var(--border-strong)' }}

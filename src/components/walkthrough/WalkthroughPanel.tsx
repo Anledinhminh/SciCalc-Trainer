@@ -1,9 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { PROBLEMS } from '../../data/problems';
-import {
-  PROCEDURAL_TEMPLATES,
-  generateProceduralProblem,
-} from '../../data/proceduralGenerator';
+import { PROCEDURAL_TEMPLATES } from '../../data/proceduralTemplates';
 import { useTrainerStore, type AutoPlaySpeed } from '../../store/trainerStore';
 import { vi } from '../../i18n/vi';
 import { en } from '../../i18n/en';
@@ -102,8 +99,9 @@ export const WalkthroughPanel: React.FC<WalkthroughPanelProps> = ({
     onSyncToStepStart(0);
   };
 
-  const handleGenerateRandom = (templateOverride?: string) => {
+  const handleGenerateRandom = async (templateOverride?: string) => {
     const tpl = templateOverride ?? selectedTemplateId;
+    const { generateProceduralProblem } = await import('../../data/proceduralGenerator');
     const generated = generateProceduralProblem(tpl === 'any' ? undefined : tpl);
     t.setDynamicProblem(generated);
     onSyncToStepStart(0);

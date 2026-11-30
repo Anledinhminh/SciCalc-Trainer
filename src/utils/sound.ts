@@ -39,3 +39,13 @@ export function playKeyClick(variant: 'normal' | 'accent' | 'control' = 'normal'
     // Gracefully ignore in headless / restricted environments
   }
 }
+
+export function triggerHaptic(variant: 'normal' | 'accent' | 'control' = 'normal'): void {
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+  try {
+    const ms = variant === 'accent' ? 12 : variant === 'control' ? 6 : 8;
+    navigator.vibrate(ms);
+  } catch {
+    // Gracefully ignore when vibration is blocked by browser policy
+  }
+}

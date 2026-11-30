@@ -1,8 +1,8 @@
 name: Deploy to GitHub Pages (Manual Fallback)
 
-# Primary production deployment runs via Cloudflare Pages Git integration
-# using public/_headers and public/_redirects. Keep this workflow manual
-# for optional GitHub Pages mirror builds.
+# Primary production deployment runs on Cloudflare Workers Static Assets
+# (see .github/workflows/deploy-workers.yml and cloudflare.config.ts).
+# Keep this workflow manual for optional GitHub Pages mirror builds.
 on:
   workflow_dispatch:
 

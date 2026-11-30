@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/logo-banner.svg" alt="SciCalc-Trainer — Mô phỏng Máy tính Khoa học SC-X1 Thế hệ 2 (13 chế độ) & Kho 132 Trick Lỏ" width="100%" />
+  <img src="./docs/logo-banner.svg" alt="SciCalc-Trainer — Mô phỏng Máy tính Khoa học SC-X1 v1.2 (13 chế độ) & Kho 212 Trick Lỏ" width="100%" />
 </p>
 
 <p align="center">
@@ -7,11 +7,11 @@
   <a href="https://github.com/Anledinhminh/SciCalc-Trainer/actions/workflows/ci.yml"><img src="https://github.com/Anledinhminh/SciCalc-Trainer/actions/workflows/ci.yml/badge.svg" alt="Trạng thái CI" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="Giấy phép MIT" /></a>
   <img src="https://img.shields.io/badge/Stack-React%2018%20%C2%B7%20TypeScript%20%C2%B7%20Vite%207%20%C2%B7%20KaTeX-181c22?style=flat-square" alt="Công nghệ nền tảng" />
-  <img src="https://img.shields.io/badge/Engine-SC--X1%20Gen--2%20(13%20Modes)-e85d2a?style=flat-square" alt="Lõi SC-X1 Thế hệ 2 (13 chế độ)" />
+  <img src="https://img.shields.io/badge/Engine-SC--X1%20v1.2%20(13%20Modes)-e85d2a?style=flat-square" alt="Lõi SC-X1 v1.2 (13 chế độ)" />
   <img src="https://img.shields.io/badge/Guided%20Problems-26%20%2B%2010%20Generators-2563eb?style=flat-square" alt="26 Bài mẫu và 10 Bộ sinh đề vô hạn" />
-  <img src="https://img.shields.io/badge/Trick%20Vault-132%20(49%20VDC%20%C2%B7%2040%20Uni)-dc2626?style=flat-square" alt="Kho 132 Trick Lỏ" />
-  <img src="https://img.shields.io/badge/Vitest-89%2F89%20Passing-16a34a?style=flat-square" alt="89/89 Vitest đạt chuẩn" />
-  <img src="https://img.shields.io/badge/vendor--math-14.84%20KiB%20gzip-0ea5e9?style=flat-square" alt="vendor-math 14.84 KiB gzip" />
+  <img src="https://img.shields.io/badge/Trick%20Vault-212%20(52%20VDC%20%C2%B7%2093%20Uni)-dc2626?style=flat-square" alt="Kho 212 Trick Lỏ" />
+  <img src="https://img.shields.io/badge/Vitest-184%2F184%20Passing-16a34a?style=flat-square" alt="184/184 Vitest đạt chuẩn" />
+  <img src="https://img.shields.io/badge/index.js-76.58%20KiB%20gzip-0ea5e9?style=flat-square" alt="index.js 76.58 KiB gzip" />
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 
 <br />
 
-**SciCalc-Trainer** là ứng dụng web mã nguồn mở **100% clean-room (MIT)**, chạy tĩnh hoàn toàn trên trình duyệt (không cần backend), phục vụ luyện kỹ năng bấm máy tính khoa học cho **THPT (ôn thi TN THPT / ĐGNL) & Đại học STEM**. Dự án kết hợp **lõi máy tính khoa học `SC-X1` thế hệ 2 với 13 chế độ hoạt động thật**, **hệ thống luyện bấm tương tác 2 chiều** (26 bài mẫu song ngữ + 10 bộ sinh đề vô hạn + Auto-Play 4 tốc độ), **trực quan hóa toán học trực tiếp 13 chế độ**, và **Kho Tài Liệu Trick Lỏ gồm 132 công thức thực chiến** (từ cơ bản 5–10 giây đến VDC 9+ và 40 chuyên đề Đại học STEM).
+**SciCalc-Trainer** là ứng dụng web mã nguồn mở **100% clean-room (MIT)**, chạy tĩnh hoàn toàn trên trình duyệt (không cần backend), phục vụ luyện kỹ năng bấm máy tính khoa học cho **THPT (ôn thi TN THPT / ĐGNL) & Đại học STEM**. Dự án kết hợp **lõi máy tính khoa học `SC-X1` v1.2 với 13 chế độ đạt độ chân thực phần cứng**, **hệ thống luyện bấm tương tác 2 chiều** (26 bài mẫu song ngữ + 10 bộ sinh đề vô hạn + Auto-Play 4 tốc độ), **trực quan hóa toán học trực tiếp 13 chế độ**, và **Kho Tài Liệu Trick Lỏ gồm 212 công thức thực chiến** (119 THPT từ cơ bản 5–10 giây đến VDC 9+ và 93 chuyên đề Đại học STEM).
 
 > [!IMPORTANT]
 > **Tuyên bố Độc lập Clean-Room & Miễn trừ Pháp lý:**
@@ -33,8 +33,8 @@
       <sub><strong>Dark Industrial</strong> — Luyện bấm 2 chiều + Tích phân 2D &amp; Biến nhớ trên <code>SC-X1</code></sub>
     </td>
     <td align="center" width="50%">
-      <img src="./docs/screenshot-tricks-light.png" alt="SciCalc-Trainer Giao diện Light Braun — Kho 132 Trick Lỏ & Căn thức chính xác sin(15°)" width="100%" />
-      <sub><strong>Light Braun</strong> — Kho 132 Trick Lỏ + Căn thức chính xác <code>sin(15°) = (√6−√2)/4</code></sub>
+      <img src="./docs/screenshot-tricks-light.png" alt="SciCalc-Trainer Giao diện Light Braun — Kho 212 Trick Lỏ & Căn thức chính xác sin(15°)" width="100%" />
+      <sub><strong>Light Braun</strong> — Kho 212 Trick Lỏ + Căn thức chính xác <code>sin(15°) = (√6−√2)/4</code></sub>
     </td>
   </tr>
 </table>
@@ -46,12 +46,12 @@
 Được tái thiết kế toàn diện bằng TypeScript strict nhằm đạt độ trung thực tiệm cận máy tính khoa học chuẩn **580-class / Natural Textbook** mà loại bỏ hoàn toàn `mathjs` khỏi bundle:
 
 - **Bộ phân tích cú pháp ưu tiên 10 tầng (580-class / Natural Textbook Precedence):** Nhân ngầm ưu tiên cao hơn `÷` và `×` (`1÷2π`, `6÷2(1+2) = 1`, `6÷2×10^3 = 0.003`), lũy thừa kết hợp phải đồng bộ cả giá trị lẫn hiển thị KaTeX (`2^3^2 = 512`), hỗ trợ `sin²(x)`, `sin 30 cos 60`, nhập trực tiếp độ–phút–giây DMS (`° ' "`), hậu tố `%`, dịch kỹ thuật `ENG / ←ENG`, căn bậc lẻ của số âm (`(-8)^(1/3) = -2`), `0^0 → Math ERROR`, và chặn `Stack ERROR` khi lồng quá 24 tầng.
-- **Số học thập phân `decimal.js` 24 chữ số nội bộ / 15 chữ số phần định trị:** Triệt tiêu hoàn toàn sai số IEEE-754 (`(0.1 + 0.2) - 0.3 = 0`, `sin(180°) = 0`, `cos(90°) = 0`, `tan(90°) = Math ERROR`), áp ngưỡng tràn chuẩn `±10^100` (`70! → Math ERROR`), cùng đầy đủ định dạng số `Fix 0~9`, `Sci 0~9`, `Norm 1`, `Norm 2`, `S⇔D` cục bộ và `ab/c ⇔ d/c`.
+- **Số học thập phân `decimal.js` 24 chữ số nội bộ / 15 chữ số phần định trị:** Triệt tiêu hoàn toàn sai số IEEE-754 (`(0.1 + 0.2) - 0.3 = 0`, `sin(180°) = 0`, `cos(90°) = 0`, `tan(90°) = Math ERROR`), áp ngưỡng tràn chuẩn `±10^100` (`70! → Math ERROR`), cùng đầy đủ `Fix 0~9`, `Sci 0~9`, `Norm 1`, `Norm 2`, `SHIFT + = (≈)` ép thập phân, chu trình `S⇔D` gồm **số thập phân tuần hoàn `0.\overline{3}`**, `ab/c ⇔ d/c`, `FACT` bật/tắt 2 chiều và `Rnd()`.
 - **Vành căn thức ký hiệu chính xác $\mathbb{Q}(\sqrt{d_1}, \sqrt{d_2}) \cup \mathbb{Q}\pi$:** Tự động tính và rút gọn chính xác lượng giác / lượng giác ngược bội $15^\circ$ (`sin(15°) = (√6 − √2)/4`, `atan(2 − √3) = π/12`), trục căn thức mẫu (`1/(√2 + 1) = √2 − 1`), và trả nghiệm bậc 2 dạng căn chuẩn (`1 ± √2`).
-- **Con trỏ 2D Natural Textbook & Nhảy lỗi `Goto`:** Điều hướng đầy đủ `◄ ► ▲ ▼` xuyên qua các khung lồng nhau (`frac`, `int`, `sum`, `prod`, `logBase`, `^`, `sqrt`, `nthRoot`), phím `KEY_FRAC` thông minh tự nâng tử số, `DEL` gỡ khung mượt mà, chuyển chế độ `INS/OVR` (`SHIFT + DEL`), khóa nguồn thật `OFF` (`SHIFT + AC`) cho tới khi bấm `ON`, và màn hình lỗi chuẩn `Syntax ERROR → [AC]: Cancel / [◄][►]: Goto` nhảy thẳng con trỏ tới đúng vị trí lỗi.
+- **Con trỏ 2D Natural Textbook, Đa câu lệnh `:` & Bộ nhớ CMOS bền vững:** Điều hướng đầy đủ `◄ ► ▲ ▼` xuyên qua các khung lồng nhau (`frac`, `int`, `sum`, `prod`, `logBase`, `^`, `sqrt`, `nthRoot`, `diff`), phím `KEY_FRAC` thông minh tự nâng hạng tử, `DEL` gỡ vỏ khung mượt mà, `INS/OVR` (`SHIFT + DEL`), tự cuộn ngang con trỏ trên LCD, **Multi-statement (`:`)** (`ALPHA + ∫`) kèm cờ `Disp`, **`PreAns`** (`ALPHA + Ans`), 4 chế độ `Input/Output` (`MathI/MathO`, `MathI/DecimalO`, `LineI/LineO`, `LineI/DecimalO`), xác nhận `SHIFT + 9 (RESET)`, khóa nguồn `OFF`, nhảy lỗi `Syntax ERROR → [◄][►] Goto`, và lưu bền `localStorage` toàn bộ cài đặt/biến nhớ/ma trận/véc-tơ/bảng tính/lịch sử `Replay`.
 - **Giải tích số nâng cao:**
   - **Tích phân (`∫`):** **Adaptive Gauss–Kronrod `G7-K15`** dùng hàng đợi ưu tiên toàn cục kết hợp **Tanh–Sinh** ở biên — xử lý chính xác cả điểm kỳ dị biên (`∫₀¹ 1/√x dx`, `∫₀¹ ln(x) dx`) lẫn hàm gãy khúc (`|x − 0.3|`).
-  - **Dò nghiệm (`SOLVE`):** **Hybrid Brent–Dekker + Damped Newton–Raphson + Secant** có bảo vệ miền xác định cho biểu thức đa biến (vượt bẫy miền xác định như `ln(X) = 1` từ `x₀ = 0.1` và nghiệm bội chẵn `(X − 2)² = 0`).
+  - **Dò nghiệm (`SOLVE`):** **Hybrid Brent–Dekker + Damped Newton–Raphson + Secant** hỗ trợ **chọn trực tiếp biến cần giải** (`▲/▼`, `◄/►`) cùng bảo vệ miền xác định (`ln(X) = 1` từ `x₀ = 0.1` và nghiệm bội chẵn `(X − 2)² = 0`).
   - **Đạo hàm (`d/dx`):** Ngoại suy thích nghi **Ridders' Adaptive Extrapolation**.
   - **`CALC` đa biến & toán tử lồng nhau:** Hỏi đủ các biến xuất hiện (`A–F, X, Y, M`), nhập trực tiếp biểu thức (`π/4`, `√2`, `1/3`, `Ans`), bấm `=` lặp tính liên tiếp, và đánh giá toán tử giải tích lồng nhau từ ngoài vào trong (`sum(int(X^2, 0, X), 1, 3)`).
 
@@ -79,7 +79,7 @@ Toàn bộ 13 chế độ, phím bổ trợ (`SHIFT`, `ALPHA`, `OPTN` theo ngữ
 
 ---
 
-## 3. Luyện tập Tương tác 2 Chiều, Trực quan hóa & Kho 132 Trick Lỏ
+## 3. Luyện tập Tương tác 2 Chiều, Trực quan hóa & Kho 212 Trick Lỏ
 
 ### A. Luyện bấm 2 chiều, Sinh đề vô hạn & Chia sẻ chuỗi phím
 - **Đồng bộ 2 chiều (Pulse Highlight):** Chọn bước giải bên trái → phím tiếp theo trong `expectedKeys` tự động phát sáng trên máy `SC-X1` bên phải; bấm đúng sẽ tự chuyển sang phím kế tiếp.
@@ -88,34 +88,35 @@ Toàn bộ 13 chế độ, phím bổ trợ (`SHIFT`, `ALPHA`, `OPTN` theo ngữ
 - **Trực quan hóa đồng bộ 13 chế độ (`Live Visual Inspector`):** Tự động vẽ SVG động theo trạng thái máy tính (diện tích tích phân, tiếp tuyến đạo hàm, đồ thị `TABLE`/`EQN`, trục xét dấu `INEQ`, đường cong Gauss/PMF `DIST`, Histogram + Box Plot + hồi quy OLS `STAT`, mặt phẳng Argand, không gian 3D Oxyz xoay 360°, biến hình tuyến tính 2×2 `MATRIX`, thanh ghi 32-bit `BASE-N`).
 - **Ghi & Chia sẻ chuỗi phím (`Keystroke Recorder & #recipe`):** Bấm ghi trực tiếp trên `SC-X1`, phát lại, nén thành link URL `#recipe=...` (không cần backend) hoặc xuất JSON chuẩn để đóng góp PR.
 
-### B. Kho Tài Liệu Trick Lỏ — 132 Công Thức Thực Chiến (Song ngữ VI / EN)
-Đặt ngay tại tab **`Kho Trick Lỏ`** song song với máy tính `SC-X1` cố định bên phải để vừa đọc mẹo vừa bấm thử tức thì:
+### B. Kho Tài Liệu Trick Lỏ — 212 Công Thức Thực Chiến (Song ngữ VI / EN)
+Đặt ngay tại tab **`Kho Trick Lỏ`** song song với máy tính `SC-X1` cố định bên phải để vừa đọc mẹo vừa bấm thử tức thì (**119 THPT + 93 Đại học STEM** trên 13 gói chuyên đề):
 
 | Cấp độ lọc | Số lượng | Tiêu biểu |
 | :--- | :---: | :--- |
-| **`VDC 9+`** *(Vận dụng cao)* | **49** | Hàm đặc trưng gán `Y = 100` dịch số, chia nghiệm `f(x)/(X−A)`, đếm cặp nguyên `(x; y)`, phá tích phân 3 tham số `e^A + FACT`, chọn hàm tích phân hàm ẩn, PTVP tuyến tính thừa số tích phân, cực trị số phức lượng giác hóa đường tròn/elip, tọa độ hóa Oxyz, mặt cầu ngoại tiếp hệ 4 ẩn, phân tích đa thức bậc 4 vô nghiệm thực... |
-| **`Vận dụng 8+`** | **12** | Cô lập tham số `m`, lãi suất kép gửi đều `∑`, Nhị thức Newton 2 hàm `TABLE`, Bayes CT 2018, hình chiếu & điểm đối xứng Oxyz, đếm nghiệm lượng giác `DEG Step 15°`... |
-| **`Nhanh 5–10s`** | **31** | Đạo hàm ngược dò nguyên hàm, quét tiệm cận `±10⁶ / x₀±10⁻⁵`, đọc cực trị bậc 3, tổ hợp 1 dòng, thống kê ghép nhóm `STAT`, nhận diện đồ thị 3 điểm... |
-| **`Đại học STEM`** | **40** | Giá trị riêng & véc-tơ riêng, chuyển cơ sở, tiêu chuẩn Sylvester, Gram–Schmidt, Hessian cực trị 2 biến, tích phân kép/đường, PTVP cấp 2 & Euler `SPREADSHEET`, Laplace/Fourier, Newton–Raphson `Ans`, nội suy Lagrange `EQN`, Simpson/Hình thang, $B(n,p)$/Poisson/CI/OLS, NPV & IRR `SOLVE`, nghịch đảo modular RSA, bù 2 `BASE-N`, mạch 2 vòng phức $S = UI^*$, cân bằng pH $K_a$ & sai số thí nghiệm $s_x$ |
+| **`VDC 9+`** *(Vận dụng cao)* | **52** | Hàm đặc trưng gán `Y = 100` dịch số, chia nghiệm `f(x)/(X−A)`, đếm cặp nguyên `(x; y)`, phá tích phân 3 tham số `e^A + FACT`, chọn hàm tích phân hàm ẩn, PTVP tuyến tính thừa số tích phân, cực trị số phức lượng giác hóa đường tròn/elip, tọa độ hóa Oxyz, mặt cầu ngoại tiếp hệ 4 ẩn, phân tích đa thức bậc 4 vô nghiệm thực... |
+| **`Vận dụng 8+`** | **24** | Cô lập tham số `m`, lãi suất kép gửi đều `∑`, Nhị thức Newton 2 hàm `TABLE`, Bayes CT 2018, hình chiếu & điểm đối xứng Oxyz, đếm nghiệm lượng giác `DEG Step 15°`, kiểm định độ lệch chuẩn & tứ phân vị ghép nhóm... |
+| **`Nhanh 5–10s`** | **44** | Đạo hàm ngược dò nguyên hàm, quét tiệm cận `±10⁶ / x₀±10⁻⁵`, đọc cực trị bậc 3, tổ hợp 1 dòng, thống kê ghép nhóm `STAT`, nhận diện đồ thị 3 điểm, kiểm tra nhanh `RATIO` & `VERIFY`... |
+| **`Đại học STEM`** | **92** | Giá trị riêng & véc-tơ riêng, SVD/QR/Gram–Schmidt, tiêu chuẩn Sylvester, Hessian cực trị 2 biến, tích phân kép/đường, PTVP cấp 2 & Euler/RK4 `SPREADSHEET`, Laplace/Fourier, Newton–Raphson `Ans`, nội suy Lagrange `EQN`, Simpson/Hình thang, $B(n,p)$/Poisson/Student-$t$/CI/OLS, NPV & IRR `SOLVE`, nghịch đảo modular RSA, bù 2 `BASE-N`, mạch 2 vòng phức $S = UI^*$, cân bằng pH $K_a$ & sai số thí nghiệm $s_x$ |
 
 ---
 
 ## 4. Hiệu năng, PWA Ngoại tuyến & Chất lượng Production
 
-Mọi thay đổi đều được kiểm soát bởi cổng CI `npm run check` (`eslint` + `tsc -b` + `vitest` + `vite build` + `check-bundle-size.mjs`). Báo cáo kiểm toán độ trung thực & kiến trúc v1.1 được lưu tại [docs/SIMULATOR_FIDELITY_RESEARCH.md](./docs/SIMULATOR_FIDELITY_RESEARCH.md) và [docs/V1_1_ARCHITECTURE_PWA_PLAN.md](./docs/V1_1_ARCHITECTURE_PWA_PLAN.md).
+Mọi thay đổi đều được kiểm soát bởi cổng CI `npm run check` (`eslint` + `tsc -b` + `vitest` + `vite build` + `check-bundle-size.mjs`). Báo cáo kiểm toán độ trung thực & kiến trúc được lưu tại [docs/SIMULATOR_FIDELITY_RESEARCH.md](./docs/SIMULATOR_FIDELITY_RESEARCH.md) và [docs/V1_1_ARCHITECTURE_PWA_PLAN.md](./docs/V1_1_ARCHITECTURE_PWA_PLAN.md).
 
-- **89 / 89 Vitest Passing (5 bộ test):** Gồm 58 bài test hồi quy (unit test 13 chế độ, tự động replay toàn bộ 26 bài mẫu, kiểm định KaTeX trên cả 132 trick, 10 bộ sinh đề vô hạn & 13 adapter trực quan hóa) + **23 nhóm Golden Fidelity tests** (`tests/fidelity-golden.test.ts` với 75+ assertions đối chiếu chuẩn phần cứng) + **8 bài test nhập liệu phím ảo & mobile** (`tests/mobile-keypad-modes.test.ts`).
-- **Offline-First PWA & Mobile UX:** Service Worker same-origin (`public/sw.js`) tuân thủ CSP chặt (`script-src 'self'; connect-src 'self'`), thanh điều hướng 4 tab trên di động, và hỗ trợ nhập liệu 100% bằng phím ảo `SC-X1` cho cả `STAT`, `SPREADSHEET` lẫn `VERIFY`.
-- **Bundle siêu gọn:** Gỡ bỏ hoàn toàn `mathjs` và dùng bộ parser clean-room + `decimal.js` giúp `vendor-math` giảm **−92.0%** (siết ngân sách từ `225 KiB` xuống `45 KiB`) và tổng Initial JS giảm **−36.0%**:
+- **184 / 184 Vitest Passing (7 bộ test):** Gồm 58 bài test hồi quy (unit test 13 chế độ, tự động replay toàn bộ 26 bài mẫu, kiểm định KaTeX trên cả 212 trick, 10 bộ sinh đề vô hạn & 13 adapter trực quan hóa) + **29 nhóm Golden Fidelity tests** (`tests/fidelity-golden.test.ts`) + **82 bài kiểm định Trick Vault** (`tests/tricks-expansion-verify.test.ts`) + **8 bài test nhập liệu phím ảo & mobile** (`tests/mobile-keypad-modes.test.ts`) + **7 bài DOM UI, phím tắt vật lý, `localStorage` & haptic test** (`tests/ui-dom.test.tsx`).
+- **Offline-First PWA & Mobile UX:** Service Worker same-origin (`public/sw.js`) tuân thủ CSP chặt (`script-src 'self'; connect-src 'self'`), thanh điều hướng 4 tab trên di động, âm phím Web Audio kèm rung xúc giác `navigator.vibrate`, lưu bền bộ nhớ máy tính qua `localStorage`, và hỗ trợ nhập liệu 100% bằng phím ảo `SC-X1` cho đủ 13 chế độ.
+- **Tách chunk sâu & Bundle siêu gọn:** Gỡ `mathjs` và lazy-load các màn hình LCD phụ, overlay, `proceduralGenerator.ts`, `TrickVault` và `VisualMathInspector` giúp `vendor-math` giảm **−92.0%**, đưa `index-*.js` xuống còn **`76.58 KiB` gzip** (siết ngân sách về `100 KiB`) và tổng Initial JS giảm **−38.3%**:
 
-| Chunk (`dist/assets`) | Trước Gen-2 | v1.1.0 (Gzip) | Ngân sách | Biến động |
+| Chunk (`dist/assets`) | Trước Gen-2 | v1.2.0 (Gzip) | Ngân sách | Biến động |
 | :--- | ---: | ---: | ---: | :--- |
 | `vendor-math-*.js` | `184.68 KiB` | **`14.84 KiB`** | `45 KiB` | **−169.84 KiB (−92.0%)** |
-| `index-*.js` | `85.07 KiB` | **`107.63 KiB`** | `120 KiB` | `+22.56 KiB` |
-| `vendor-katex-*.js` | `75.29 KiB` | **`75.28 KiB`** | `90 KiB` | `−0.01 KiB` |
-| `vendor-react-*.js` | `47.88 KiB` | **`47.50 KiB`** | `65 KiB` | `−0.38 KiB` |
-| `vendor-dist-*.js` | `17.30 KiB` | **`17.30 KiB`** | `35 KiB` | `0 KiB` |
-| **Tổng Initial JS (gzip)** | **`410.22 KiB`** | **`262.55 KiB`** | — | **−147.67 KiB (−36.0%)** |
+| `index-*.js` | `85.07 KiB` | **`76.58 KiB`** | `100 KiB` | **−8.49 KiB (−10.0%)** |
+| `data-problems-*.js` | *(gộp chung)* | **`20.60 KiB`** | `35 KiB` | *(tách riêng cache đề)* |
+| `vendor-katex-*.js` | `75.29 KiB` | **`75.66 KiB`** | `90 KiB` | `+0.37 KiB` |
+| `vendor-react-*.js` | `47.88 KiB` | **`48.03 KiB`** | `65 KiB` | `+0.15 KiB` |
+| `vendor-dist-*.js` | `17.30 KiB` | **`17.35 KiB`** | `35 KiB` | `+0.05 KiB` |
+| **Tổng Initial JS (gzip)** | **`410.22 KiB`** | **`253.06 KiB`** | — | **−157.16 KiB (−38.3%)** |
 
 ---
 
@@ -142,26 +143,29 @@ SciCalc-Trainer/
 │   │   └── {complex,baseN,matrix,vector,equations,stats,distributions,table,spreadsheet,utilities}.ts
 │   ├── store/
 │   │   ├── calculatorStore.ts     # Entry barrel Zustand & bộ điều phối pressKey
+│   │   ├── calculatorPersistence.ts # Lưu bền bộ nhớ CMOS qua localStorage
 │   │   ├── handlers/              # 10 handler phím tách theo miền chế độ & kiểu state
 │   │   └── trainerStore.ts        # State machine luyện bấm & Auto-Play
 │   ├── visuals/adapters.ts        # Bộ chuyển đổi trực quan hóa SVG động cho 13 chế độ
 │   ├── components/
-│   │   ├── calculator/            # Khung máy, Keypad, LcdScreen + screens/ (11 màn hình LCD mô-đun)
+│   │   ├── calculator/            # Khung máy, Keypad, LcdScreen + screens/ (11 màn hình LCD tách lazy)
 │   │   └── {walkthrough,tricks,visuals,recorder,layout,common}/
 │   ├── data/
 │   │   ├── problems/              # 26 bài tập JSON song ngữ (16 THPT + 10 Đại học)
-│   │   ├── tricks/                # 8 gói dữ liệu gồm 132 trick song ngữ
-│   │   └── proceduralGenerator.ts # 10 bộ sinh đề vô hạn có seed kiểm định
+│   │   ├── tricks/                # 13 gói dữ liệu gồm 212 trick song ngữ
+│   │   └── proceduralGenerator.ts # 10 bộ sinh đề vô hạn lazy-load có seed kiểm định
 │   ├── i18n/                      # Từ điển Tiếng Việt (vi.ts) & Tiếng Anh (en.ts)
 │   └── types/                     # Schema TypeScript strict (keyIds, calculator, problem)
 ├── tests/
 │   ├── engine.test.ts             # Unit test cho toàn bộ 13 mô-đun lõi toán học (14)
 │   ├── features.test.ts           # Kiểm thử 10 bộ sinh đề & 13 adapter trực quan hóa (14)
-│   ├── problems-replay.test.ts    # Tự động replay 26 bài mẫu + kiểm định KaTeX 132 trick (30)
-│   ├── fidelity-golden.test.ts    # 23 nhóm Golden Fidelity tests (75+ assertions)
-│   └── mobile-keypad-modes.test.ts # Kiểm thử nhập liệu phím ảo STAT/SHEET/VERIFY (8)
+│   ├── problems-replay.test.ts    # Tự động replay 26 bài mẫu + kiểm định KaTeX 212 trick (30)
+│   ├── fidelity-golden.test.ts    # 29 nhóm Golden Fidelity tests (140+ assertions)
+│   ├── tricks-expansion-verify.test.ts # Kiểm định chuỗi phím & KaTeX Kho Trick Vault (82)
+│   ├── mobile-keypad-modes.test.ts # Kiểm thử nhập liệu phím ảo STAT/SHEET/VERIFY (8)
+│   └── ui-dom.test.tsx            # Kiểm thử DOM thật, phím vật lý, localStorage & haptic (7)
 ├── cloudflare.config.ts           # Cấu hình triển khai Cloudflare Workers Static Assets (SPA)
-└── .github/workflows/             # Pipeline CI (ci.yml) + dự phòng GitHub Pages (deploy.yml)
+└── .github/workflows/             # CI (ci.yml), auto-deploy Workers (deploy-workers.yml) & Pages dự phòng (deploy.yml)
 ```
 
 ---
@@ -182,7 +186,7 @@ Mở trình duyệt tại `http://localhost:5173/`.
 
 ### Kiểm thử tự động, Lint & Build Production
 ```bash
-# Chạy toàn bộ cổng kiểm tra: ESLint 9 + TypeScript strict + 89/89 Vitest + Build & Bundle Budget
+# Chạy toàn bộ cổng kiểm tra: ESLint 9 + TypeScript strict + 184/184 Vitest + Build & Bundle Budget
 npm run check
 
 # Hoặc chạy từng bước riêng lẻ:
@@ -196,7 +200,7 @@ npm run build && npm run check:bundle
 - **Live Demo:** https://scicalc-trainer.minhan6099.workers.dev
 - Đã cấu hình sẵn [cloudflare.config.ts](./cloudflare.config.ts) (`notFoundHandling: "single-page-application"`), [public/_headers](./public/_headers) (CSP chặt + cache bất biến `/assets/*`) và `@cloudflare/vite-plugin` trong [vite.config.ts](./vite.config.ts):
   1. Đăng nhập Cloudflare CLI (`npx cf auth login`) và triển khai bằng `npm run deploy` (`cf deploy`).
-  2. Hoặc kết nối trực tiếp kho GitHub với **Cloudflare Workers & Pages** (Build command: `npm run build`, Node version: `22`).
+  2. Để tự động deploy mỗi khi push lên `main`, thêm `CLOUDFLARE_API_TOKEN` (và `CLOUDFLARE_ACCOUNT_ID` nếu cần) vào GitHub Repository Secrets — [.github/workflows/deploy-workers.yml](./.github/workflows/deploy-workers.yml) sẽ tự chạy `npm run check` và deploy lên Workers.
   3. *(Tùy chọn)* Vẫn giữ pipeline dự phòng GitHub Pages chạy tay (`workflow_dispatch`) tại [.github/workflows/deploy.yml](./.github/workflows/deploy.yml).
 
 ---

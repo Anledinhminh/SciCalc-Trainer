@@ -2,7 +2,7 @@
  * Same-origin only: respects strict CSP (script-src 'self'; connect-src 'self').
  */
 const CACHE_PREFIX = 'scicalc-x1-';
-const FALLBACK_CACHE = `${CACHE_PREFIX}v1.1.0`;
+const FALLBACK_CACHE = `${CACHE_PREFIX}v1.2.0`;
 const CORE_SHELL = [
   '/',
   '/index.html',

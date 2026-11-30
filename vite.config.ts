@@ -26,7 +26,7 @@ function precacheManifestPlugin(): Plugin {
       const manifestPath = path.join(outDir, 'precache-manifest.json');
       fs.writeFileSync(
         manifestPath,
-        JSON.stringify({ version: `v1.1-${hash}`, assets }, null, 2),
+        JSON.stringify({ version: `v1.2-${hash}`, assets }, null, 2),
         'utf8'
       );
     },
@@ -42,11 +42,28 @@ export default defineConfig({
     chunkSizeWarningLimit: 750,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'zustand', 'lucide-react'],
-          'vendor-katex': ['katex'],
-          'vendor-math': ['decimal.js', 'fraction.js'],
-          'vendor-dist': ['jstat'],
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, '/');
+          if (normalized.includes('/node_modules/')) {
+            if (normalized.includes('/katex/')) return 'vendor-katex';
+            if (normalized.includes('/decimal.js/') || normalized.includes('/fraction.js/')) {
+              return 'vendor-math';
+            }
+            if (normalized.includes('/jstat/')) return 'vendor-dist';
+            if (
+              normalized.includes('/react/') ||
+              normalized.includes('/react-dom/') ||
+              normalized.includes('/scheduler/') ||
+              normalized.includes('/zustand/') ||
+              normalized.includes('/lucide-react/')
+            ) {
+              return 'vendor-react';
+            }
+          }
+          if (normalized.includes('/src/data/problems/')) {
+            return 'data-problems';
+          }
+          return undefined;
         },
       },
     },
