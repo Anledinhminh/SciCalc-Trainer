@@ -15,3 +15,6 @@ coverage
 .dev.vars*
 !.dev.vars.example
 !.env.example
+
+# local marketing videos & social launch drafts
+marketing/

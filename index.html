@@ -5,33 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0d0f12" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>SciCalc-Trainer — SC-X1 13-Mode Scientific Calculator & 212 Math Trick Vault</title>
+    <title>SciCalc-Trainer — Giả lập Máy tính Khoa học 13 Chế độ (SC-X1) & Kho 212 Mẹo Bấm Máy Toán THPT–Đại học</title>
     <meta
       name="description"
-      content="Open-source clean-room 13-mode scientific calculator simulator (SC-X1), interactive step-by-step math walkthroughs, infinite procedural drills, 212 bilingual math tricks, and live visual inspector (VI/EN)."
+      content="Giả lập máy tính khoa học online 13 chế độ miễn phí 100% (SC-X1, không quảng cáo, chạy offline PWA): luyện bấm từng bước 2 chiều, 10 bộ sinh đề vô hạn, Kho 212 mẹo bấm máy Toán THPT & Đại học STEM (tích phân, số phức, ma trận, véc-tơ Oxyz, thống kê, bảng tính) và trực quan hóa đồ thị thời gian thực."
+    />
+    <meta
+      name="keywords"
+      content="giả lập máy tính khoa học online, luyện bấm máy tính toán THPT, mẹo bấm máy tính giải nhanh, trick giải toán THPT, máy tính khoa học 13 chế độ, tính tích phân ma trận online, thống kê ghép nhóm toán 12, scientific calculator simulator online, 212 math tricks, SC-X1, open source math trainer"
     />
     <link rel="canonical" href="https://scicalc-trainer.minhan6099.workers.dev/" />
+    <link rel="alternate" hreflang="vi" href="https://scicalc-trainer.minhan6099.workers.dev/" />
+    <link rel="alternate" hreflang="en" href="https://scicalc-trainer.minhan6099.workers.dev/" />
+    <link rel="alternate" hreflang="x-default" href="https://scicalc-trainer.minhan6099.workers.dev/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://scicalc-trainer.minhan6099.workers.dev/" />
     <meta property="og:site_name" content="SciCalc-Trainer" />
-    <meta property="og:title" content="SciCalc-Trainer — SC-X1 13-Mode Calculator & 212 Trick Vault" />
+    <meta property="og:title" content="SciCalc-Trainer — Giả lập Máy tính Khoa học 13 Chế độ & 212 Mẹo Bấm Máy" />
     <meta
       property="og:description"
-      content="Clean-room open-source scientific calculator simulator with 13 modes, 26+ infinite interactive drills, 212 bilingual THPT & University STEM tricks, and synchronized visual math inspector."
+      content="Ứng dụng web mã nguồn mở miễn phí 100%: mô phỏng máy tính khoa học SC-X1 (13 chế độ), luyện bấm tương tác 2 chiều, 212 công thức giải nhanh Toán THPT & Đại học STEM, trực quan hóa đồ thị trực tiếp và chạy offline."
     />
     <meta property="og:image" content="https://scicalc-trainer.minhan6099.workers.dev/og-image.png" />
+    <meta property="og:image:alt" content="SciCalc-Trainer — SC-X1 13-Mode Scientific Calculator Simulator & 212 Bilingual STEM Tricks" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale" content="vi_VN" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="SciCalc-Trainer — SC-X1 13-Mode Calculator & 212 Trick Vault" />
+    <meta name="twitter:title" content="SciCalc-Trainer — SC-X1 13-Mode Scientific Calculator & 212 Trick Vault" />
     <meta
       name="twitter:description"
-      content="100% client-side clean-room scientific calculator simulator, infinite drills, 212 bilingual tricks, and live visual inspector."
+      content="100% free open-source scientific calculator simulator (13 modes), interactive step-by-step drills, 212 bilingual THPT & University STEM tricks, and live visual math inspector."
     />
     <meta name="twitter:image" content="https://scicalc-trainer.minhan6099.workers.dev/og-image.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,19 +52,91 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "SciCalc-Trainer (SC-X1)",
-        "applicationCategory": "EducationalApplication",
-        "operatingSystem": "Any",
-        "isAccessibleForFree": true,
-        "inLanguage": ["vi", "en"],
-        "license": "https://opensource.org/licenses/MIT",
-        "description": "Open-source clean-room 13-mode scientific calculator simulator, interactive walkthrough trainer, infinite procedural practice generator, 212 bilingual STEM tricks, and live visual math inspector."
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "SciCalc-Trainer (SC-X1)",
+            "alternateName": ["SC-X1 Scientific Calculator Simulator", "Giả lập Máy tính Khoa học SC-X1"],
+            "url": "https://scicalc-trainer.minhan6099.workers.dev/",
+            "softwareVersion": "1.2.0",
+            "applicationCategory": "EducationalApplication",
+            "applicationSubCategory": "Mathematics & STEM Calculator Simulator",
+            "operatingSystem": "Any (Web, iOS, Android, Windows, macOS, Linux PWA)",
+            "browserRequirements": "Requires modern browser with JavaScript enabled",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "inLanguage": ["vi", "en"],
+            "license": "https://opensource.org/licenses/MIT",
+            "codeRepository": "https://github.com/Anledinhminh/SciCalc-Trainer",
+            "screenshot": "https://scicalc-trainer.minhan6099.workers.dev/og-image.png",
+            "description": "Giả lập máy tính khoa học 13 chế độ mã nguồn mở 100% clean-room (SC-X1), hệ thống luyện bấm từng bước 2 chiều, 10 bộ sinh đề vô hạn, Kho 212 mẹo bấm máy Toán THPT & Đại học STEM và trình trực quan hóa toán học thời gian thực.",
+            "featureList": [
+              "13 chế độ máy tính khoa học: COMP, CMPLX, BASE-N, MATRIX, VECTOR, STAT, DIST, TABLE, EQN, INEQ, SPREADSHEET, RATIO, VERIFY",
+              "Hiển thị công thức 2D Natural Textbook bằng KaTeX, căn thức chính xác và số thập phân tuần hoàn",
+              "Luyện bấm tương tác 2 chiều với 26 bài mẫu song ngữ, 10 bộ sinh đề vô hạn và Auto-Play 4 tốc độ",
+              "Kho 212 công thức & mẹo bấm máy thực chiến (119 THPT + 93 Đại học STEM)",
+              "Trực quan hóa đồ thị, tích phân, hình học không gian 3D Oxyz và thống kê trực tiếp",
+              "Chạy ngoại tuyến Offline-First PWA và tự động lưu bộ nhớ máy tính qua localStorage"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "SciCalc-Trainer có miễn phí và chạy được trên điện thoại không?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Hoàn toàn miễn phí, không quảng cáo và là phần mềm mã nguồn mở theo giấy phép MIT. Bạn có thể mở trực tiếp trên trình duyệt máy tính hoặc điện thoại (iOS/Android), cài ra màn hình chính như ứng dụng PWA và sử dụng bình thường ngay cả khi không có mạng."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Máy tính giả lập SC-X1 hỗ trợ những chế độ toán học nào?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "SC-X1 hỗ trợ đầy đủ 13 chế độ: Tính toán thường (COMP với tích phân, đạo hàm, CALC, SOLVE đa biến), Số phức (CMPLX), Hệ đếm (BASE-N), Ma trận 4x4 (MATRIX), Véc-tơ Oxyz (VECTOR), Thống kê ghép nhóm & hồi quy (STAT), Phân phối xác suất (DIST), Bảng giá trị f(x)/g(x) (TABLE), Phương trình bậc 2-4 & hệ 4 ẩn (EQN), Bất phương trình (INEQ), Bảng tính 45 dòng (SPREADSHEET), Tỉ lệ thức (RATIO) và Kiểm chứng (VERIFY)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Kho 212 Trick Lỏ trong SciCalc-Trainer gồm những nội dung gì?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Kho Trick Vault gồm 212 công thức bấm máy thực chiến song ngữ Việt–Anh: 119 bài cho Toán THPT (từ mẹo nhanh 5–10 giây đến Vận dụng cao 9+ như hàm đặc trưng, tích phân hàm ẩn, số phức, Oxyz, thống kê ghép nhóm CT 2018) và 93 chuyên đề Đại học STEM (Đại số tuyến tính, Giải tích nhiều biến, Phương trình vi phân, Xác suất thống kê, Tài chính và Kỹ thuật)."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Tải lại trang có bị mất cài đặt và biến nhớ trên máy tính không?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Không. Từ bản v1.2.0, SciCalc-Trainer tự động lưu bền cài đặt SETUP (Deg/Rad/Grad, Fix/Sci/Norm, MathI/LineI), thanh ghi A–F, X, Y, M, Ans, ma trận, véc-tơ, bảng thống kê, bảng tính và lịch sử Replay ngay trên trình duyệt. Bạn có thể xóa sạch bất cứ lúc nào bằng SHIFT + 9 (Reset All)."
+                }
+              }
+            ]
+          }
+        ]
       }
     </script>
   </head>
   <body class="antialiased selection:bg-[#e85d2a]/25">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width: 720px; margin: 40px auto; padding: 24px; font-family: system-ui, sans-serif; line-height: 1.6;">
+        <h1>SciCalc-Trainer — Giả lập Máy tính Khoa học 13 Chế độ (SC-X1) &amp; Kho 212 Mẹo Bấm Máy</h1>
+        <p>
+          Ứng dụng web mã nguồn mở (MIT) chạy hoàn toàn trên trình duyệt dành cho học sinh THPT và sinh viên Đại học STEM:
+          mô phỏng 13 chế độ máy tính khoa học (COMP, CMPLX, BASE-N, MATRIX, VECTOR, STAT, DIST, TABLE, EQN, INEQ, SPREADSHEET, RATIO, VERIFY),
+          26 bài tập hướng dẫn từng bước 2 chiều, 10 bộ sinh đề vô hạn và 212 mẹo bấm máy giải toán nhanh song ngữ Việt–Anh.
+        </p>
+        <p>Vui lòng bật JavaScript trên trình duyệt để sử dụng trình mô phỏng tương tác.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
