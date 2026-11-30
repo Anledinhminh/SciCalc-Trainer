@@ -1,8 +1,8 @@
 import type { KeyId } from '../../types/keyIds';
 import type { EqnSubMode, IneqOperator } from '../../types/calculator';
-import { solveLinearSystem, solvePolynomial, solvePolynomialInequality } from '../../engine';
+import { moveCursorRight, solveLinearSystem, solvePolynomial, solvePolynomialInequality } from '../../engine';
 import type { CalculatorGet, CalculatorSet, EqnKind, KeyHandler } from './types';
-import { getEqnCoeffCount, keyToExpressionToken, parseExprInput } from './helpers';
+import { appendExprBufferKey, getEqnCoeffCount, parseExprInput } from './helpers';
 
 export function createEqnIneqActions(set: CalculatorSet, get: CalculatorGet) {
   return {
@@ -53,10 +53,29 @@ export function createEqnIneqActions(set: CalculatorSet, get: CalculatorGet) {
           rhs.push(nums[r * (n + 1) + n]);
         }
         const sol = solveLinearSystem(mat, rhs);
-        set({ eqnStage: 'RESULT', eqnResults: sol.latexLines, eqnExtrema: [], eqnResultIdx: 0 });
+        set({
+          eqnStage: 'RESULT',
+          eqnResults: sol.latexLines,
+          eqnDecimalResults: sol.decimalLines ?? sol.latexLines,
+          eqnExtrema: [],
+          eqnExtremaDecimal: [],
+          eqnDecimalMode: false,
+          eqnResultIdx: 0,
+          variables: sol.values && sol.values[0] !== undefined ? { ...s.variables, Ans: sol.values[0] } : s.variables,
+        });
       } else {
         const sol = solvePolynomial(nums);
-        set({ eqnStage: 'RESULT', eqnResults: sol.latexLines, eqnExtrema: sol.extrema ?? [], eqnResultIdx: 0 });
+        const firstReal = sol.roots.find((r) => Math.abs(r.im) < 1e-9);
+        set({
+          eqnStage: 'RESULT',
+          eqnResults: sol.latexLines,
+          eqnDecimalResults: sol.decimalLines ?? sol.latexLines,
+          eqnExtrema: sol.extrema ?? [],
+          eqnExtremaDecimal: sol.extremaDecimal ?? sol.extrema ?? [],
+          eqnDecimalMode: false,
+          eqnResultIdx: 0,
+          variables: firstReal ? { ...s.variables, Ans: firstReal.re } : s.variables,
+        });
       }
     },
 
@@ -93,7 +112,16 @@ export function createEqnIneqActions(set: CalculatorSet, get: CalculatorGet) {
 
 export const handleEqnIneqKey: KeyHandler = (keyId, s, set) => {
   if (s.mode === 'EQN') {
-    if (keyId === 'KEY_AC') { set({ eqnStage: 'TYPE', eqnResults: [], eqnExtrema: [], eqnResultIdx: 0 }); return true; }
+    if (keyId === 'KEY_AC') {
+      if (s.eqnStage === 'RESULT') {
+        set({ eqnStage: 'INPUT', eqnResultIdx: 0, eqnDecimalMode: false });
+      } else if (s.eqnStage === 'INPUT' && (s.eqnCoeffs[s.eqnActiveIdx] ?? '') !== '') {
+        s.setEqnCoeff(s.eqnActiveIdx, '');
+      } else {
+        set({ eqnStage: 'TYPE', eqnResults: [], eqnDecimalResults: [], eqnExtrema: [], eqnExtremaDecimal: [], eqnResultIdx: 0 });
+      }
+      return true;
+    }
     if (s.eqnStage === 'TYPE') {
       if (keyId === 'KEY_1') s.setEqnKind('SIMUL');
       else if (keyId === 'KEY_2') s.setEqnKind('POLY');
@@ -124,17 +152,39 @@ export const handleEqnIneqKey: KeyHandler = (keyId, s, set) => {
       return true;
     }
     if (keyId === 'KEY_LEFT') { set({ eqnActiveIdx: Math.max(0, s.eqnActiveIdx - 1) }); return true; }
-    if (keyId === 'KEY_RIGHT') { set({ eqnActiveIdx: Math.min(s.eqnCoeffs.length - 1, s.eqnActiveIdx + 1) }); return true; }
-    const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
-    if (tok) {
-      s.setEqnCoeff(s.eqnActiveIdx, cur + tok);
+    if (keyId === 'KEY_RIGHT') {
+      // Advance unclosed template (e.g. frac(1,3 -> frac(1,3)) first, else move to next coeff
+      if (cur.includes('(') && (cur.match(/\(/g)?.length ?? 0) > (cur.match(/\)/g)?.length ?? 0)) {
+        s.setEqnCoeff(s.eqnActiveIdx, moveCursorRight(cur, cur.length).expression);
+      } else {
+        set({ eqnActiveIdx: Math.min(s.eqnCoeffs.length - 1, s.eqnActiveIdx + 1) });
+      }
+      return true;
+    }
+    if (s.eqnSubMode.startsWith('SIMUL_') && (keyId === 'KEY_UP' || keyId === 'KEY_DOWN')) {
+      const cols = s.eqnSubMode === 'SIMUL_2' ? 3 : s.eqnSubMode === 'SIMUL_3' ? 4 : 5;
+      const delta = keyId === 'KEY_DOWN' ? cols : -cols;
+      const next = s.eqnActiveIdx + delta;
+      if (next >= 0 && next < s.eqnCoeffs.length) set({ eqnActiveIdx: next });
+      return true;
+    }
+    const nextVal = appendExprBufferKey(cur, keyId, s.shiftActive, s.alphaActive);
+    if (nextVal !== null) {
+      s.setEqnCoeff(s.eqnActiveIdx, nextVal);
       set({ shiftActive: false, alphaActive: false });
     }
     return true;
   }
 
   if (s.mode === 'INEQ') {
-    if (keyId === 'KEY_AC') { set({ ineqStage: 'DEGREE', ineqResultText: '', ineqResultLatex: '' }); return true; }
+    if (keyId === 'KEY_AC') {
+      if (s.ineqStage === 'INPUT' && (s.ineqCoeffs[s.ineqActiveIdx] ?? '') !== '') {
+        s.setIneqCoeff(s.ineqActiveIdx, '');
+      } else {
+        set({ ineqStage: 'DEGREE', ineqResultText: '', ineqResultLatex: '' });
+      }
+      return true;
+    }
     if (s.ineqStage === 'DEGREE') {
       if (keyId === 'KEY_2') set({ ineqDegree: 2, ineqStage: 'OP' });
       else if (keyId === 'KEY_3') set({ ineqDegree: 3, ineqStage: 'OP' });
@@ -152,15 +202,24 @@ export const handleEqnIneqKey: KeyHandler = (keyId, s, set) => {
     }
     const cur = s.ineqCoeffs[s.ineqActiveIdx] ?? '';
     if (keyId === 'KEY_DEL') { s.setIneqCoeff(s.ineqActiveIdx, cur.slice(0, -1)); return true; }
+    if (keyId === 'KEY_LEFT') { set({ ineqActiveIdx: Math.max(0, s.ineqActiveIdx - 1) }); return true; }
+    if (keyId === 'KEY_RIGHT') {
+      if (cur.includes('(') && (cur.match(/\(/g)?.length ?? 0) > (cur.match(/\)/g)?.length ?? 0)) {
+        s.setIneqCoeff(s.ineqActiveIdx, moveCursorRight(cur, cur.length).expression);
+      } else {
+        set({ ineqActiveIdx: Math.min(s.ineqCoeffs.length - 1, s.ineqActiveIdx + 1) });
+      }
+      return true;
+    }
     if (keyId === 'KEY_EXE') {
       const nextIdx = s.ineqActiveIdx + 1;
       if (nextIdx >= s.ineqCoeffs.length) s.solveIneqNow();
       else set({ ineqActiveIdx: nextIdx });
       return true;
     }
-    const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
-    if (tok) {
-      s.setIneqCoeff(s.ineqActiveIdx, cur + tok);
+    const nextVal = appendExprBufferKey(cur, keyId, s.shiftActive, s.alphaActive);
+    if (nextVal !== null) {
+      s.setIneqCoeff(s.ineqActiveIdx, nextVal);
       set({ shiftActive: false, alphaActive: false });
     }
     return true;

@@ -1,6 +1,6 @@
 import type { KeyId } from '../../types/keyIds';
 import type { AngleUnit, CalculatorMode, DistType, EqnSubMode } from '../../types/calculator';
-import { evaluateNumeric, type VariableScope } from '../../engine';
+import { evaluateNumeric, insertFractionSmart, type VariableScope } from '../../engine';
 
 export function formatDmsLatex(val: number): string {
   const sign = val < 0 ? '-' : '';
@@ -88,6 +88,8 @@ export function keyToExpressionToken(
   if (alpha) {
     switch (keyId) {
       case 'KEY_CALC': return '=';
+      case 'KEY_INT': return ':';
+      case 'KEY_ANS': return 'PreAns';
       case 'KEY_NEG': return 'A';
       case 'KEY_ABS': return 'B';
       case 'KEY_LOG': return 'C';
@@ -180,6 +182,23 @@ export function keyToExpressionToken(
     case 'KEY_SIGMA': return 'sum(';
     default: return null;
   }
+}
+
+export function appendExprBufferKey(
+  cur: string,
+  keyId: KeyId,
+  shift: boolean,
+  alpha: boolean
+): string | null {
+  if (keyId === 'KEY_FRAC' && !shift && !alpha) {
+    const ed = insertFractionSmart(cur, cur.length);
+    return ed.expression.endsWith(',)') ? ed.expression.slice(0, -1) : ed.expression;
+  }
+  if (keyId === 'KEY_EXP' && !shift && !alpha) {
+    return cur + '×10^';
+  }
+  const tok = keyToExpressionToken(keyId, shift, alpha, 'COMP');
+  return tok ? cur + tok : null;
 }
 
 export function nextDmsSymbol(expr: string, cursorPos: number): string {

@@ -10,6 +10,7 @@ import type {
   FractionDisplayMode,
   HistoryEntry,
   IneqOperator,
+  InputOutputMode,
   MatrixData,
   MatrixName,
   NumberBase,
@@ -37,11 +38,11 @@ export type EqnKind = 'SIMUL' | 'POLY';
 export type IneqStage = 'DEGREE' | 'OP' | 'INPUT' | 'RESULT';
 export type MatrixStage = 'DEFINE' | 'ROWS' | 'COLS' | 'EDIT' | 'CALC';
 export type VectorStage = 'DEFINE' | 'DIM' | 'EDIT' | 'CALC';
-export type StatStage = 'SELECT' | 'DATA' | 'RESULT';
+export type StatStage = 'SELECT' | 'DATA' | 'CALC' | 'RESULT';
 export type DistStage = 'SELECT' | 'INPUT' | 'RESULT';
 export type RatioStage = 'SELECT' | 'INPUT' | 'RESULT';
 export type OptnTab = 'mode' | 'const' | 'units' | 'func' | 'hist';
-export type ResultDisplayMode = 'EXACT' | 'DECIMAL' | 'MIXED' | 'DMS' | 'ENG' | 'POLAR';
+export type ResultDisplayMode = 'EXACT' | 'DECIMAL' | 'MIXED' | 'REPEATING' | 'DMS' | 'ENG' | 'POLAR' | 'FACT';
 export type SheetFillModal = 'NONE' | 'FORMULA' | 'VALUE';
 export type StatColKey = 'x' | 'upperBound' | 'y' | 'freq';
 export type VerifyField = 'LEFT' | 'OP' | 'RIGHT' | 'OP2' | 'THIRD';
@@ -69,17 +70,23 @@ export interface CalculatorState {
   menuCursor: number;
   setupOpen: boolean;
   setupPage: 0 | 1 | 2;
-  setupSub: 'NONE' | 'FIX_DIGITS' | 'SCI_DIGITS';
+  setupSub: 'NONE' | 'FIX_DIGITS' | 'SCI_DIGITS' | 'IO_MODE';
   clrOpen: boolean;
+  clrPendingChoice: 0 | 1 | 2 | 3;
   rclOpen: boolean;
   optnOpen: boolean;
   optnTab: OptnTab;
   optnPage: 0 | 1;
+  optnSub: 'NONE' | 'HYP' | 'ANGLE' | 'FUNC';
   shiftActive: boolean;
   alphaActive: boolean;
   stoPending: boolean;
   angleUnit: AngleUnit;
+  ioMode: InputOutputMode;
   preferExact: boolean;
+  tableDualMode: boolean;
+  sheetAutoCalc: boolean;
+  sheetShowFormula: boolean;
   numberFormat: NumberFormatConfig;
   fractionMode: FractionDisplayMode;
   resultDisplayMode: ResultDisplayMode;
@@ -94,11 +101,14 @@ export interface CalculatorState {
   historyCursor: number;
   lastKeyPressed: KeyId | null;
 
-  // COMP / CMPLX + 2D Cursor + Error Goto
+  // COMP / CMPLX + 2D Cursor + Error Goto + Multi-statement (:)
   expression: string;
   cursorPos: number;
   result: CalcResult | null;
   errorScreen: { message: string; gotoPos?: number } | null;
+  multiStmtQueue: string[];
+  multiStmtIdx: number;
+  multiStmtDisp: boolean;
   promptMode: PromptMode;
   promptVar: VariableName;
   promptQueue: VariableName[];
@@ -117,6 +127,7 @@ export interface CalculatorState {
   baseN: NumberBase;
   baseNExpr: string;
   baseNResult: BaseNResult;
+  baseNJustEvaluated: boolean;
 
   // TABLE (authentic f(x) -> g(x) -> Start -> End -> Step -> View + live editable x)
   tableStage: TableStage;
@@ -126,6 +137,7 @@ export interface CalculatorState {
   tableStart: string;
   tableEnd: string;
   tableStep: string;
+  tableRangeFresh: boolean;
   tableRows: TableRow[];
   tableMinRow: TableRow | null;
   tableMaxRow: TableRow | null;
@@ -140,7 +152,10 @@ export interface CalculatorState {
   eqnCoeffs: string[];
   eqnActiveIdx: number;
   eqnResults: string[];
+  eqnDecimalResults: string[];
   eqnExtrema: string[];
+  eqnExtremaDecimal: string[];
+  eqnDecimalMode: boolean;
   eqnResultIdx: number;
 
   // INEQ
@@ -161,7 +176,11 @@ export interface CalculatorState {
   matrixEditCell: { row: number; col: number };
   matrixCellBuffer: string;
   matrixExpr: string;
+  matrixCursorPos: number;
+  matrixJustEvaluated: boolean;
+  matrixDecimalMode: boolean;
   matrixResultLatex: string;
+  matrixResultDecimalLatex: string;
   matrixResultLabel: string;
 
   // VECTOR
@@ -172,7 +191,11 @@ export interface CalculatorState {
   vectorEditIdx: number;
   vectorCellBuffer: string;
   vectorExpr: string;
+  vectorCursorPos: number;
+  vectorJustEvaluated: boolean;
+  vectorDecimalMode: boolean;
   vectorResultLatex: string;
+  vectorResultDecimalLatex: string;
   vectorResultLabel: string;
 
   // STAT
@@ -183,6 +206,9 @@ export interface CalculatorState {
   statCellBuffer: string;
   statResult: StatResult | null;
   statPredictResult: string | null;
+  statCalcExpr: string;
+  statCalcResult: CalcResult | null;
+  statCalcJustEvaluated: boolean;
 
   // DIST
   distStage: DistStage;
@@ -215,6 +241,8 @@ export interface CalculatorState {
   ratioB: string;
   ratioCOrD: string;
   ratioResultLatex: string;
+  ratioResultDecimalLatex: string;
+  ratioDecimalMode: boolean;
 
   // VERIFY
   verifyLeft: string;
@@ -275,6 +303,7 @@ export interface CalculatorState {
   computeDistNow: () => void;
   setBaseN: (base: NumberBase) => void;
   setSheetCell: (ref: string, val: string) => void;
+  recalculateSheetNow: () => void;
   fillSheetFormula: (col: 'A' | 'B' | 'C' | 'D' | 'E', startRow: number, endRow: number, formula: string) => void;
   fillSheetFormulaRangeNow: (rangeStr: string, formula: string) => void;
   fillSheetValueRangeNow: (rangeStr: string, valExpr: string) => void;

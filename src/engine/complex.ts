@@ -1,5 +1,5 @@
 // Clean-room Complex Number Engine (zero mathjs dependency!)
-// Powered by our 10-level ClassWiz Precedence Parser:
+// Powered by our 10-level 580-class Precedence Parser:
 // - Polar r∠θ parsed as a native Level-7 operator (supports sqrt(2)∠45, pi∠30, A∠B, etc.)
 // - Full DEG/RAD/GRAD angle handling for polar, arg, sin, cos, tan
 // - Complex memory variables (A–F, X, Y, M, Ans can hold ComplexValue!)
@@ -9,6 +9,7 @@ import type { VariableScope } from './evaluator';
 import { cleanZero, formatNumber, formatNumberLatex, toExactLatex } from './formatting';
 import { CalcError, toCalcError } from './parser/errors';
 import { parseExpression, type ExprNode } from './parser/precedenceParser';
+import { nCrD, nPrD, toD } from './exact/decimalMath';
 
 export type ComplexVariableScope = Partial<Record<VariableName, ComplexValue>>;
 
@@ -135,7 +136,7 @@ function evalComplexAst(
         for (let k = 2; k <= v.re; k++) acc *= k;
         return c(acc, 0);
       }
-      throw new CalcError('SYNTAX', 'Syntax ERROR', node.pos);
+      throw new CalcError('SYNTAX', 'Syntax ERROR');
     }
 
     case 'dms': {
@@ -173,9 +174,14 @@ function evalComplexAst(
           const rad = degToRad(r.re, angleUnit);
           return c(l.re * Math.cos(rad), l.re * Math.sin(rad));
         }
-        default:
-          throw new CalcError('SYNTAX', 'Syntax ERROR', node.pos);
+        case 'nPr':
+          if (l.im !== 0 || r.im !== 0) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return c(nPrD(toD(l.re), toD(r.re)).toNumber(), 0);
+        case 'nCr':
+          if (l.im !== 0 || r.im !== 0) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return c(nCrD(toD(l.re), toD(r.re)).toNumber(), 0);
       }
+      throw new CalcError('SYNTAX', 'Syntax ERROR');
     }
 
     case 'call': {
@@ -242,8 +248,72 @@ function evalComplexAst(
           }
           return cDiv(cSin(z), cCos(z));
         }
+        case 'asin':
+        case 'Asin': {
+          if (node.args.length !== 1) throw new CalcError('ARGUMENT', 'Argument ERROR', node.pos);
+          const z = ev(0);
+          if (z.im !== 0 || z.re < -1 || z.re > 1) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return c(radToUnit(Math.asin(z.re), angleUnit), 0);
+        }
+        case 'acos':
+        case 'Acos': {
+          if (node.args.length !== 1) throw new CalcError('ARGUMENT', 'Argument ERROR', node.pos);
+          const z = ev(0);
+          if (z.im !== 0 || z.re < -1 || z.re > 1) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return c(radToUnit(Math.acos(z.re), angleUnit), 0);
+        }
+        case 'atan':
+        case 'Atan': {
+          if (node.args.length !== 1) throw new CalcError('ARGUMENT', 'Argument ERROR', node.pos);
+          const z = ev(0);
+          if (z.im !== 0) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return c(radToUnit(Math.atan(z.re), angleUnit), 0);
+        }
+        case 'sinh': {
+          if (node.args.length !== 1) throw new CalcError('ARGUMENT', 'Argument ERROR', node.pos);
+          const z = ev(0);
+          return c(Math.sinh(z.re) * Math.cos(z.im), Math.cosh(z.re) * Math.sin(z.im));
+        }
+        case 'cosh': {
+          if (node.args.length !== 1) throw new CalcError('ARGUMENT', 'Argument ERROR', node.pos);
+          const z = ev(0);
+          return c(Math.cosh(z.re) * Math.cos(z.im), Math.sinh(z.re) * Math.sin(z.im));
+        }
+        case 'tanh': {
+          if (node.args.length !== 1) throw new CalcError('ARGUMENT', 'Argument ERROR', node.pos);
+          const z = ev(0);
+          const sh = c(Math.sinh(z.re) * Math.cos(z.im), Math.cosh(z.re) * Math.sin(z.im));
+          const ch = c(Math.cosh(z.re) * Math.cos(z.im), Math.sinh(z.re) * Math.sin(z.im));
+          return cDiv(sh, ch);
+        }
+        case 'asinh': {
+          if (node.args.length !== 1) throw new CalcError('ARGUMENT', 'Argument ERROR', node.pos);
+          const z = ev(0);
+          if (z.im !== 0) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return c(Math.asinh(z.re), 0);
+        }
+        case 'acosh': {
+          if (node.args.length !== 1) throw new CalcError('ARGUMENT', 'Argument ERROR', node.pos);
+          const z = ev(0);
+          if (z.im !== 0 || z.re < 1) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return c(Math.acosh(z.re), 0);
+        }
+        case 'atanh': {
+          if (node.args.length !== 1) throw new CalcError('ARGUMENT', 'Argument ERROR', node.pos);
+          const z = ev(0);
+          if (z.im !== 0 || Math.abs(z.re) >= 1) throw new CalcError('MATH', 'Math ERROR', node.pos);
+          return c(Math.atanh(z.re), 0);
+        }
+        case 'logBase': {
+          if (node.args.length !== 2) throw new CalcError('ARGUMENT', 'Argument ERROR', node.pos);
+          return cDiv(cLn(ev(1)), cLn(ev(0)));
+        }
+        case 'nthRoot': {
+          if (node.args.length !== 2) throw new CalcError('ARGUMENT', 'Argument ERROR', node.pos);
+          return cPow(ev(1), cDiv(c(1, 0), ev(0)));
+        }
         default:
-          throw new CalcError('SYNTAX', 'Syntax ERROR', node.pos);
+          throw new CalcError('SYNTAX', 'Syntax ERROR');
       }
     }
   }
@@ -295,7 +365,17 @@ export function evaluateComplex(
   numFormat?: NumberFormatConfig
 ): CalcResult {
   try {
-    const ast = parseExpression(rawExpr);
+    let exprToEval = rawExpr.trim();
+    let forcedDisplay: 'POLAR' | 'RECT' | null = null;
+    if (exprToEval.endsWith('▶r∠θ')) {
+      forcedDisplay = 'POLAR';
+      exprToEval = exprToEval.slice(0, -'▶r∠θ'.length).trim();
+    } else if (exprToEval.endsWith('▶a+bi')) {
+      forcedDisplay = 'RECT';
+      exprToEval = exprToEval.slice(0, -'▶a+bi'.length).trim();
+    }
+
+    const ast = parseExpression(exprToEval);
     const z = evalComplexAst(ast, variables, complexVars, angleUnit);
     const re = cleanZero(z.re);
     const im = cleanZero(z.im);
@@ -309,15 +389,18 @@ export function evaluateComplex(
     const unitSymbol = angleUnit === 'DEG' ? '^\\circ' : angleUnit === 'GRAD' ? '^g' : '\\text{ rad}';
     const rLatex = preferExact ? (toExactLatex(r) ?? formatNumberLatex(r, 10, numFormat)) : formatNumberLatex(r, 10, numFormat);
     const thLatex = preferExact ? (toExactLatex(theta) ?? formatNumberLatex(theta, 10, numFormat)) : formatNumberLatex(theta, 10, numFormat);
+    const polarLatex = `${rLatex} \\angle ${thLatex}${unitSymbol}`;
+    const rectLatex = formatComplexLatex(re, im, preferExact, numFormat);
 
     return {
       raw: im === 0 ? re : formatComplexDecimal(re, im, numFormat),
       decimal: formatComplexDecimal(re, im, numFormat),
       exactLatex: formatComplexLatex(re, im, true, numFormat),
-      displayLatex: formatComplexLatex(re, im, preferExact, numFormat),
+      displayLatex: forcedDisplay === 'POLAR' ? polarLatex : forcedDisplay === 'RECT' ? rectLatex : rectLatex,
       isComplex: true,
       complexValue: { re, im },
-      complexPolar: `${rLatex} \\angle ${thLatex}${unitSymbol}`,
+      complexPolar: polarLatex,
+      forcedComplexFormat: forcedDisplay ?? undefined,
     };
   } catch (err) {
     const ce = toCalcError(err);

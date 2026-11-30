@@ -7,11 +7,12 @@ import {
   fillFormulaDown,
   fillFormulaRange,
   fillValueRange,
+  formatNumberLatex,
   insertFractionSmart,
   solveRatio,
 } from '../../engine';
 import type { CalculatorGet, CalculatorSet, CalculatorState, KeyHandler, SheetFillModal, VerifyField } from './types';
-import { keyToExpressionToken, parseExprInput } from './helpers';
+import { appendExprBufferKey, keyToExpressionToken, parseExprInput } from './helpers';
 
 const VERIFY_OPS: ReadonlyArray<'=' | '!=' | '>' | '<' | '>=' | '<='> = ['=', '!=', '>', '<', '>=', '<='];
 
@@ -22,10 +23,17 @@ export function createSheetRatioVerifyActions(set: CalculatorSet, get: Calculato
         const next = { ...s.sheetCells, [ref]: val };
         return {
           sheetCells: next,
-          sheetEvaluated: evaluateSpreadsheet(next, s.angleUnit, s.variables),
+          sheetEvaluated: s.sheetAutoCalc ? evaluateSpreadsheet(next, s.angleUnit, s.variables) : s.sheetEvaluated,
           sheetEditBuffer: ref === s.sheetSelectedCell && s.sheetIsEditing ? val : s.sheetEditBuffer,
         };
       }),
+
+    recalculateSheetNow: () =>
+      set((s) => ({
+        sheetEvaluated: evaluateSpreadsheet(s.sheetCells, s.angleUnit, s.variables),
+        optnOpen: false,
+        statusMessage: 'Recalculated',
+      })),
 
     fillSheetFormula: (col: 'A' | 'B' | 'C' | 'D' | 'E', startRow: number, endRow: number, formula: string) =>
       set((s) => {
@@ -114,9 +122,20 @@ export function createSheetRatioVerifyActions(set: CalculatorSet, get: Calculato
         const bVal = parseExprInput(s.ratioB, s.variables, s.angleUnit, 0);
         const cdVal = parseExprInput(s.ratioCOrD, s.variables, s.angleUnit, 0);
         const res = solveRatio(s.ratioUnknown, aVal, bVal, cdVal);
-        set({ ratioStage: 'RESULT', ratioResultLatex: `X = ${res.exactLatex}`, variables: { ...s.variables, Ans: res.value } });
+        set({
+          ratioStage: 'RESULT',
+          ratioResultLatex: `X = ${res.exactLatex}`,
+          ratioResultDecimalLatex: `X = ${formatNumberLatex(res.value, 10, s.numberFormat)}`,
+          ratioDecimalMode: false,
+          variables: { ...s.variables, Ans: res.value },
+        });
       } catch (err) {
-        set({ ratioStage: 'RESULT', ratioResultLatex: `\\text{${err instanceof Error ? err.message : 'Math ERROR'}}` });
+        set({
+          ratioStage: 'RESULT',
+          ratioResultLatex: `\\text{${err instanceof Error ? err.message : 'Math ERROR'}}`,
+          ratioResultDecimalLatex: '',
+          ratioDecimalMode: false,
+        });
       }
     },
 
@@ -203,9 +222,12 @@ export const handleSheetRatioVerifyKey: KeyHandler = (keyId, s, set) => {
     const commitSheetEdit = () => {
       if (!s.sheetIsEditing) return;
       const nextCells = { ...s.sheetCells, [s.sheetSelectedCell]: s.sheetEditBuffer };
+      const nextEval = s.sheetAutoCalc ? evaluateSpreadsheet(nextCells, s.angleUnit, s.variables) : s.sheetEvaluated;
+      const cellVal = nextEval[s.sheetSelectedCell];
       set({
         sheetCells: nextCells,
-        sheetEvaluated: evaluateSpreadsheet(nextCells, s.angleUnit, s.variables),
+        sheetEvaluated: nextEval,
+        variables: typeof cellVal === 'number' && Number.isFinite(cellVal) ? { ...s.variables, Ans: cellVal } : s.variables,
         sheetEditBuffer: '',
         sheetIsEditing: false,
       });
@@ -271,7 +293,11 @@ export const handleSheetRatioVerifyKey: KeyHandler = (keyId, s, set) => {
   }
 
   if (s.mode === 'RATIO') {
-    if (keyId === 'KEY_AC') { set({ ratioStage: 'SELECT', ratioResultLatex: '' }); return true; }
+    if (keyId === 'KEY_AC') {
+      if (s.ratioStage === 'RESULT') set({ ratioStage: 'INPUT', ratioActiveIdx: 0, ratioDecimalMode: false });
+      else set({ ratioStage: 'SELECT', ratioResultLatex: '', ratioResultDecimalLatex: '' });
+      return true;
+    }
     if (s.ratioStage === 'SELECT') {
       if (keyId === 'KEY_1') set({ ratioUnknown: 'C', ratioStage: 'INPUT', ratioActiveIdx: 0, ratioA: '', ratioB: '', ratioCOrD: '', ratioResultLatex: '' });
       else if (keyId === 'KEY_2') set({ ratioUnknown: 'X', ratioStage: 'INPUT', ratioActiveIdx: 0, ratioA: '', ratioB: '', ratioCOrD: '', ratioResultLatex: '' });
@@ -291,8 +317,8 @@ export const handleSheetRatioVerifyKey: KeyHandler = (keyId, s, set) => {
       else s.solveRatioNow();
       return true;
     }
-    const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
-    if (tok) set({ [fieldKey]: curVal + tok, shiftActive: false, alphaActive: false } as Partial<CalculatorState>);
+    const nextVal = appendExprBufferKey(curVal, keyId, s.shiftActive, s.alphaActive);
+    if (nextVal !== null) set({ [fieldKey]: nextVal, shiftActive: false, alphaActive: false } as Partial<CalculatorState>);
     return true;
   }
 

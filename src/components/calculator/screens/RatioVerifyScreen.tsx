@@ -71,7 +71,7 @@ export const RatioVerifyScreen: React.FC = () => {
               A : B = {s.ratioUnknown === 'C' ? 'X : D' : 'C : X'}
             </div>
             <div className="flex-1 flex items-center justify-end text-lg font-bold">
-              <KatexMath latex={s.ratioResultLatex || 'X = ?'} />
+              <KatexMath latex={(s.ratioDecimalMode && s.ratioResultDecimalLatex ? s.ratioResultDecimalLatex : s.ratioResultLatex) || 'X = ?'} />
             </div>
             <div className="text-[8.5px] opacity-75 text-right border-t border-[#131d16]/25 pt-0.5">
               [=] {locale === 'vi' ? 'Sửa số' : 'Edit'} · [AC] {locale === 'vi' ? 'Chọn dạng' : 'Type'}

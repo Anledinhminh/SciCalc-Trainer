@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useCalculatorStore } from '../../../store/calculatorStore';
 import { useTrainerStore } from '../../../store/trainerStore';
 import { vi } from '../../../i18n/vi';
@@ -10,6 +10,18 @@ export const TableScreen: React.FC = () => {
   const s = useCalculatorStore();
   const locale = useTrainerStore((t) => t.locale);
   const dict = locale === 'vi' ? vi : en;
+  const fxScrollRef = useRef<HTMLDivElement | null>(null);
+  const gxScrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = s.tableStage === 'GX' ? gxScrollRef.current : fxScrollRef.current;
+    const expr = s.tableStage === 'GX' ? s.tableGx : s.tableFx;
+    if (!el) return;
+    if (el.scrollWidth > el.clientWidth) {
+      const ratio = expr.length > 0 ? s.tableCursorPos / expr.length : 1;
+      el.scrollLeft = Math.max(0, ratio * el.scrollWidth - el.clientWidth * 0.72);
+    }
+  }, [s.tableStage, s.tableFx, s.tableGx, s.tableCursorPos]);
 
   const activeTableRow = s.tableRows[s.tableSelectedIdx] ?? null;
   const hasGx = s.tableGx.trim() !== '';
@@ -21,14 +33,14 @@ export const TableScreen: React.FC = () => {
           <div className="space-y-1">
             <div className={`px-1.5 py-1 border ${s.tableStage === 'FX' ? 'border-[#131d16] bg-[#131d16]/10' : 'border-[#131d16]/25 opacity-65'}`}>
               <div className="text-[8.5px] font-bold">f(x) =</div>
-              <div className="text-[13px] min-h-[20px] overflow-x-auto">
+              <div ref={fxScrollRef} className="text-[13px] min-h-[20px] overflow-x-auto">
                 <KatexMath latex={exprToLatex(s.tableFx, s.tableStage === 'FX', s.tableCursorPos, s.overwriteMode)} />
               </div>
             </div>
             {s.tableStage === 'GX' && (
               <div className="px-1.5 py-1 border border-[#131d16] bg-[#131d16]/10">
                 <div className="text-[8.5px] font-bold">g(x) =</div>
-                <div className="text-[13px] min-h-[20px] overflow-x-auto">
+                <div ref={gxScrollRef} className="text-[13px] min-h-[20px] overflow-x-auto">
                   <KatexMath latex={exprToLatex(s.tableGx, true, s.tableCursorPos, s.overwriteMode)} />
                 </div>
               </div>
@@ -113,7 +125,7 @@ export const TableScreen: React.FC = () => {
                       </td>
                       {hasGx && (
                         <td className="py-0.5 px-1 text-right border-l border-[#131d16]/25">
-                          {row.gx === null || row.gx === undefined ? '—' : formatNumber(row.gx, 5)}
+                          {row.gx === null ? 'ERROR' : row.gx === undefined ? '—' : formatNumber(row.gx, 5)}
                         </td>
                       )}
                     </tr>

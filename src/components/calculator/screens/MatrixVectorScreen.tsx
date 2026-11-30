@@ -154,12 +154,24 @@ export const MatrixVectorScreen: React.FC = () => {
               </button>
             </div>
             <div className="text-[12px] font-bold min-h-[20px] py-0.5 overflow-x-auto">
-              {s.matrixExpr ? `${s.matrixExpr}▌` : <span className="opacity-45">{locale === 'vi' ? 'Bấm OPTN để gọi MatA / Det...' : 'Press OPTN for MatA / Det...'}</span>}
+              {s.matrixExpr ? (
+                s.matrixJustEvaluated ? (
+                  s.matrixExpr
+                ) : (
+                  <>
+                    {s.matrixExpr.slice(0, s.matrixCursorPos)}
+                    <span>▌</span>
+                    {s.matrixExpr.slice(s.matrixCursorPos)}
+                  </>
+                )
+              ) : (
+                <span className="opacity-45">{locale === 'vi' ? 'Bấm OPTN để gọi MatA / Det...' : 'Press OPTN for MatA / Det...'}</span>
+              )}
             </div>
             <div className="pt-0.5 border-t border-[#131d16]/30 flex flex-col items-end overflow-x-auto">
               {s.matrixResultLatex ? (
                 <div className="text-[14px] font-bold">
-                  <KatexMath latex={s.matrixResultLatex} />
+                  <KatexMath latex={s.matrixDecimalMode && s.matrixResultDecimalLatex ? s.matrixResultDecimalLatex : s.matrixResultLatex} />
                 </div>
               ) : (
                 <span className="text-[11px] opacity-40">0</span>
@@ -278,12 +290,24 @@ export const MatrixVectorScreen: React.FC = () => {
             </button>
           </div>
           <div className="text-[12px] font-bold min-h-[20px] py-0.5 overflow-x-auto">
-            {s.vectorExpr ? `${s.vectorExpr}▌` : <span className="opacity-45">{locale === 'vi' ? 'Bấm OPTN để gọi VctA × VctB...' : 'Press OPTN for VctA × VctB...'}</span>}
+            {s.vectorExpr ? (
+              s.vectorJustEvaluated ? (
+                s.vectorExpr
+              ) : (
+                <>
+                  {s.vectorExpr.slice(0, s.vectorCursorPos)}
+                  <span>▌</span>
+                  {s.vectorExpr.slice(s.vectorCursorPos)}
+                </>
+              )
+            ) : (
+              <span className="opacity-45">{locale === 'vi' ? 'Bấm OPTN để gọi VctA × VctB...' : 'Press OPTN for VctA × VctB...'}</span>
+            )}
           </div>
           <div className="pt-0.5 border-t border-[#131d16]/30 flex flex-col items-end overflow-x-auto">
             {s.vectorResultLatex ? (
               <div className="text-[14px] font-bold">
-                <KatexMath latex={s.vectorResultLatex} />
+                <KatexMath latex={s.vectorDecimalMode && s.vectorResultDecimalLatex ? s.vectorResultDecimalLatex : s.vectorResultLatex} />
               </div>
             ) : (
               <span className="text-[11px] opacity-40">0</span>

@@ -4,13 +4,14 @@ import {
   evaluateTableRow,
   generateTable,
   insertAtCursor,
+  insertFractionSmart,
   moveCursorDown,
   moveCursorLeft,
   moveCursorRight,
   moveCursorUp,
 } from '../../engine';
 import type { CalculatorGet, CalculatorSet, CalculatorState, KeyHandler } from './types';
-import { keyToExpressionToken, parseExprInput } from './helpers';
+import { appendExprBufferKey, keyToExpressionToken, parseExprInput } from './helpers';
 
 export function createTableActions(set: CalculatorSet, get: CalculatorGet) {
   return {
@@ -29,14 +30,17 @@ export function createTableActions(set: CalculatorSet, get: CalculatorGet) {
         const startVal = parseExprInput(s.tableStart, s.variables, s.angleUnit, 0);
         const endVal = parseExprInput(s.tableEnd, s.variables, s.angleUnit, 5);
         const stepVal = parseExprInput(s.tableStep, s.variables, s.angleUnit, 1);
+        const maxRows = s.tableDualMode ? 30 : 45;
+        const gxUsed = s.tableDualMode ? s.tableGx : '';
         const analysis = generateTable(
           s.tableFx,
           startVal,
           endVal,
           stepVal,
-          s.tableGx,
+          gxUsed,
           s.variables,
-          s.angleUnit
+          s.angleUnit,
+          maxRows
         );
         set({
           tableStage: 'VIEW',
@@ -46,7 +50,7 @@ export function createTableActions(set: CalculatorSet, get: CalculatorGet) {
           tableSignChanges: analysis.signChanges,
           tableSelectedIdx: 0,
           tableEditXBuffer: '',
-          statusMessage: analysis.truncated ? 'Insufficient MEM (max 60 rows)' : null,
+          statusMessage: analysis.truncated ? `Insufficient MEM (max ${maxRows} rows)` : null,
         });
       } catch (err) {
         set({ statusMessage: err instanceof Error ? err.message : 'Range ERROR' });
@@ -80,7 +84,15 @@ export const handleTableKey: KeyHandler = (keyId, s, set, get) => {
   if (s.mode !== 'TABLE') return false;
 
   if (keyId === 'KEY_AC') {
-    set({ tableStage: 'FX', tableFx: '', tableGx: '', tableCursorPos: 0, tableRows: [], tableEditXBuffer: '', statusMessage: null });
+    if (s.tableStage === 'VIEW' || s.tableStage === 'START' || s.tableStage === 'END' || s.tableStage === 'STEP') {
+      // Authentic 580: AC from table/range returns to f(x) PRESERVING f(x) & g(x)!
+      set({ tableStage: 'FX', tableCursorPos: s.tableFx.length, tableEditXBuffer: '', statusMessage: null });
+    } else if (s.tableStage === 'GX') {
+      set({ tableGx: '', tableCursorPos: 0, statusMessage: null });
+    } else {
+      // Already on FX: AC clears f(x) & g(x) cleanly
+      set({ tableStage: 'FX', tableFx: '', tableGx: '', tableCursorPos: 0, tableRows: [], tableEditXBuffer: '', statusMessage: null });
+    }
     return true;
   }
   if (s.tableStage === 'VIEW') {
@@ -104,9 +116,9 @@ export const handleTableKey: KeyHandler = (keyId, s, set, get) => {
       }
       return true;
     }
-    const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
-    if (tok) {
-      set({ tableEditXBuffer: s.tableEditXBuffer + tok, shiftActive: false, alphaActive: false });
+    const nextBuf = appendExprBufferKey(s.tableEditXBuffer, keyId, s.shiftActive, s.alphaActive);
+    if (nextBuf !== null) {
+      set({ tableEditXBuffer: nextBuf, shiftActive: false, alphaActive: false });
     }
     return true;
   }
@@ -115,8 +127,12 @@ export const handleTableKey: KeyHandler = (keyId, s, set, get) => {
     const curExpr = s[keyField];
     const curPos = Math.min(s.tableCursorPos, curExpr.length);
     if (keyId === 'KEY_EXE') {
-      if (s.tableStage === 'FX') set({ tableStage: 'GX', tableCursorPos: s.tableGx.length });
-      else set({ tableStage: 'START', tableStart: '' });
+      if (s.tableStage === 'FX') {
+        if (s.tableDualMode) set({ tableStage: 'GX', tableCursorPos: s.tableGx.length });
+        else set({ tableStage: 'START', tableRangeFresh: true });
+      } else {
+        set({ tableStage: 'START', tableRangeFresh: true });
+      }
       return true;
     }
     if (keyId === 'KEY_DEL') {
@@ -144,6 +160,11 @@ export const handleTableKey: KeyHandler = (keyId, s, set, get) => {
       if (ed) set({ [keyField]: ed.expression, tableCursorPos: ed.cursorPos } as Partial<CalculatorState>);
       return true;
     }
+    if (keyId === 'KEY_FRAC' && !s.shiftActive && !s.alphaActive) {
+      const ed = insertFractionSmart(curExpr, curPos);
+      set({ [keyField]: ed.expression, tableCursorPos: ed.cursorPos } as Partial<CalculatorState>);
+      return true;
+    }
     const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
     if (tok) {
       const ed = insertAtCursor(curExpr, curPos, tok, s.overwriteMode);
@@ -151,17 +172,33 @@ export const handleTableKey: KeyHandler = (keyId, s, set, get) => {
     }
     return true;
   }
-  // START / END / STEP: accepts full expressions like pi, 2*pi, pi/6, 1/3!
+  // START / END / STEP: keeps previous value until user types (authentic 580 overwrite-on-type!)
   const fieldKey = s.tableStage === 'START' ? 'tableStart' : s.tableStage === 'END' ? 'tableEnd' : 'tableStep';
   const curVal = s[fieldKey];
-  if (keyId === 'KEY_DEL') { set({ [fieldKey]: curVal.slice(0, -1) } as Partial<CalculatorState>); return true; }
-  if (keyId === 'KEY_EXE') {
-    if (s.tableStage === 'START') set({ tableStart: curVal || '0', tableStage: 'END', tableEnd: '' });
-    else if (s.tableStage === 'END') set({ tableEnd: curVal || '5', tableStage: 'STEP', tableStep: '' });
-    else { set({ tableStep: curVal || '1' }); get().runTableNow(); }
+  if (keyId === 'KEY_UP') {
+    const prevStage = s.tableStage === 'STEP' ? 'END' : 'START';
+    set({ tableStage: prevStage, tableRangeFresh: true });
     return true;
   }
-  const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
-  if (tok) set({ [fieldKey]: curVal + tok, shiftActive: false, alphaActive: false } as Partial<CalculatorState>);
+  if (keyId === 'KEY_DOWN') {
+    const nextStage = s.tableStage === 'START' ? 'END' : 'STEP';
+    set({ tableStage: nextStage, tableRangeFresh: true });
+    return true;
+  }
+  if (keyId === 'KEY_DEL') {
+    set({ [fieldKey]: s.tableRangeFresh ? '' : curVal.slice(0, -1), tableRangeFresh: false } as Partial<CalculatorState>);
+    return true;
+  }
+  if (keyId === 'KEY_EXE') {
+    if (s.tableStage === 'START') set({ tableStart: curVal || '0', tableStage: 'END', tableRangeFresh: true });
+    else if (s.tableStage === 'END') set({ tableEnd: curVal || '5', tableStage: 'STEP', tableRangeFresh: true });
+    else { set({ tableStep: curVal || '1', tableRangeFresh: true }); get().runTableNow(); }
+    return true;
+  }
+  const baseVal = s.tableRangeFresh ? '' : curVal;
+  const nextVal = appendExprBufferKey(baseVal, keyId, s.shiftActive, s.alphaActive);
+  if (nextVal !== null) {
+    set({ [fieldKey]: nextVal, tableRangeFresh: false, shiftActive: false, alphaActive: false } as Partial<CalculatorState>);
+  }
   return true;
 };

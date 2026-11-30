@@ -586,14 +586,15 @@ export function discreteProduct(
   return prod;
 }
 
-export function primeFactorize(n: number): string {
-  const num = Math.round(n);
-  if (!Number.isFinite(num) || num < 2 || num > 1e12) {
-    return String(num);
+function computePrimeFactors(n: number): Array<{ p: number; exp: number }> | null {
+  if (!Number.isFinite(n)) return null;
+  const rounded = Math.round(n);
+  if (Math.abs(n - rounded) > 1e-9 || rounded < 2 || rounded > 1e12) {
+    return null;
   }
-  let rem = num;
+  let rem = rounded;
   const factors: Array<{ p: number; exp: number }> = [];
-  for (let d = 2; d * d <= rem; d++) {
+  for (let d = 2; d * d <= rem; d += d === 2 ? 1 : 2) {
     if (rem % d === 0) {
       let exp = 0;
       while (rem % d === 0) {
@@ -604,5 +605,19 @@ export function primeFactorize(n: number): string {
     }
   }
   if (rem > 1) factors.push({ p: rem, exp: 1 });
+  return factors;
+}
+
+export function primeFactorize(n: number): string {
+  const factors = computePrimeFactors(n);
+  if (!factors) return String(n);
   return factors.map((f) => (f.exp === 1 ? `${f.p}` : `${f.p}^${f.exp}`)).join(' × ');
+}
+
+export function primeFactorizeLatex(n: number): string | null {
+  const factors = computePrimeFactors(n);
+  if (!factors) return null;
+  return factors
+    .map((f) => (f.exp === 1 ? `${f.p}` : `${f.p}^{${f.exp}}`))
+    .join(' \\times ');
 }

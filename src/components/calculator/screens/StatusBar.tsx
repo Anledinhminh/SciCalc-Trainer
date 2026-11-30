@@ -34,15 +34,23 @@ export const StatusBar: React.FC = () => {
           <span className="px-1 leading-tight font-bold lcd-inv">Sci</span>
         )}
         <span className="px-1 leading-tight font-bold border border-[#131d16]/70">
-          {s.dmsDisplay ? 'DMS' : s.preferExact ? 'Math' : 'Line'}
+          {s.ioMode === 'LINE_LINE' || s.ioMode === 'LINE_DEC' ? 'Line' : 'Math'}
         </span>
+        {(s.ioMode === 'MATH_MATH' || s.ioMode === 'LINE_LINE') && (
+          <span className="px-0.5 leading-tight font-bold" title="Exact Output (MathO)">√</span>
+        )}
+        {s.dmsDisplay && <span className="px-1 leading-tight font-bold lcd-inv">DMS</span>}
+        {s.multiStmtDisp && <span className="px-1 leading-tight font-bold lcd-inv">Disp</span>}
         {s.overwriteMode && <span className="px-1 leading-tight font-bold lcd-inv">OVR</span>}
         {s.mode === 'CMPLX' && <span className="px-1 leading-tight font-bold lcd-inv italic">i</span>}
       </div>
 
       <div className="flex items-center gap-1.5 font-bold">
-        {s.expression.length > 22 && (s.mode === 'COMP' || s.mode === 'CMPLX') && (
-          <span className="text-[8px]" title="◄► Scroll">◄►</span>
+        {s.expression.length > 20 && (s.mode === 'COMP' || s.mode === 'CMPLX') && (
+          <span className="text-[8px]" title="◄► Scroll">
+            {s.cursorPos > 0 ? '◄' : ''}
+            {s.cursorPos < s.expression.length ? '►' : ''}
+          </span>
         )}
         {s.history.length > 0 && (s.mode === 'COMP' || s.mode === 'CMPLX') && (
           <span className="text-[8.5px]" title="▲▼ Replay">▲▼</span>

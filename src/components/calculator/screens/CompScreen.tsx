@@ -1,13 +1,23 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useCalculatorStore } from '../../../store/calculatorStore';
 import { useTrainerStore } from '../../../store/trainerStore';
 import type { NumberBase } from '../../../types/calculator';
-import { exprToLatex, formatNumber } from '../../../engine';
+import { exprToLatex, exprToLinearString, formatNumber } from '../../../engine';
 import { KatexMath } from '../../common/KatexMath';
 
 export const CompScreen: React.FC = () => {
   const s = useCalculatorStore();
   const locale = useTrainerStore((t) => t.locale);
+  const exprScrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = exprScrollRef.current;
+    if (!el) return;
+    if (el.scrollWidth > el.clientWidth) {
+      const ratio = s.expression.length > 0 ? s.cursorPos / s.expression.length : 1;
+      el.scrollLeft = Math.max(0, ratio * el.scrollWidth - el.clientWidth * 0.72);
+    }
+  }, [s.expression, s.cursorPos, s.ioMode]);
 
   if (s.mode === 'BASE_N') {
     return (
@@ -76,34 +86,57 @@ export const CompScreen: React.FC = () => {
   }
 
   const isTwoLineSolve = Boolean(s.result?.displayLatex?.includes('\\begin{aligned}'));
+  const isLinearInput = s.ioMode === 'LINE_LINE' || s.ioMode === 'LINE_DEC';
 
   return (
     <>
-      <div className="min-h-[38px] overflow-x-auto py-0.5 text-[15px] flex items-center">
-        <KatexMath
-          latex={exprToLatex(
-            s.expression,
-            s.promptMode === 'NONE' && !s.justEvaluated,
-            s.cursorPos,
-            s.overwriteMode
-          )}
-        />
+      <div ref={exprScrollRef} className="min-h-[38px] overflow-x-auto py-0.5 text-[15px] flex items-center">
+        {isLinearInput ? (
+          <div className="font-mono-tech text-[13.5px] font-bold whitespace-nowrap">
+            {exprToLinearString(s.expression.slice(0, s.cursorPos))}
+            {s.promptMode === 'NONE' && !s.justEvaluated && (
+              <span className="lcd-cursor-blink">{s.overwriteMode ? '█' : '|'}</span>
+            )}
+            {exprToLinearString(s.expression.slice(s.cursorPos))}
+          </div>
+        ) : (
+          <KatexMath
+            latex={exprToLatex(
+              s.expression,
+              s.promptMode === 'NONE' && !s.justEvaluated,
+              s.cursorPos,
+              s.overwriteMode
+            )}
+          />
+        )}
       </div>
 
       {s.promptMode !== 'NONE' && (
-        <div className="my-0.5 px-2 py-0.5 lcd-inv flex items-center justify-between font-mono-tech text-[10.5px] font-bold">
-          <span>
-            {s.promptMode === 'SOLVE_X0'
-              ? locale === 'vi'
-                ? `Giải cho ${s.solveTargetVar} (${s.solveTargetVar}₀):`
-                : `Solve for ${s.solveTargetVar} (${s.solveTargetVar}₀):`
-              : `${s.promptVar} =`}
-          </span>
-          <span className="text-xs">
-            {s.promptInput !== ''
-              ? `${s.promptInput}▌`
-              : `${formatNumber(s.variables[s.promptVar])} [=]`}
-          </span>
+        <div className="my-0.5 px-2 py-0.5 lcd-inv flex flex-col gap-0.5 font-mono-tech text-[10px] font-bold">
+          <div className="flex items-center justify-between gap-1">
+            <span>
+              {s.promptMode === 'SOLVE_X0'
+                ? locale === 'vi'
+                  ? `★ Giải ${s.solveTargetVar} (${s.solveTargetVar}₀):`
+                  : `★ Solve ${s.solveTargetVar} (${s.solveTargetVar}₀):`
+                : `${s.promptVar} =`}
+            </span>
+            <span className="text-xs">
+              {s.promptInput !== ''
+                ? `${s.promptInput}▌`
+                : `${formatNumber(s.variables[s.promptVar])} [=]`}
+            </span>
+          </div>
+          {s.promptKind === 'SOLVE' && s.promptQueue.length > 1 && (
+            <div className="flex items-center justify-between text-[8px] opacity-85 border-t border-current/25 pt-0.5">
+              <span>
+                ▲▼ {s.promptQueue.map((v) => (v === s.solveTargetVar ? `★${v}` : v)).join(' ')}
+              </span>
+              <span>
+                {locale === 'vi' ? '◄► chọn biến giải' : '◄► pick target'}
+              </span>
+            </div>
+          )}
         </div>
       )}
 

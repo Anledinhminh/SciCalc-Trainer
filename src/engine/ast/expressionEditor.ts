@@ -26,8 +26,8 @@ const ATOMIC_PREFIX_TOKENS = [
   'conj(', 'ReP(', 'ImP(', 'arg(', 'frac(', 'diff(', 'prod(', 'int(',
   'sum(', 'abs(', 'sin(', 'cos(', 'tan(', 'log(', 'ln(', 'fact(',
   'nCr(', 'nPr(', 'Pol(', 'Rec(', 'Rnd(', 'Ran()', '10^(', 'e^(',
-  '^(-1)', '×10^', '*10^', 'Ans', 'pi', '^2', '^3', '^(',
-  '𝐏', '𝐂',
+  '^(-1)', '×10^', '*10^', 'PreAns', 'Ans', 'pi', '^2', '^3', '^(',
+  '▶r∠θ', '▶a+bi', '𝐏', '𝐂',
 ];
 
 export interface SlotGroup {
@@ -230,7 +230,10 @@ export function moveCursorRight(expr: string, cursorPos: number): EditorState {
 /**
  * KEY_UP: Jumps vertically between 2D slots when inside a stacked template:
  * - frac(num, den): den -> num
- * - int/sum/prod(body, lower, upper): lower -> upper
+ * - int/sum/prod(body, lower, upper): lower -> upper, body -> upper (if present)
+ * - logBase(base, val): base -> val
+ * - nthRoot(idx, val): val -> idx
+ * - diff(body, x0): x0 -> body
  * Returns null if no vertical 2D jump applies (caller should trigger Replay History!).
  */
 export function moveCursorUp(expr: string, cursorPos: number): EditorState | null {
@@ -242,11 +245,17 @@ export function moveCursorUp(expr: string, cursorPos: number): EditorState | nul
   if (group.fn === 'frac' && slotIdx === 1) {
     return { expression: expr, cursorPos: group.slots[0].end };
   }
-  if ((group.fn === 'int' || group.fn === 'sum' || group.fn === 'prod') && slotIdx === 1 && group.slots[2]) {
+  if ((group.fn === 'int' || group.fn === 'sum' || group.fn === 'prod') && (slotIdx === 1 || slotIdx === 0) && group.slots[2]) {
     return { expression: expr, cursorPos: group.slots[2].end };
   }
   if (group.fn === 'logBase' && slotIdx === 0 && group.slots[1]) {
     return { expression: expr, cursorPos: group.slots[1].end };
+  }
+  if (group.fn === 'nthRoot' && slotIdx === 1) {
+    return { expression: expr, cursorPos: group.slots[0].end };
+  }
+  if (group.fn === 'diff' && slotIdx === 1) {
+    return { expression: expr, cursorPos: group.slots[0].end };
   }
   return null;
 }
@@ -254,7 +263,11 @@ export function moveCursorUp(expr: string, cursorPos: number): EditorState | nul
 /**
  * KEY_DOWN: Jumps vertically between 2D slots when inside a stacked template:
  * - frac(num, den): num -> den (creating comma if unclosed!)
- * - int/sum/prod(body, lower, upper): upper -> lower
+ * - int/sum/prod(body, lower, upper): upper -> lower, body -> lower (creating comma if unclosed!)
+ * - logBase(base, val): val -> base
+ * - nthRoot(idx, val): idx -> val (creating comma if unclosed!)
+ * - diff(body, x0): body -> x0 (creating comma if unclosed!)
+ * - ^(exp): exit exponent down to baseline
  * Returns null if no vertical 2D jump applies (caller should trigger Replay History!).
  */
 export function moveCursorDown(expr: string, cursorPos: number): EditorState | null {
@@ -267,16 +280,35 @@ export function moveCursorDown(expr: string, cursorPos: number): EditorState | n
     if (group.slots[1]) {
       return { expression: expr, cursorPos: group.slots[1].end };
     }
-    // Unclosed frac(num -> jump into denominator by inserting ','
     const insertAt = group.slots[0].end;
     const nextExpr = expr.slice(0, insertAt) + ',' + expr.slice(insertAt);
     return { expression: nextExpr, cursorPos: insertAt + 1 };
   }
-  if ((group.fn === 'int' || group.fn === 'sum' || group.fn === 'prod') && slotIdx === 2 && group.slots[1]) {
-    return { expression: expr, cursorPos: group.slots[1].end };
+  if ((group.fn === 'int' || group.fn === 'sum' || group.fn === 'prod') && (slotIdx === 2 || slotIdx === 0)) {
+    if (group.slots[1]) {
+      return { expression: expr, cursorPos: group.slots[1].end };
+    }
+    const insertAt = group.slots[0].end;
+    const nextExpr = expr.slice(0, insertAt) + ',' + expr.slice(insertAt);
+    return { expression: nextExpr, cursorPos: insertAt + 1 };
   }
   if (group.fn === 'logBase' && slotIdx === 1 && group.slots[0]) {
     return { expression: expr, cursorPos: group.slots[0].end };
+  }
+  if ((group.fn === 'nthRoot' || group.fn === 'diff') && slotIdx === 0) {
+    if (group.slots[1]) {
+      return { expression: expr, cursorPos: group.slots[1].end };
+    }
+    const insertAt = group.slots[0].end;
+    const nextExpr = expr.slice(0, insertAt) + ',' + expr.slice(insertAt);
+    return { expression: nextExpr, cursorPos: insertAt + 1 };
+  }
+  if (group.fn === '^') {
+    if (group.closed) {
+      return { expression: expr, cursorPos: group.closeParen + 1 };
+    }
+    const nextExpr = `${expr})`;
+    return { expression: nextExpr, cursorPos: nextExpr.length };
   }
   return null;
 }
@@ -326,7 +358,7 @@ export function deleteAtCursor(expr: string, cursorPos: number): EditorState {
     }
   }
 
-  // Check if cursor is right after ',' inside a closed frac(num,) -> unwrap frac frame keeping num!
+  // Check if cursor is right after ',' inside frac(num,den) -> unwrap frac frame keeping num+den!
   const inner = findInnermostGroup(groups, pos);
   if (
     inner &&
@@ -342,6 +374,25 @@ export function deleteAtCursor(expr: string, cursorPos: number): EditorState {
     return { expression: nextExpr, cursorPos: inner.group.openStart + numStr.length };
   }
 
+  // Smart unwrap: if cursor is immediately after '(' of a closed single-arg wrapper (e.g. sqrt(|2+1), abs(|x), sin(|30)),
+  // remove BOTH the opening token and its matching ')' so no orphan ')' remains!
+  if (
+    inner &&
+    inner.group.closed &&
+    inner.group.expectedArgs === 1 &&
+    pos === inner.group.openParen + 1
+  ) {
+    const g = inner.group;
+    let stripStart = g.openStart;
+    if (g.fn === '^') {
+      if (expr.slice(0, g.openStart).endsWith('10')) stripStart = g.openStart - 2;
+      else if (expr.slice(0, g.openStart).endsWith('e')) stripStart = g.openStart - 1;
+    }
+    const body = expr.slice(g.openParen + 1, g.closeParen);
+    const nextExpr = expr.slice(0, stripStart) + body + expr.slice(g.closeParen + 1);
+    return { expression: nextExpr, cursorPos: stripStart };
+  }
+
   const step = prevTokenLength(expr, pos);
   const nextExpr = expr.slice(0, pos - step) + expr.slice(pos);
   return { expression: nextExpr, cursorPos: pos - step };
@@ -349,8 +400,9 @@ export function deleteAtCursor(expr: string, cursorPos: number): EditorState {
 
 /**
  * Authentic 580-class KEY_FRAC behavior:
- * - If cursor is immediately preceded by a number, variable, or balanced (...) term (e.g. typing `2` then `□/□`),
- *   lifts that term into the numerator `frac(2, |)` with cursor in the denominator!
+ * - If cursor is immediately preceded by a multiplicative/exponential/postfix term
+ *   (e.g. `3`, `2X`, `2^2`, `3!`, `(x+1)`, `sqrt(2)^2`, `sin(30)`),
+ *   lifts that entire term into the numerator `frac(term, |)` with cursor in the denominator!
  * - Otherwise inserts `frac(|)` with cursor in the numerator (100% compatible with all 26 JSON problem replays!).
  */
 export function insertFractionSmart(expr: string, cursorPos: number): EditorState {
@@ -358,35 +410,86 @@ export function insertFractionSmart(expr: string, cursorPos: number): EditorStat
   const before = expr.slice(0, pos);
   const after = expr.slice(pos);
 
-  // Match trailing numeric literal, single variable, Ans, pi, or balanced (...) group
-  let liftStart = -1;
-  if (before.endsWith(')')) {
-    let depth = 0;
-    for (let i = before.length - 1; i >= 0; i--) {
-      if (before[i] === ')') depth++;
-      else if (before[i] === '(') {
-        depth--;
-        if (depth === 0) {
-          // Include leading function name if any (e.g. sqrt(2))
-          const fnMatch = before.slice(0, i).match(/([A-Za-z]+)$/);
-          liftStart = fnMatch ? i - fnMatch[1].length : i;
-          break;
+  // Scan backwards over a contiguous factor/power/postfix/implicit-product term
+  let i = before.length;
+  let foundAny = false;
+
+  while (i > 0) {
+    const sub = before.slice(0, i);
+    const lastCh = sub[sub.length - 1];
+
+    // Postfix operators (!, %, ², ³, °, ', ") attach to the preceding atom
+    if (lastCh === '!' || lastCh === '%' || lastCh === '²' || lastCh === '³' || lastCh === '°' || lastCh === "'" || lastCh === '"') {
+      i -= 1;
+      foundAny = true;
+      continue;
+    }
+
+    // Balanced (...) group (with optional leading function name or '^')
+    if (lastCh === ')') {
+      let depth = 0;
+      let matchIdx = -1;
+      for (let j = i - 1; j >= 0; j--) {
+        if (before[j] === ')') depth++;
+        else if (before[j] === '(') {
+          depth--;
+          if (depth === 0) {
+            const fnMatch = before.slice(0, j).match(/([A-Za-z]+)$/);
+            matchIdx = fnMatch ? j - fnMatch[1].length : j;
+            break;
+          }
         }
       }
+      if (matchIdx < 0) break;
+      i = matchIdx;
+      foundAny = true;
+      if (i > 0 && before[i - 1] === '^') {
+        i -= 1;
+      }
+      continue;
     }
-  } else {
-    const atomMatch = before.match(/(Ans|pi|\d+(?:\.\d+)?|[A-FMXYei])$/);
-    if (atomMatch) {
-      liftStart = before.length - atomMatch[0].length;
+
+    // Multi-char identifiers (PreAns, Ans, pi)
+    const longMatch = sub.match(/(PreAns|Ans|pi)$/);
+    if (longMatch) {
+      i -= longMatch[0].length;
+      foundAny = true;
+      if (i > 0 && before[i - 1] === '^') i -= 1;
+      continue;
     }
+
+    // Numeric literal
+    const numMatch = sub.match(/(\d+(?:\.\d+)?)$/);
+    if (numMatch) {
+      i -= numMatch[0].length;
+      foundAny = true;
+      if (i > 0 && before[i - 1] === '^') i -= 1;
+      continue;
+    }
+
+    // Single-letter variable/constant (not part of a function name like sin/cos/log)
+    const varMatch = sub.match(/([A-FMXYxyei])$/);
+    if (varMatch) {
+      const prevCh = i >= 2 ? before[i - 2] : '';
+      // Do not split inside a lowercase multi-letter function word (e.g. 'sin', 'cos', 'exp')
+      if (/[a-z]/.test(varMatch[1]) && /[a-z]/.test(prevCh)) break;
+      i -= 1;
+      foundAny = true;
+      if (i > 0 && before[i - 1] === '^') i -= 1;
+      continue;
+    }
+
+    break;
   }
 
-  if (liftStart >= 0) {
-    const numPart = before.slice(liftStart);
+  // Guard against dangling '^' at the start if nothing preceded it
+  while (i < before.length && before[i] === '^') i++;
+
+  if (foundAny && i < before.length) {
+    const numPart = before.slice(i);
     const wrapped = `frac(${numPart},)`;
-    const nextExpr = before.slice(0, liftStart) + wrapped + after;
-    // Place cursor right after ',' inside denominator
-    return { expression: nextExpr, cursorPos: liftStart + `frac(${numPart},`.length };
+    const nextExpr = before.slice(0, i) + wrapped + after;
+    return { expression: nextExpr, cursorPos: i + `frac(${numPart},`.length };
   }
 
   const nextExpr = before + 'frac(' + after;

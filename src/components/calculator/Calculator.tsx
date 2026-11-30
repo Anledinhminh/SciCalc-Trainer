@@ -23,7 +23,6 @@ const KEYBOARD_MAP: Record<string, KeyId> = {
   '(': 'KEY_LPAREN', ')': 'KEY_RPAREN', '^': 'KEY_POW', '=': 'KEY_EXE', ',': 'KEY_COMMA',
   Enter: 'KEY_EXE', Backspace: 'KEY_DEL', Delete: 'KEY_DEL', Escape: 'KEY_AC',
   ArrowUp: 'KEY_UP', ArrowDown: 'KEY_DOWN', ArrowLeft: 'KEY_LEFT', ArrowRight: 'KEY_RIGHT',
-  Tab: 'KEY_RIGHT',
   x: 'KEY_X', X: 'KEY_X', y: 'KEY_Y', Y: 'KEY_Y',
   a: 'KEY_A', A: 'KEY_A', b: 'KEY_B', B: 'KEY_B', c: 'KEY_C', C: 'KEY_C',
   d: 'KEY_D', D: 'KEY_D', f: 'KEY_F', F: 'KEY_F',
@@ -36,7 +35,6 @@ export const Calculator: React.FC<CalculatorProps> = ({
   externalPressedKeyId = null,
 }) => {
   const pressKey = useCalculatorStore((s) => s.pressKey);
-  const insertSnippet = useCalculatorStore((s) => s.insertSnippet);
   const resetAll = useCalculatorStore((s) => s.resetAll);
   const soundEnabled = useCalculatorStore((s) => s.soundEnabled);
   const toggleSound = useCalculatorStore((s) => s.toggleSound);
@@ -66,22 +64,59 @@ export const Calculator: React.FC<CalculatorProps> = ({
   );
 
   const keyPressRef = useRef(handleKeyPress);
-  const insertSnippetRef = useRef(insertSnippet);
 
   useEffect(() => {
     keyPressRef.current = handleKeyPress;
-    insertSnippetRef.current = insertSnippet;
-  }, [handleKeyPress, insertSnippet]);
+  }, [handleKeyPress]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const targetEl = e.target as HTMLElement | null;
+      const tag = targetEl?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+        // Allow Escape / Enter inside LCD cell inputs to release focus cleanly to calculator keys
+        if (targetEl?.closest('.hw-lcd-glass') && (e.key === 'Escape' || e.key === 'Enter')) {
+          e.preventDefault();
+          targetEl.blur();
+          keyPressRef.current(e.key === 'Escape' ? 'KEY_AC' : 'KEY_EXE');
+        }
+        return;
+      }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-      if (e.key === '!' || e.key === '%') {
+      // Shift+Enter -> SHIFT + = (≈ forced decimal)
+      if (e.key === 'Enter' && e.shiftKey) {
         e.preventDefault();
-        insertSnippetRef.current(e.key);
+        keyPressRef.current('KEY_SHIFT');
+        keyPressRef.current('KEY_EXE');
+        return;
+      }
+      // ! -> SHIFT + ( (preserves Ans! auto-chaining!)
+      if (e.key === '!') {
+        e.preventDefault();
+        keyPressRef.current('KEY_SHIFT');
+        keyPressRef.current('KEY_LPAREN');
+        return;
+      }
+      // % -> SHIFT + Ans (preserves Ans% auto-chaining!)
+      if (e.key === '%') {
+        e.preventDefault();
+        keyPressRef.current('KEY_SHIFT');
+        keyPressRef.current('KEY_ANS');
+        return;
+      }
+      // : -> ALPHA + ∫ (multi-statement separator)
+      if (e.key === ':') {
+        e.preventDefault();
+        keyPressRef.current('KEY_ALPHA');
+        keyPressRef.current('KEY_INT');
+        return;
+      }
+      // m / M -> ALPHA + M+ (variable M)
+      if (e.key === 'm' || e.key === 'M') {
+        e.preventDefault();
+        keyPressRef.current('KEY_ALPHA');
+        keyPressRef.current('KEY_MPLUS');
         return;
       }
 

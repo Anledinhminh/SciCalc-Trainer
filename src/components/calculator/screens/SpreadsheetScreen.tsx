@@ -143,6 +143,8 @@ export const SpreadsheetScreen: React.FC = () => {
                     >
                       {active && s.sheetIsEditing
                         ? `${s.sheetEditBuffer}▌`
+                        : s.sheetShowFormula && s.sheetCells[ref]
+                        ? s.sheetCells[ref]
                         : val !== undefined
                         ? typeof val === 'number'
                           ? formatNumber(val, 5)

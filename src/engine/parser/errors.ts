@@ -1,4 +1,4 @@
-// Clean-room authentic error taxonomy for SC-X1 (580-class / ClassWiz-class)
+// Clean-room authentic error taxonomy for SC-X1 (580-class scientific engine)
 
 export type CalcErrorCode =
   | 'SYNTAX'

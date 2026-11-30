@@ -44,12 +44,12 @@ export const FUNCTION_NAMES = new Set([
 ]);
 
 export const CONSTANT_AND_VAR_NAMES = new Set([
-  'A', 'B', 'C', 'D', 'E', 'F', 'M', 'X', 'Y', 'x', 'y', 'i', 'e', 'pi', 'Ans',
+  'A', 'B', 'C', 'D', 'E', 'F', 'M', 'X', 'Y', 'x', 'y', 'i', 'e', 'pi', 'Ans', 'PreAns',
 ]);
 
 const KNOWN_LONG_IDENTS = [
   ...Array.from(FUNCTION_NAMES),
-  'Ans', 'pi',
+  'PreAns', 'Ans', 'pi',
 ].sort((a, b) => b.length - a.length);
 
 export function tokenizeExpression(raw: string): Token[] {

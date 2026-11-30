@@ -1,4 +1,4 @@
-// Clean-room 10-level ClassWiz / 580-class Precedence Recursive-Descent Parser
+// Clean-room 10-level 580-class Precedence Recursive-Descent Parser
 // Priority sequence (high -> low):
 //   1. Parentheses & function calls with (...)
 //   2. Type A postfix functions (x², x³, x!, %, DMS ° ' ") & tight ×10^x (SCI_EXP)
@@ -320,7 +320,7 @@ export function parseExpression(raw: string): ExprNode {
           trigPow = { kind: 'number', value: '3', pos: s3.pos, end: s3.end };
         } else if (peek().type === 'POW') {
           consume();
-          trigPow = parsePrimary();
+          trigPow = parseUnary();
         }
 
         // Standard function call with parentheses: fn(arg1, arg2, ...)
@@ -475,8 +475,8 @@ export function extractVariables(raw: string): Array<'A' | 'B' | 'C' | 'D' | 'E'
   }
 
   try {
-    // Handle equation LHS = RHS for SOLVE
-    const parts = raw.split('=');
+    // Handle equation LHS = RHS for SOLVE and multi-statement ':' for CALC
+    const parts = raw.split(/[=:]/);
     for (const p of parts) {
       if (p.trim()) {
         walk(parseExpression(p), false);

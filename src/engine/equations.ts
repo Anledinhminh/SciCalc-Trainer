@@ -7,6 +7,7 @@ export interface LinearSystemSolution {
   status: 'unique' | 'infinite' | 'none';
   values?: number[];
   latexLines: string[];
+  decimalLines?: string[];
 }
 
 /**
@@ -56,8 +57,9 @@ export function solveLinearSystem(matrix: number[][], rhs: number[]): LinearSyst
       ? `${varNames[i]} = ${exact} \\approx ${dec}`
       : `${varNames[i]} = ${dec}`;
   });
+  const decimalLines = values.map((v, i) => `${varNames[i]} = ${formatNumberLatex(v)}`);
 
-  return { status: 'unique', values, latexLines };
+  return { status: 'unique', values, latexLines, decimalLines };
 }
 
 export interface ComplexRoot {
@@ -68,7 +70,9 @@ export interface ComplexRoot {
 export interface PolySolution {
   roots: ComplexRoot[];
   latexLines: string[];
+  decimalLines?: string[];
   extrema?: string[];
+  extremaDecimal?: string[];
 }
 
 function evalPolyAndDerivComplex(
@@ -287,6 +291,7 @@ export function solvePolynomial(coeffs: number[]): PolySolution {
     return {
       roots: [{ re: r, im: 0 }],
       latexLines: [`x = ${exact}`],
+      decimalLines: [`x = ${formatNumberLatex(r)}`],
     };
   }
 
@@ -295,13 +300,14 @@ export function solvePolynomial(coeffs: number[]): PolySolution {
     const disc = b * b - 4 * a * d;
     const roots: ComplexRoot[] = [];
     const latexLines: string[] = [];
+    const decimalLines: string[] = [];
 
     if (Math.abs(disc) <= 1e-12) {
-      // Double root: display single authentic "x = ..." (while keeping roots array for INEQ)
       const x0 = cleanZero(-b / (2 * a));
       roots.push({ re: x0, im: 0 });
       const exactRoot = formatExactQuadraticRoot(a, b, d, true) ?? toExactLatex(x0) ?? formatNumberLatex(x0);
       latexLines.push(`x = ${exactRoot}`);
+      decimalLines.push(`x = ${formatNumberLatex(x0)}`);
     } else if (disc > 0) {
       const sd = Math.sqrt(disc);
       const x1 = cleanZero((-b + sd) / (2 * a));
@@ -319,6 +325,7 @@ export function solvePolynomial(coeffs: number[]): PolySolution {
         toExactLatex(rLow) ??
         formatNumberLatex(rLow);
       latexLines.push(`x_1 = ${l1}`, `x_2 = ${l2}`);
+      decimalLines.push(`x_1 = ${formatNumberLatex(rHigh)}`, `x_2 = ${formatNumberLatex(rLow)}`);
     } else {
       const re = cleanZero(-b / (2 * a));
       const im = Math.abs(Math.sqrt(-disc) / (2 * a));
@@ -328,17 +335,27 @@ export function solvePolynomial(coeffs: number[]): PolySolution {
       const l2 =
         formatExactQuadraticComplexRoot(a, b, d, false) ?? formatComplexLatex(re, -im, true);
       latexLines.push(`x_1 = ${l1}`, `x_2 = ${l2}`);
+      decimalLines.push(
+        `x_1 = ${formatComplexLatex(re, im, false)}`,
+        `x_2 = ${formatComplexLatex(re, -im, false)}`
+      );
     }
 
     const xv = cleanZero(-b / (2 * a));
     const yv = cleanZero(a * xv * xv + b * xv + d);
-    const kind = a > 0 ? '\\text{Min}' : '\\text{Max}';
+    const kind = a > 0 ? 'Min' : 'Max';
 
     return {
       roots,
       latexLines,
+      decimalLines,
       extrema: [
-        `${kind}: \\left(${toExactLatex(xv) ?? formatNumberLatex(xv)};\\; ${toExactLatex(yv) ?? formatNumberLatex(yv)}\\right)`,
+        `\\text{${kind} of } x = ${toExactLatex(xv) ?? formatNumberLatex(xv)}`,
+        `\\text{${kind} of } y = ${toExactLatex(yv) ?? formatNumberLatex(yv)}`,
+      ],
+      extremaDecimal: [
+        `\\text{${kind} of } x = ${formatNumberLatex(xv)}`,
+        `\\text{${kind} of } y = ${formatNumberLatex(yv)}`,
       ],
     };
   }
@@ -366,6 +383,7 @@ export function solvePolynomial(coeffs: number[]): PolySolution {
   }
 
   const extrema: string[] = [];
+  const extremaDecimal: string[] = [];
   if (deg === 3) {
     const [a, b, d, e] = c;
     const disc = 4 * b * b - 12 * a * d;
@@ -377,9 +395,19 @@ export function solvePolynomial(coeffs: number[]): PolySolution {
       const y1 = evalC(ex1);
       const y2 = evalC(ex2);
       const is1Max = 6 * a * ex1 + 2 * b < 0;
+      const k1 = is1Max ? 'Local Max' : 'Local Min';
+      const k2 = is1Max ? 'Local Min' : 'Local Max';
       extrema.push(
-        `\\text{${is1Max ? 'Local Max' : 'Local Min'}}: (${toExactLatex(ex1) ?? formatNumberLatex(ex1)};\\; ${toExactLatex(y1) ?? formatNumberLatex(y1)})`,
-        `\\text{${is1Max ? 'Local Min' : 'Local Max'}}: (${toExactLatex(ex2) ?? formatNumberLatex(ex2)};\\; ${toExactLatex(y2) ?? formatNumberLatex(y2)})`
+        `\\text{${k1} of } x = ${toExactLatex(ex1) ?? formatNumberLatex(ex1)}`,
+        `\\text{${k1} of } y = ${toExactLatex(y1) ?? formatNumberLatex(y1)}`,
+        `\\text{${k2} of } x = ${toExactLatex(ex2) ?? formatNumberLatex(ex2)}`,
+        `\\text{${k2} of } y = ${toExactLatex(y2) ?? formatNumberLatex(y2)}`
+      );
+      extremaDecimal.push(
+        `\\text{${k1} of } x = ${formatNumberLatex(ex1)}`,
+        `\\text{${k1} of } y = ${formatNumberLatex(y1)}`,
+        `\\text{${k2} of } x = ${formatNumberLatex(ex2)}`,
+        `\\text{${k2} of } y = ${formatNumberLatex(y2)}`
       );
     }
   }
@@ -388,11 +416,17 @@ export function solvePolynomial(coeffs: number[]): PolySolution {
     displayRoots.length === 1
       ? [`x = ${formatComplexLatex(displayRoots[0].re, displayRoots[0].im, true)}`]
       : displayRoots.map((r, i) => `x_${i + 1} = ${formatComplexLatex(r.re, r.im, true)}`);
+  const decimalLines =
+    displayRoots.length === 1
+      ? [`x = ${formatComplexLatex(displayRoots[0].re, displayRoots[0].im, false)}`]
+      : displayRoots.map((r, i) => `x_${i + 1} = ${formatComplexLatex(r.re, r.im, false)}`);
 
   return {
     roots,
     latexLines,
+    decimalLines,
     extrema: extrema.length > 0 ? extrema : undefined,
+    extremaDecimal: extremaDecimal.length > 0 ? extremaDecimal : undefined,
   };
 }
 

@@ -4,6 +4,7 @@ import {
   DEFAULT_NUMBER_FORMAT,
   DEFAULT_VARIABLES,
   evaluateComp,
+  evaluateComplex,
   formatEng,
   formatNumber,
   formatNumberLatex,
@@ -11,6 +12,7 @@ import {
   snapCursorToBoundary,
   toExactLatex,
   toMixedFractionLatex,
+  toRepeatingDecimalLatex,
 } from '../../engine';
 import { MENU_MODE_ORDER, type KeyHandler, type ResultDisplayMode } from './types';
 import { formatDmsLatex, nextDmsSymbol } from './helpers';
@@ -134,7 +136,7 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
     return true;
   }
   if (s.shiftActive && keyId === 'KEY_9') {
-    set({ clrOpen: !s.clrOpen, menuOpen: false, setupOpen: false, optnOpen: false, rclOpen: false, shiftActive: false });
+    set({ clrOpen: !s.clrOpen, clrPendingChoice: 0, menuOpen: false, setupOpen: false, optnOpen: false, rclOpen: false, shiftActive: false });
     return true;
   }
   if (s.shiftActive && keyId === 'KEY_STO') {
@@ -180,28 +182,49 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
     return true;
   }
 
-  // Handle SHIFT + 9 (CLR / Reset menu)
+  // Handle SHIFT + 9 (CLR / Reset menu with authentic [=]:Yes / [AC]:Cancel confirmation!)
   if (s.clrOpen) {
-    if (keyId === 'KEY_1') {
-      set({
-        angleUnit: 'RAD',
-        preferExact: true,
-        numberFormat: { ...DEFAULT_NUMBER_FORMAT },
-        fractionMode: 'd/c',
-        statFreqEnabled: true,
-        dmsDisplay: false,
-        mixedFracDisplay: false,
-        clrOpen: false,
-        statusMessage: 'Setup Initialized',
-      });
-    } else if (keyId === 'KEY_2') {
-      set({ variables: { ...DEFAULT_VARIABLES }, complexVariables: {}, clrOpen: false, statusMessage: 'Memory Cleared' });
-    } else if (keyId === 'KEY_3') {
-      s.resetAll();
-      set({ statusMessage: 'Initialized All' });
-    } else if (keyId === 'KEY_AC') {
-      set({ clrOpen: false });
+    if (s.clrPendingChoice !== 0) {
+      if (keyId === 'KEY_EXE') {
+        if (s.clrPendingChoice === 1) {
+          set({
+            angleUnit: 'RAD',
+            ioMode: 'MATH_MATH',
+            preferExact: true,
+            numberFormat: { ...DEFAULT_NUMBER_FORMAT },
+            fractionMode: 'd/c',
+            statFreqEnabled: true,
+            tableDualMode: true,
+            sheetAutoCalc: true,
+            sheetShowFormula: false,
+            dmsDisplay: false,
+            mixedFracDisplay: false,
+            clrOpen: false,
+            clrPendingChoice: 0,
+            statusMessage: 'Setup Initialized',
+          });
+        } else if (s.clrPendingChoice === 2) {
+          set({
+            variables: { ...DEFAULT_VARIABLES },
+            complexVariables: {},
+            clrOpen: false,
+            clrPendingChoice: 0,
+            statusMessage: 'Memory Cleared',
+          });
+        } else {
+          s.resetAll();
+          set({ statusMessage: 'Initialized All' });
+        }
+      } else if (keyId === 'KEY_AC') {
+        set({ clrPendingChoice: 0 });
+      }
+      return true;
     }
+
+    if (keyId === 'KEY_1') set({ clrPendingChoice: 1 });
+    else if (keyId === 'KEY_2') set({ clrPendingChoice: 2 });
+    else if (keyId === 'KEY_3') set({ clrPendingChoice: 3 });
+    else if (keyId === 'KEY_AC') set({ clrOpen: false, clrPendingChoice: 0 });
     return true;
   }
 
@@ -218,11 +241,25 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
     };
     const reg = regMap[keyId];
     if (reg) {
+      // If actively editing a non-empty expression, insert variable token directly at cursor!
+      if ((s.mode === 'COMP' || s.mode === 'CMPLX') && !s.justEvaluated && s.expression.trim() !== '') {
+        const ed = insertAtCursor(s.expression, s.cursorPos, reg, s.overwriteMode);
+        set({
+          rclOpen: false,
+          expression: ed.expression,
+          cursorPos: ed.cursorPos,
+          statusMessage: `RCL ${reg}`,
+        });
+        return true;
+      }
+
       const cv = s.mode === 'CMPLX' ? s.complexVariables[reg] : undefined;
       if (cv && Math.abs(cv.im) > 1e-12) {
         const dec = `${formatNumber(cv.re)} ${cv.im < 0 ? '-' : '+'} ${formatNumber(Math.abs(cv.im))}i`;
         set({
           rclOpen: false,
+          variables: { ...s.variables, PreAns: s.variables.Ans, Ans: cv.re },
+          complexVariables: { ...s.complexVariables, Ans: cv },
           result: {
             raw: dec,
             decimal: dec,
@@ -230,18 +267,21 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
             isComplex: true,
             complexValue: cv,
           },
+          justEvaluated: true,
           statusMessage: `RCL ${reg}`,
         });
       } else {
         const v = s.variables[reg];
         set({
           rclOpen: false,
+          variables: { ...s.variables, PreAns: s.variables.Ans, Ans: v },
           result: {
             raw: v,
             decimal: formatNumber(v, 10, s.numberFormat),
             exactLatex: toExactLatex(v) ?? undefined,
             displayLatex: `${reg} = ${toExactLatex(v) ?? formatNumberLatex(v, 10, s.numberFormat)}`,
           },
+          justEvaluated: true,
           statusMessage: `RCL ${reg}`,
         });
       }
@@ -253,6 +293,13 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
   if (s.setupOpen) {
     if (keyId === 'KEY_AC' || keyId === 'KEY_MODE') {
       set({ setupOpen: false, setupSub: 'NONE' });
+      return true;
+    }
+    if (s.setupSub === 'IO_MODE') {
+      if (keyId === 'KEY_1') set({ ioMode: 'MATH_MATH', preferExact: true, setupSub: 'NONE', setupOpen: false, statusMessage: 'MathI/MathO' });
+      else if (keyId === 'KEY_2') set({ ioMode: 'MATH_DEC', preferExact: false, setupSub: 'NONE', setupOpen: false, statusMessage: 'MathI/DecimalO' });
+      else if (keyId === 'KEY_3') set({ ioMode: 'LINE_LINE', preferExact: true, setupSub: 'NONE', setupOpen: false, statusMessage: 'LineI/LineO' });
+      else if (keyId === 'KEY_4') set({ ioMode: 'LINE_DEC', preferExact: false, setupSub: 'NONE', setupOpen: false, statusMessage: 'LineI/DecimalO' });
       return true;
     }
     if (s.setupSub !== 'NONE') {
@@ -285,7 +332,7 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
       if (keyId === 'KEY_1') set({ angleUnit: 'DEG', setupOpen: false });
       else if (keyId === 'KEY_2') set({ angleUnit: 'RAD', setupOpen: false });
       else if (keyId === 'KEY_3') set({ angleUnit: 'GRAD', setupOpen: false });
-      else if (keyId === 'KEY_4') set({ preferExact: !s.preferExact, setupOpen: false });
+      else if (keyId === 'KEY_4') set({ setupSub: 'IO_MODE' });
       else if (keyId === 'KEY_5') set({ setupPage: 1 });
       return true;
     }
@@ -300,9 +347,12 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
     // Page 2
     if (keyId === 'KEY_1') set({ statFreqEnabled: !s.statFreqEnabled, setupOpen: false });
     else if (keyId === 'KEY_2') set({ complexPolarDisplay: !s.complexPolarDisplay, setupOpen: false });
-    else if (keyId === 'KEY_3') set({ numberFormat: { ...s.numberFormat, decimalMark: s.numberFormat.decimalMark === 'COMMA' ? 'DOT' : 'COMMA' }, setupOpen: false });
-    else if (keyId === 'KEY_4') set({ numberFormat: { ...s.numberFormat, digitSeparator: !s.numberFormat.digitSeparator }, setupOpen: false });
-    else if (keyId === 'KEY_5') set({ soundEnabled: !s.soundEnabled, setupOpen: false });
+    else if (keyId === 'KEY_3') set({ tableDualMode: !s.tableDualMode, setupOpen: false, statusMessage: !s.tableDualMode ? 'Table: f(x),g(x)' : 'Table: f(x)' });
+    else if (keyId === 'KEY_4') set({ sheetAutoCalc: !s.sheetAutoCalc, setupOpen: false, statusMessage: !s.sheetAutoCalc ? 'AutoCalc ON' : 'AutoCalc OFF' });
+    else if (keyId === 'KEY_5') set({ sheetShowFormula: !s.sheetShowFormula, setupOpen: false, statusMessage: !s.sheetShowFormula ? 'Show Formula' : 'Show Value' });
+    else if (keyId === 'KEY_6') set({ numberFormat: { ...s.numberFormat, decimalMark: s.numberFormat.decimalMark === 'COMMA' ? 'DOT' : 'COMMA' }, setupOpen: false });
+    else if (keyId === 'KEY_7') set({ numberFormat: { ...s.numberFormat, digitSeparator: !s.numberFormat.digitSeparator }, setupOpen: false });
+    else if (keyId === 'KEY_8') set({ soundEnabled: !s.soundEnabled, setupOpen: false });
     return true;
   }
 
@@ -321,6 +371,7 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
   // CONTEXT-SENSITIVE OPTN KEY HANDLING
   if (keyId === 'KEY_OPTN') {
     const isContextMode =
+      s.mode === 'COMP' ||
       s.mode === 'MATRIX' ||
       s.mode === 'VECTOR' ||
       s.mode === 'CMPLX' ||
@@ -332,6 +383,7 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
       optnOpen: !s.optnOpen,
       optnTab: isContextMode ? 'mode' : s.optnTab === 'mode' ? 'const' : s.optnTab,
       optnPage: 0,
+      optnSub: 'NONE',
       menuOpen: false,
       setupOpen: false,
       clrOpen: false,
@@ -344,7 +396,8 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
   if (
     s.optnOpen &&
     s.optnTab === 'mode' &&
-    (s.mode === 'MATRIX' ||
+    (s.mode === 'COMP' ||
+      s.mode === 'MATRIX' ||
       s.mode === 'VECTOR' ||
       s.mode === 'CMPLX' ||
       s.mode === 'STAT' ||
@@ -353,11 +406,45 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
       s.mode === 'SPREADSHEET')
   ) {
     if (keyId === 'KEY_AC') {
-      set({ optnOpen: false });
+      if (s.optnSub !== 'NONE') set({ optnSub: 'NONE' });
+      else set({ optnOpen: false });
       return true;
     }
     if (keyId === 'KEY_DOWN' || keyId === 'KEY_UP') {
       set({ optnPage: s.optnPage === 0 ? 1 : 0 });
+      return true;
+    }
+
+    if (s.mode === 'COMP') {
+      if (s.optnSub === 'HYP') {
+        const hMap: Partial<Record<KeyId, string>> = {
+          KEY_1: 'sinh(', KEY_2: 'cosh(', KEY_3: 'tanh(',
+          KEY_4: 'asinh(', KEY_5: 'acosh(', KEY_6: 'atanh(',
+        };
+        if (hMap[keyId]) { set({ optnSub: 'NONE' }); s.insertSnippet(hMap[keyId]!); }
+        return true;
+      }
+      if (s.optnSub === 'ANGLE') {
+        if (keyId === 'KEY_1') { set({ optnSub: 'NONE' }); s.insertSnippet('°'); return true; }
+        if (keyId === 'KEY_2') { set({ angleUnit: 'RAD', optnSub: 'NONE', optnOpen: false }); return true; }
+        if (keyId === 'KEY_3') { set({ angleUnit: 'GRAD', optnSub: 'NONE', optnOpen: false }); return true; }
+        if (keyId === 'KEY_4') { set({ angleUnit: 'DEG', optnSub: 'NONE', optnOpen: false }); return true; }
+        return true;
+      }
+      if (s.optnSub === 'FUNC') {
+        const fMap: Partial<Record<KeyId, string>> = {
+          KEY_1: 'nthRoot(', KEY_2: 'PreAns', KEY_3: 'gcd(',
+          KEY_4: 'lcm(', KEY_5: 'prod(', KEY_6: 'RanInt(',
+        };
+        if (fMap[keyId]) { set({ optnSub: 'NONE' }); s.insertSnippet(fMap[keyId]!); }
+        return true;
+      }
+      if (keyId === 'KEY_1') { set({ optnSub: 'HYP' }); return true; }
+      if (keyId === 'KEY_2') { set({ optnSub: 'ANGLE' }); return true; }
+      if (keyId === 'KEY_3') { set({ optnSub: 'FUNC' }); return true; }
+      if (keyId === 'KEY_4') { set({ optnTab: 'const' }); return true; }
+      if (keyId === 'KEY_5') { set({ optnTab: 'units' }); return true; }
+      if (keyId === 'KEY_6') { set({ optnTab: 'hist' }); return true; }
       return true;
     }
 
@@ -404,6 +491,11 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
       if (keyId === 'KEY_3') { s.insertSnippet('ReP('); return true; }
       if (keyId === 'KEY_4') { s.insertSnippet('ImP('); return true; }
       if (keyId === 'KEY_5') {
+        // Authentic 580: while typing an expression, append inline postfix `▶r∠θ`; after `=`, convert displayed result!
+        if (!s.justEvaluated && s.expression.trim() !== '') {
+          s.insertSnippet('▶r∠θ');
+          return true;
+        }
         if (s.result?.complexPolar) {
           set({ complexPolarDisplay: true, result: { ...s.result, displayLatex: s.result.complexPolar }, optnOpen: false });
         } else {
@@ -412,6 +504,10 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
         return true;
       }
       if (keyId === 'KEY_6') {
+        if (!s.justEvaluated && s.expression.trim() !== '') {
+          s.insertSnippet('▶a+bi');
+          return true;
+        }
         if (s.result?.exactLatex) {
           set({ complexPolarDisplay: false, result: { ...s.result, displayLatex: s.result.exactLatex }, optnOpen: false });
         } else {
@@ -423,12 +519,39 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
     }
 
     if (s.mode === 'STAT') {
-      if (keyId === 'KEY_1') { set({ statStage: 'SELECT', optnOpen: false }); return true; }
-      if (keyId === 'KEY_2') { s.computeStatNow(); return true; }
-      if (keyId === 'KEY_3') { set({ statStage: 'DATA', optnOpen: false }); return true; }
-      if (keyId === 'KEY_4') {
-        set({ statFreqEnabled: !s.statFreqEnabled, optnOpen: false, statusMessage: `Freq ${!s.statFreqEnabled ? 'ON' : 'OFF'}` });
-        return true;
+      if (s.optnPage === 0) {
+        if (keyId === 'KEY_1') { set({ statStage: 'SELECT', optnOpen: false }); return true; }
+        if (keyId === 'KEY_2') { s.computeStatNow(); return true; }
+        if (keyId === 'KEY_3') { set({ statStage: 'DATA', optnOpen: false }); return true; }
+        if (keyId === 'KEY_4') {
+          set({ statFreqEnabled: !s.statFreqEnabled, optnOpen: false, statusMessage: `Freq ${!s.statFreqEnabled ? 'ON' : 'OFF'}` });
+          return true;
+        }
+        if (keyId === 'KEY_5') { set({ statStage: 'CALC', optnOpen: false }); return true; }
+      } else {
+        // Page 2: STAT Variables & Regression predictors (inserts directly into STAT Calc!)
+        const statVarMap: Partial<Record<KeyId, string>> = {
+          KEY_1: 'x̄',
+          KEY_2: 'σx',
+          KEY_3: 'sx',
+          KEY_4: 'n',
+          KEY_5: 'ŷ(',
+          KEY_6: 'x̂(',
+          KEY_7: 'regA',
+          KEY_8: 'regB',
+          KEY_9: 'regR',
+        };
+        const chosen = statVarMap[keyId];
+        if (chosen) {
+          const base = s.statCalcJustEvaluated ? '' : s.statCalcExpr;
+          set({
+            statStage: 'CALC',
+            statCalcExpr: base + chosen,
+            statCalcJustEvaluated: false,
+            optnOpen: false,
+          });
+          return true;
+        }
       }
       return true;
     }
@@ -477,15 +600,38 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
     }
 
     if (s.mode === 'SPREADSHEET') {
-      if (keyId === 'KEY_1') { set({ sheetFillModal: 'FORMULA', sheetFillActiveField: 'EXPR', optnOpen: false }); return true; }
-      if (keyId === 'KEY_2') { set({ sheetFillModal: 'VALUE', sheetFillActiveField: 'EXPR', optnOpen: false }); return true; }
-      if (keyId === 'KEY_3') {
-        set({ sheetCells: {}, sheetEvaluated: {}, sheetEditBuffer: '', sheetIsEditing: false, optnOpen: false, statusMessage: 'Sheet Cleared' });
-        return true;
+      if (s.optnPage === 0) {
+        if (keyId === 'KEY_1') { set({ sheetFillModal: 'FORMULA', sheetFillActiveField: 'EXPR', optnOpen: false }); return true; }
+        if (keyId === 'KEY_2') { set({ sheetFillModal: 'VALUE', sheetFillActiveField: 'EXPR', optnOpen: false }); return true; }
+        if (keyId === 'KEY_3') {
+          set({ sheetCells: {}, sheetEvaluated: {}, sheetEditBuffer: '', sheetIsEditing: false, optnOpen: false, statusMessage: 'Sheet Cleared' });
+          return true;
+        }
+        if (keyId === 'KEY_4') { s.insertSheetToken('$'); return true; }
+        if (keyId === 'KEY_5') { s.insertSheetToken(':'); return true; }
+        if (keyId === 'KEY_6') { s.insertSheetToken('SUM('); return true; }
+      } else {
+        if (keyId === 'KEY_1') { s.insertSheetToken('MEAN('); return true; }
+        if (keyId === 'KEY_2') { s.insertSheetToken('MIN('); return true; }
+        if (keyId === 'KEY_3') { s.insertSheetToken('MAX('); return true; }
+        if (keyId === 'KEY_4') {
+          set({
+            sheetEditBuffer: s.sheetCells[s.sheetSelectedCell] ?? '',
+            sheetIsEditing: true,
+            optnOpen: false,
+          });
+          return true;
+        }
+        if (keyId === 'KEY_5') { s.recalculateSheetNow(); return true; }
+        if (keyId === 'KEY_6') {
+          set({
+            sheetShowFormula: !s.sheetShowFormula,
+            optnOpen: false,
+            statusMessage: !s.sheetShowFormula ? 'Show Formula' : 'Show Value',
+          });
+          return true;
+        }
       }
-      if (keyId === 'KEY_4') { s.insertSheetToken('$'); return true; }
-      if (keyId === 'KEY_5') { s.insertSheetToken(':'); return true; }
-      if (keyId === 'KEY_6') { s.insertSheetToken('SUM('); return true; }
       return true;
     }
   }
@@ -556,6 +702,36 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
       return true;
     }
 
+    // S⇔D across specialized modes (EQN, MATRIX, VECTOR, RATIO, STAT CALC)
+    if (s.mode === 'EQN' && s.eqnStage === 'RESULT') {
+      set({ eqnDecimalMode: !s.eqnDecimalMode });
+      return true;
+    }
+    if (s.mode === 'MATRIX' && s.matrixStage === 'CALC' && s.matrixResultDecimalLatex) {
+      set({ matrixDecimalMode: !s.matrixDecimalMode });
+      return true;
+    }
+    if (s.mode === 'VECTOR' && s.vectorStage === 'CALC' && s.vectorResultDecimalLatex) {
+      set({ vectorDecimalMode: !s.vectorDecimalMode });
+      return true;
+    }
+    if (s.mode === 'RATIO' && s.ratioStage === 'RESULT' && s.ratioResultDecimalLatex) {
+      set({ ratioDecimalMode: !s.ratioDecimalMode });
+      return true;
+    }
+    if (s.mode === 'STAT' && s.statStage === 'CALC' && s.statCalcResult && typeof s.statCalcResult.raw === 'number' && !s.statCalcResult.error) {
+      const toDec = s.statCalcResult.displayLatex === s.statCalcResult.exactLatex;
+      set({
+        statCalcResult: {
+          ...s.statCalcResult,
+          displayLatex: toDec
+            ? formatNumberLatex(s.statCalcResult.raw, 10, s.numberFormat)
+            : s.statCalcResult.exactLatex ?? formatNumberLatex(s.statCalcResult.raw, 10, s.numberFormat),
+        },
+      });
+      return true;
+    }
+
     if (s.result && !s.result.error) {
       if (s.result.isComplex) {
         const nextToDec = s.resultDisplayMode !== 'DECIMAL';
@@ -571,6 +747,7 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
       }
       if (typeof s.result.raw === 'number') {
         const mixed = toMixedFractionLatex(s.result.raw);
+        const repeating = toRepeatingDecimalLatex(s.result.raw, s.numberFormat);
         let nextMode: ResultDisplayMode;
         let displayLatex: string;
 
@@ -578,11 +755,22 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
           if (s.fractionMode === 'ab/c' && mixed) {
             nextMode = 'MIXED';
             displayLatex = mixed;
+          } else if (repeating) {
+            nextMode = 'REPEATING';
+            displayLatex = repeating;
           } else {
             nextMode = 'DECIMAL';
             displayLatex = formatNumberLatex(s.result.raw, 10, s.numberFormat);
           }
         } else if (s.resultDisplayMode === 'MIXED') {
+          if (repeating) {
+            nextMode = 'REPEATING';
+            displayLatex = repeating;
+          } else {
+            nextMode = 'DECIMAL';
+            displayLatex = formatNumberLatex(s.result.raw, 10, s.numberFormat);
+          }
+        } else if (s.resultDisplayMode === 'REPEATING') {
           nextMode = 'DECIMAL';
           displayLatex = formatNumberLatex(s.result.raw, 10, s.numberFormat);
         } else {
@@ -630,6 +818,47 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
     };
     const reg = regMap[keyId];
     if (reg) {
+      // Authentic 580 behavior: if an unsaved expression is typed (e.g. `5 STO A`), evaluate it first!
+      if (!s.justEvaluated && s.expression.trim() && (s.mode === 'COMP' || s.mode === 'CMPLX')) {
+        const evalRes =
+          s.mode === 'CMPLX'
+            ? evaluateComplex(s.expression, s.variables, s.angleUnit, s.preferExact, s.complexVariables, s.numberFormat)
+            : evaluateComp(s.expression, s.variables, s.angleUnit, s.preferExact, s.numberFormat, s.fractionMode === 'ab/c');
+        if (evalRes.error) {
+          set({
+            result: evalRes,
+            errorScreen: { message: evalRes.error, gotoPos: evalRes.errorPos },
+            stoPending: false,
+          });
+          return true;
+        }
+        if (s.mode === 'CMPLX' && evalRes.complexValue) {
+          const cv = evalRes.complexValue;
+          set({
+            variables: { ...s.variables, [reg]: cv.re, Ans: cv.re },
+            complexVariables: { ...s.complexVariables, [reg]: cv, Ans: cv },
+            result: evalRes,
+            justEvaluated: true,
+            stoPending: false,
+            statusMessage: `→ ${reg}`,
+          });
+          return true;
+        }
+        const valToStore = typeof evalRes.raw === 'number' && Number.isFinite(evalRes.raw) ? evalRes.raw : s.variables.Ans;
+        const nextComplex = { ...s.complexVariables };
+        delete nextComplex[reg];
+        set({
+          variables: { ...s.variables, [reg]: valToStore, PreAns: s.variables.Ans, Ans: valToStore },
+          complexVariables: nextComplex,
+          result: evalRes,
+          resultDisplayMode: s.preferExact ? 'EXACT' : 'DECIMAL',
+          justEvaluated: true,
+          stoPending: false,
+          statusMessage: `→ ${reg}`,
+        });
+        return true;
+      }
+
       if (s.mode === 'CMPLX' && s.result?.complexValue && !s.result.error) {
         const cv = s.result.complexValue;
         set({

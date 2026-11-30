@@ -48,6 +48,7 @@ export const DEFAULT_VARIABLES: VariableScope = {
   X: 0,
   Y: 0,
   Ans: 0,
+  PreAns: 0,
 };
 
 function toRadians(val: number, unit: AngleUnit): number {
@@ -88,7 +89,8 @@ function evalAstDecimal(
   node: ExprNode,
   variables: VariableScope,
   angleUnit: AngleUnit,
-  enforce100Limit = true
+  enforce100Limit = true,
+  numFormat?: NumberFormatConfig
 ): DVal {
   switch (node.kind) {
     case 'number':
@@ -114,6 +116,7 @@ function evalAstDecimal(
         case 'F':
         case 'M':
         case 'Ans':
+        case 'PreAns':
           return toD(variables[node.name]);
         default:
           throw new CalcError('SYNTAX', 'Syntax ERROR', node.pos, node.end - node.pos);
@@ -344,9 +347,18 @@ function evalAstDecimal(
         case 'lcm':
           requireArity(name, args, 2, 2, node.pos);
           return lcmD(ev(0), ev(1));
-        case 'Rnd':
+        case 'Rnd': {
           requireArity(name, args, 1, 1, node.pos);
-          return ev(0).toSignificantDigits(10);
+          const v = evalAstDecimal(args[0], variables, angleUnit, enforce100Limit, numFormat);
+          if (numFormat?.mode === 'FIX') {
+            return v.toDecimalPlaces(Math.max(0, Math.min(9, numFormat.digits)));
+          }
+          if (numFormat?.mode === 'SCI') {
+            const sig = numFormat.digits === 0 ? 10 : Math.max(1, Math.min(10, numFormat.digits));
+            return v.toSignificantDigits(sig);
+          }
+          return v.toSignificantDigits(10);
+        }
         case 'Ran':
           requireArity(name, args, 0, 0, node.pos);
           return toD(Math.floor(Math.random() * 1000) / 1000);
@@ -432,7 +444,7 @@ export function evaluateComp(
     }
 
     const ast = parseExpression(rawExpr);
-    const val = finalizeDecimalToNumber(evalAstDecimal(ast, variables, angleUnit));
+    const val = finalizeDecimalToNumber(evalAstDecimal(ast, variables, angleUnit, true, numFormat));
     const decimal = formatNumber(val, 10, numFormat);
     const symbolicExact = tryEvaluateAstExact(ast, variables, angleUnit);
     const exactLatex = symbolicExact ?? toExactLatex(val) ?? undefined;

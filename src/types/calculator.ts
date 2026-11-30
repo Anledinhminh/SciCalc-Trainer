@@ -28,6 +28,8 @@ export interface NumberFormatConfig {
 
 export type FractionDisplayMode = 'd/c' | 'ab/c';
 
+export type InputOutputMode = 'MATH_MATH' | 'MATH_DEC' | 'LINE_LINE' | 'LINE_DEC';
+
 export type DistTail = 'LEFT' | 'CENTER' | 'RIGHT';
 
 export interface ComplexValue {
@@ -35,7 +37,7 @@ export interface ComplexValue {
   im: number;
 }
 
-export type VariableName = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'M' | 'X' | 'Y' | 'Ans';
+export type VariableName = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'M' | 'X' | 'Y' | 'Ans' | 'PreAns';
 
 export type MatrixName = 'MatA' | 'MatB' | 'MatC' | 'MatD';
 export type VectorName = 'VctA' | 'VctB' | 'VctC' | 'VctD';
@@ -48,6 +50,7 @@ export interface CalcResult {
   isComplex?: boolean;
   complexValue?: ComplexValue;
   complexPolar?: string;
+  forcedComplexFormat?: 'POLAR' | 'RECT';
   extraVars?: Partial<Record<VariableName, number>>;
   error?: string;
   errorPos?: number;
@@ -148,5 +151,10 @@ export interface HistoryEntry {
   inputLatex: string;
   outputLatex: string;
   decimal: string;
+  raw?: number | string;
+  exactLatex?: string;
+  isComplex?: boolean;
+  complexValue?: ComplexValue;
+  complexPolar?: string;
   timestamp: number;
 }

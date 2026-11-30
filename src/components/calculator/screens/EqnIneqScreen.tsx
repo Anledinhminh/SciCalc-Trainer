@@ -26,6 +26,10 @@ function localizeEqnLatex(latex: string, locale: 'vi' | 'en'): string {
     .replace('\\text{No Solution}', '\\text{Vô nghiệm}')
     .replace('\\text{Infinite Solutions}', '\\text{Vô số nghiệm}')
     .replace('\\text{Invalid Equation}', '\\text{PT không hợp lệ}')
+    .replace('\\text{Local Max of }', '\\text{CĐ: }')
+    .replace('\\text{Local Min of }', '\\text{CT: }')
+    .replace('\\text{Max of }', '\\text{Max: }')
+    .replace('\\text{Min of }', '\\text{Min: }')
     .replace('\\text{Local Max}', '\\text{Cực đại}')
     .replace('\\text{Local Min}', '\\text{Cực tiểu}');
 }
@@ -36,7 +40,9 @@ export const EqnIneqScreen: React.FC = () => {
   const dict = locale === 'vi' ? vi : en;
 
   if (s.mode === 'EQN') {
-    const allEqnLines = [...s.eqnResults, ...s.eqnExtrema];
+    const baseLines = s.eqnDecimalMode && s.eqnDecimalResults.length > 0 ? s.eqnDecimalResults : s.eqnResults;
+    const extLines = s.eqnDecimalMode && s.eqnExtremaDecimal.length > 0 ? s.eqnExtremaDecimal : s.eqnExtrema;
+    const allEqnLines = [...baseLines, ...extLines];
     const currentEqnLine = allEqnLines[s.eqnResultIdx] ?? allEqnLines[0] ?? '';
 
     return (

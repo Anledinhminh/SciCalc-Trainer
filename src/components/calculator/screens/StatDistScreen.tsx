@@ -5,6 +5,7 @@ import { vi } from '../../../i18n/vi';
 import { en } from '../../../i18n/en';
 import type { DistType, StatSubMode } from '../../../types/calculator';
 import { formatNumber } from '../../../engine';
+import { KatexMath } from '../../common/KatexMath';
 
 const DIST_LABELS: Record<DistType, string> = {
   NORMAL_PD: 'Normal PD',
@@ -251,6 +252,39 @@ export const StatDistScreen: React.FC = () => {
           </div>
         )}
 
+        {s.statStage === 'CALC' && (
+          <div className="flex-1 flex flex-col justify-between min-h-0">
+            <div className="flex items-center justify-between text-[8.5px] font-bold border-b border-[#131d16]/30 pb-0.5 shrink-0">
+              <span>{locale === 'vi' ? 'Tính toán Thống kê (STAT Calc)' : 'STAT Calculation'}</span>
+              <button
+                type="button"
+                onClick={() => s.pressKey('KEY_OPTN')}
+                className="px-1.5 lcd-inv cursor-pointer"
+              >
+                [OPTN]
+              </button>
+            </div>
+            <div className="text-[12px] font-bold min-h-[22px] py-0.5 overflow-x-auto">
+              {s.statCalcExpr ? (
+                `${s.statCalcExpr}${s.statCalcJustEvaluated ? '' : '▌'}`
+              ) : (
+                <span className="opacity-45">
+                  {locale === 'vi' ? 'OPTN→▼ gọi x̄, σx, ŷ(...)' : 'OPTN→▼ for x̄, σx, ŷ(...)'}
+                </span>
+              )}
+            </div>
+            <div className="pt-0.5 border-t border-[#131d16]/30 flex flex-col items-end overflow-x-auto">
+              {s.statCalcResult ? (
+                <div className="text-[16px] font-bold">
+                  <KatexMath latex={s.statCalcResult.displayLatex} />
+                </div>
+              ) : (
+                <span className="text-[11px] opacity-40">0</span>
+              )}
+            </div>
+          </div>
+        )}
+
         {s.statStage === 'RESULT' && s.statResult && (
           <div className="flex-1 flex flex-col min-h-0">
             <div className="flex items-center justify-between text-[8.5px] font-bold border-b border-[#131d16]/35 pb-0.5 shrink-0">
@@ -365,19 +399,27 @@ export const StatDistScreen: React.FC = () => {
           </div>
           <div className="space-y-0.5 flex-1 overflow-y-auto py-0.5">
             {(s.distType === 'INV_NORMAL' || s.distType === 'STUDENT_T_INV') && (
-              <div className="flex items-center justify-between gap-1 px-1.5 py-0.5 border border-[#131d16]/35 text-[8.5px]">
-                <span className="font-bold">Tail</span>
+              <div
+                onClick={() => useCalculatorStore.setState({ distActiveIdx: -1 })}
+                className={`flex items-center justify-between gap-1 px-1.5 py-0.5 border text-[8.5px] cursor-pointer ${
+                  s.distActiveIdx === -1 ? 'lcd-inv border-[#131d16] font-bold' : 'border-[#131d16]/35'
+                }`}
+              >
+                <span className="font-bold">Tail {s.distActiveIdx === -1 ? '◄►' : ''}</span>
                 <div className="flex gap-0.5">
-                  {(['LEFT', 'CENTER', 'RIGHT'] as const).map((t) => (
+                  {(['LEFT', 'CENTER', 'RIGHT'] as const).map((t, idx) => (
                     <button
                       key={t}
                       type="button"
-                      onClick={() => s.setDistTail(t)}
-                      className={`px-1 border border-[#131d16]/45 cursor-pointer font-bold ${
-                        s.distTail === t ? 'lcd-inv' : ''
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        s.setDistTail(t);
+                      }}
+                      className={`px-1 border border-current cursor-pointer font-bold ${
+                        s.distTail === t ? 'underline' : 'opacity-65'
                       }`}
                     >
-                      {t === 'LEFT' ? 'Left' : t === 'CENTER' ? 'Center' : 'Right'}
+                      {idx + 1}:{t === 'LEFT' ? 'L' : t === 'CENTER' ? 'C' : 'R'}
                     </button>
                   ))}
                 </div>

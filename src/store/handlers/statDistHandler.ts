@@ -1,15 +1,62 @@
 import type { KeyId } from '../../types/keyIds';
-import type { DistTail, DistType, StatRow, StatSubMode } from '../../types/calculator';
+import type { DistTail, DistType, StatResult, StatRow, StatSubMode } from '../../types/calculator';
 import {
   computeDistribution,
   computeInverseDistributionBounds,
   computeStatistics,
+  evaluateComp,
+  evaluateNumeric,
   formatNumber,
   predictStatX,
   predictStatY,
 } from '../../engine';
 import type { CalculatorGet, CalculatorSet, CalculatorState, KeyHandler, StatColKey } from './types';
-import { getDistParamKeys, keyToExpressionToken, parseExprInput } from './helpers';
+import { appendExprBufferKey, CHAIN_OPERATORS, getDistParamKeys, parseExprInput } from './helpers';
+
+const DIST_TAILS: readonly DistTail[] = ['LEFT', 'CENTER', 'RIGHT'];
+
+function substituteStatTokens(expr: string, sr: StatResult, vars: CalculatorState['variables'], angleUnit: CalculatorState['angleUnit']): string {
+  let out = expr;
+  // Evaluate ŷ(...) and x̂(...) calls via fitted regression model
+  out = out.replace(/ŷ\(([^()]+)\)/g, (_m, inner: string) => {
+    if (!sr.regression) throw new Error('Math ERROR');
+    const v = evaluateNumeric(inner, vars, angleUnit);
+    return `(${predictStatY(sr.regression, v)})`;
+  });
+  out = out.replace(/x̂\(([^()]+)\)/g, (_m, inner: string) => {
+    if (!sr.regression) throw new Error('Math ERROR');
+    const v = evaluateNumeric(inner, vars, angleUnit);
+    return `(${predictStatX(sr.regression, v)})`;
+  });
+  const map: Array<[string, number | undefined]> = [
+    ['Σx²', sr.sumX2],
+    ['Σy²', sr.sumY2],
+    ['Σxy', sr.sumXY],
+    ['Σx', sr.sumX],
+    ['Σy', sr.sumY],
+    ['σx', sr.popStdX],
+    ['sx', sr.sampleStdX],
+    ['σy', sr.popStdY],
+    ['sy', sr.sampleStdY],
+    ['x̄', sr.meanX],
+    ['ȳ', sr.meanY],
+    ['Med', sr.median],
+    ['Q1', sr.q1],
+    ['Q3', sr.q3],
+    ['n', sr.n],
+    ['regA', sr.regression?.a],
+    ['regB', sr.regression?.b],
+    ['regC', sr.regression?.c],
+    ['regR', sr.regression?.r],
+  ];
+  for (const [tok, val] of map) {
+    if (out.includes(tok)) {
+      if (val === undefined || !Number.isFinite(val)) throw new Error('Math ERROR');
+      out = out.split(tok).join(`(${val})`);
+    }
+  }
+  return out;
+}
 
 export function getStatColumns(subMode: StatSubMode, freqEnabled: boolean): StatColKey[] {
   if (subMode === '1_VAR_GROUPED') return ['x', 'upperBound', 'freq'];
@@ -152,8 +199,22 @@ export const handleStatDistKey: KeyHandler = (keyId, s, set) => {
         set({ statCellBuffer: '' });
         return true;
       }
-      if (s.statStage === 'RESULT') set({ statStage: 'DATA' });
-      else set({ statStage: 'SELECT', statResult: null, statCellBuffer: '' });
+      if (s.statStage === 'DATA' || s.statStage === 'RESULT') {
+        // Authentic 580: AC from DATA/RESULT enters STAT Calc screen PRESERVING all data!
+        let nextRes = s.statResult;
+        try {
+          nextRes = computeStatistics(s.statRows, s.statSubMode, s.statFreqEnabled);
+        } catch {
+          // Keep existing statResult if empty
+        }
+        set({ statStage: 'CALC', statResult: nextRes, statCalcExpr: '', statCalcResult: null, statCalcJustEvaluated: false, statusMessage: null });
+        return true;
+      }
+      if (s.statStage === 'CALC') {
+        set({ statCalcExpr: '', statCalcResult: null, statCalcJustEvaluated: false, statusMessage: null });
+        return true;
+      }
+      set({ statStage: 'SELECT', statResult: null, statCellBuffer: '' });
       return true;
     }
 
@@ -169,6 +230,52 @@ export const handleStatDistKey: KeyHandler = (keyId, s, set) => {
 
     if (s.statStage === 'RESULT') {
       if (keyId === 'KEY_EXE') { set({ statStage: 'DATA' }); return true; }
+      return true;
+    }
+
+    if (s.statStage === 'CALC') {
+      if (keyId === 'KEY_DEL') {
+        const statToks = ['Σx²', 'Σy²', 'Σxy', 'Σx', 'Σy', 'σx', 'sx', 'σy', 'sy', 'x̄', 'ȳ', 'Med', 'Q1', 'Q3', 'regA', 'regB', 'regC', 'regR', 'ŷ(', 'x̂(', 'Ans'];
+        const found = statToks.find((t) => s.statCalcExpr.endsWith(t));
+        set({
+          statCalcExpr: found ? s.statCalcExpr.slice(0, -found.length) : s.statCalcExpr.slice(0, -1),
+          statCalcJustEvaluated: false,
+        });
+        return true;
+      }
+      if (keyId === 'KEY_EXE') {
+        if (!s.statCalcExpr.trim()) return true;
+        try {
+          const sr = s.statResult ?? computeStatistics(s.statRows, s.statSubMode, s.statFreqEnabled);
+          const substituted = substituteStatTokens(s.statCalcExpr, sr, s.variables, s.angleUnit);
+          const evalRes = evaluateComp(substituted, s.variables, s.angleUnit, s.preferExact, s.numberFormat, s.fractionMode === 'ab/c');
+          const nextAns = typeof evalRes.raw === 'number' && Number.isFinite(evalRes.raw) ? evalRes.raw : s.variables.Ans;
+          set({
+            statResult: sr,
+            statCalcResult: evalRes,
+            statCalcJustEvaluated: true,
+            variables: { ...s.variables, Ans: nextAns },
+            statusMessage: evalRes.error ?? null,
+          });
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Syntax ERROR';
+          set({
+            statCalcResult: { raw: NaN, decimal: msg, displayLatex: `\\text{${msg}}`, error: msg },
+            statCalcJustEvaluated: true,
+            statusMessage: msg,
+          });
+        }
+        return true;
+      }
+      const base = s.statCalcJustEvaluated
+        ? CHAIN_OPERATORS.has(keyId) && !s.shiftActive && !s.alphaActive
+          ? 'Ans'
+          : ''
+        : s.statCalcExpr;
+      const nextExpr = appendExprBufferKey(base, keyId, s.shiftActive, s.alphaActive);
+      if (nextExpr !== null) {
+        set({ statCalcExpr: nextExpr, statCalcJustEvaluated: false, shiftActive: false, alphaActive: false });
+      }
       return true;
     }
 
@@ -221,11 +328,11 @@ export const handleStatDistKey: KeyHandler = (keyId, s, set) => {
       return true;
     }
 
-    const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
-    if (tok) {
+    const nextBuf = appendExprBufferKey(s.statCellBuffer, keyId, s.shiftActive, s.alphaActive);
+    if (nextBuf !== null) {
       set({
         statEditCell: { row, col: curCol },
-        statCellBuffer: s.statCellBuffer + tok,
+        statCellBuffer: nextBuf,
         shiftActive: false,
         alphaActive: false,
       });
@@ -234,7 +341,17 @@ export const handleStatDistKey: KeyHandler = (keyId, s, set) => {
   }
 
   if (s.mode === 'DIST') {
-    if (keyId === 'KEY_AC') { set({ distStage: 'SELECT', distResult: null, distBounds: null, distError: null }); return true; }
+    const hasTail = s.distType === 'INV_NORMAL' || s.distType === 'STUDENT_T_INV';
+    if (keyId === 'KEY_AC') {
+      if (s.distStage === 'RESULT') {
+        set({ distStage: 'INPUT', distResult: null, distBounds: null, distError: null });
+      } else if (s.distStage === 'INPUT' && s.distActiveIdx >= 0 && (s.distParams[s.distParamKeys[s.distActiveIdx]] ?? '') !== '') {
+        s.setDistParam(s.distParamKeys[s.distActiveIdx], '');
+      } else {
+        set({ distStage: 'SELECT', distResult: null, distBounds: null, distError: null });
+      }
+      return true;
+    }
     if (s.distStage === 'SELECT') {
       if (keyId === 'KEY_DOWN') { set({ distPage: ((s.distPage + 1) % 3) as 0 | 1 | 2 }); return true; }
       if (keyId === 'KEY_UP') { set({ distPage: ((s.distPage + 2) % 3) as 0 | 1 | 2 }); return true; }
@@ -251,9 +368,29 @@ export const handleStatDistKey: KeyHandler = (keyId, s, set) => {
       if (keyId === 'KEY_EXE') set({ distStage: 'INPUT', distActiveIdx: 0 });
       return true;
     }
+
+    // Tail row (-1) for INV_NORMAL / STUDENT_T_INV: 100% keypad-selectable!
+    if (hasTail && s.distActiveIdx === -1) {
+      if (keyId === 'KEY_DOWN' || keyId === 'KEY_EXE') {
+        set({ distActiveIdx: 0 });
+        return true;
+      }
+      if (keyId === 'KEY_LEFT' || keyId === 'KEY_RIGHT') {
+        const curT = DIST_TAILS.indexOf(s.distTail);
+        const delta = keyId === 'KEY_RIGHT' ? 1 : -1;
+        set({ distTail: DIST_TAILS[(curT + delta + DIST_TAILS.length) % DIST_TAILS.length] });
+        return true;
+      }
+      if (keyId === 'KEY_1') { set({ distTail: 'LEFT', distActiveIdx: 0 }); return true; }
+      if (keyId === 'KEY_2') { set({ distTail: 'CENTER', distActiveIdx: 0 }); return true; }
+      if (keyId === 'KEY_3') { set({ distTail: 'RIGHT', distActiveIdx: 0 }); return true; }
+      return true;
+    }
+
     const paramKey = s.distParamKeys[s.distActiveIdx];
     const cur = s.distParams[paramKey] ?? '';
-    if (keyId === 'KEY_UP') { set({ distActiveIdx: Math.max(0, s.distActiveIdx - 1) }); return true; }
+    const minIdx = hasTail ? -1 : 0;
+    if (keyId === 'KEY_UP') { set({ distActiveIdx: Math.max(minIdx, s.distActiveIdx - 1) }); return true; }
     if (keyId === 'KEY_DOWN') { set({ distActiveIdx: Math.min(s.distParamKeys.length - 1, s.distActiveIdx + 1) }); return true; }
     if (keyId === 'KEY_DEL') { s.setDistParam(paramKey, cur.slice(0, -1)); return true; }
     if (keyId === 'KEY_EXE') {
@@ -262,10 +399,9 @@ export const handleStatDistKey: KeyHandler = (keyId, s, set) => {
       else set({ distActiveIdx: nextIdx });
       return true;
     }
-    if (keyId === 'KEY_EXP') { s.setDistParam(paramKey, cur + 'e'); return true; }
-    const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
-    if (tok) {
-      s.setDistParam(paramKey, cur + tok);
+    const nextVal = appendExprBufferKey(cur, keyId, s.shiftActive, s.alphaActive);
+    if (nextVal !== null) {
+      s.setDistParam(paramKey, nextVal);
       set({ shiftActive: false, alphaActive: false });
     }
     return true;

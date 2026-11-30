@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { formatBaseN, insertAtCursor, primeFactorize } from '../engine';
+import { evaluateBaseN, formatBaseN, formatNumber, formatNumberLatex, insertAtCursor, primeFactorize, primeFactorizeLatex } from '../engine';
 import {
   MENU_MODE_ORDER,
   type CalculatorState,
@@ -57,15 +57,16 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
     })),
 
   setSetupOpen: (open) =>
-    set({ setupOpen: open, setupPage: 0, setupSub: 'NONE', menuOpen: false, optnOpen: false, clrOpen: false, rclOpen: false }),
-  setClrOpen: (open) => set({ clrOpen: open, menuOpen: false, setupOpen: false, optnOpen: false, rclOpen: false }),
-  setRclOpen: (open) => set({ rclOpen: open, menuOpen: false, setupOpen: false, optnOpen: false, clrOpen: false }),
+    set({ setupOpen: open, setupPage: 0, setupSub: 'NONE', menuOpen: false, optnOpen: false, clrOpen: false, clrPendingChoice: 0, rclOpen: false }),
+  setClrOpen: (open) => set({ clrOpen: open, clrPendingChoice: 0, menuOpen: false, setupOpen: false, optnOpen: false, rclOpen: false }),
+  setRclOpen: (open) => set({ rclOpen: open, menuOpen: false, setupOpen: false, optnOpen: false, clrOpen: false, clrPendingChoice: 0 }),
 
   setOptnOpen: (open, tab) =>
     set((s) => ({
       optnOpen: open,
       optnTab: tab ?? s.optnTab,
       optnPage: 0,
+      optnSub: 'NONE',
       menuOpen: false,
       setupOpen: false,
     })),
@@ -123,11 +124,44 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
           ? { tableFx: ed.expression, tableCursorPos: ed.cursorPos, optnOpen: false }
           : { tableGx: ed.expression, tableCursorPos: ed.cursorPos, optnOpen: false };
       }
-      if (s.mode === 'BASE_N') return { baseNExpr: s.baseNExpr + snippet, optnOpen: false };
-      if (s.mode === 'MATRIX') return { matrixStage: 'CALC', matrixExpr: s.matrixExpr + snippet, optnOpen: false };
-      if (s.mode === 'VECTOR') return { vectorStage: 'CALC', vectorExpr: s.vectorExpr + snippet, optnOpen: false };
-      if (s.mode === 'STAT' && s.statStage === 'DATA') {
-        return { statCellBuffer: s.statCellBuffer + snippet, optnOpen: false };
+      if (s.mode === 'BASE_N') {
+        const isBinOp = /^\s*(AND|OR|XOR|XNOR)\s*$/.test(snippet);
+        const base = s.baseNJustEvaluated ? (isBinOp ? 'Ans' : '') : s.baseNExpr;
+        return { baseNExpr: base + snippet, baseNJustEvaluated: false, optnOpen: false };
+      }
+      if (s.mode === 'MATRIX') {
+        const base = s.matrixJustEvaluated ? '' : s.matrixExpr;
+        const pos = s.matrixJustEvaluated ? 0 : Math.min(s.matrixCursorPos, base.length);
+        const nextExpr = base.slice(0, pos) + snippet + base.slice(pos);
+        return {
+          matrixStage: 'CALC',
+          matrixExpr: nextExpr,
+          matrixCursorPos: pos + snippet.length,
+          matrixJustEvaluated: false,
+          optnOpen: false,
+        };
+      }
+      if (s.mode === 'VECTOR') {
+        const isDot = snippet === '·';
+        const base = s.vectorJustEvaluated ? (isDot ? 'VctAns' : '') : s.vectorExpr;
+        const pos = s.vectorJustEvaluated ? base.length : Math.min(s.vectorCursorPos, base.length);
+        const nextExpr = base.slice(0, pos) + snippet + base.slice(pos);
+        return {
+          vectorStage: 'CALC',
+          vectorExpr: nextExpr,
+          vectorCursorPos: pos + snippet.length,
+          vectorJustEvaluated: false,
+          optnOpen: false,
+        };
+      }
+      if (s.mode === 'STAT') {
+        if (s.statStage === 'CALC') {
+          const base = s.statCalcJustEvaluated ? '' : s.statCalcExpr;
+          return { statCalcExpr: base + snippet, statCalcJustEvaluated: false, optnOpen: false };
+        }
+        if (s.statStage === 'DATA') {
+          return { statCellBuffer: s.statCellBuffer + snippet, optnOpen: false };
+        }
       }
       if (s.mode === 'SPREADSHEET') {
         if (s.sheetFillModal !== 'NONE') {
@@ -158,14 +192,52 @@ export const useCalculatorStore = create<CalculatorState>((set, get) => ({
       };
     }),
 
-  setBaseN: (base) => set((s) => ({ baseN: base, baseNExpr: '', baseNResult: formatBaseN(s.baseNResult.value32) })),
+  setBaseN: (base) =>
+    set((s) => {
+      if (!s.baseNJustEvaluated && s.baseNExpr.trim()) {
+        const evalRes = evaluateBaseN(s.baseNExpr, s.baseN, s.baseNResult.value32);
+        if (!evalRes.error) {
+          return { baseN: base, baseNExpr: '', baseNResult: evalRes, baseNJustEvaluated: true };
+        }
+      }
+      return {
+        baseN: base,
+        baseNExpr: '',
+        baseNResult: formatBaseN(s.baseNResult.value32),
+        baseNJustEvaluated: true,
+      };
+    }),
 
   runPrimeFactorize: () => {
     const s = get();
     const num = typeof s.result?.raw === 'number' ? s.result.raw : s.variables.Ans;
-    const fact = primeFactorize(num);
+    if (s.resultDisplayMode === 'FACT' && s.result && typeof s.result.raw === 'number') {
+      const restored = s.result.exactLatex ?? formatNumberLatex(s.result.raw, 10, s.numberFormat);
+      set({
+        result: { ...s.result, decimal: formatNumber(s.result.raw, 10, s.numberFormat), displayLatex: restored },
+        resultDisplayMode: s.preferExact ? 'EXACT' : 'DECIMAL',
+        optnOpen: false,
+        shiftActive: false,
+        statusMessage: null,
+      });
+      return;
+    }
+    const factLatex = primeFactorizeLatex(num);
+    if (!factLatex) {
+      set({ optnOpen: false, shiftActive: false });
+      return;
+    }
+    const factStr = primeFactorize(num);
     set({
-      result: { raw: num, decimal: fact, displayLatex: fact.replace(/×/g, '\\times ') },
+      result: {
+        ...(s.result ?? { raw: num, decimal: formatNumber(num, 10, s.numberFormat) }),
+        raw: num,
+        decimal: factStr,
+        displayLatex: factLatex,
+      },
+      resultDisplayMode: 'FACT',
+      dmsDisplay: false,
+      mixedFracDisplay: false,
       optnOpen: false,
       shiftActive: false,
       statusMessage: 'FACT',

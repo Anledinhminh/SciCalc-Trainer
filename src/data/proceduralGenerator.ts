@@ -51,7 +51,7 @@ const HEX_KEYS: Record<string, KeyId> = {
   ...DIGIT_KEYS,
   A: 'KEY_NEG',
   B: 'KEY_ABS',
-  C: 'KEY_LOGBASE',
+  C: 'KEY_LOG',
   D: 'KEY_SIN',
   E: 'KEY_COS',
   F: 'KEY_TAN',

@@ -306,10 +306,12 @@ describe('Automated Keystroke Replay Verification for All 26 JSON Problems & 212
     press('KEY_SHIFT'); press('KEY_FRAC');
     expect(useCalculatorStore.getState().result?.displayLatex).toBe('3\\frac{1}{2}');
 
-    // 4. SHIFT + 9 (CLR) -> 2 clears memory (X resets to 0)
+    // 4. SHIFT + 9 (CLR) -> 2 -> = (Confirm) clears memory (X resets to 0)
     press('KEY_SHIFT'); press('KEY_9');
     expect(useCalculatorStore.getState().clrOpen).toBe(true);
     press('KEY_2');
+    expect(useCalculatorStore.getState().clrPendingChoice).toBe(2);
+    press('KEY_EXE');
     expect(useCalculatorStore.getState().variables.X).toBe(0);
 
     // 5. BASE-N (MENU -> 3) hardware base keys (x^□ = HEX, x² = DEC) + OPTN AND

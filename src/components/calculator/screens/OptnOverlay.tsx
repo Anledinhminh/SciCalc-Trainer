@@ -20,7 +20,8 @@ export const OptnOverlay: React.FC = () => {
 
   const isContextOptn =
     s.optnTab === 'mode' &&
-    (s.mode === 'MATRIX' ||
+    (s.mode === 'COMP' ||
+      s.mode === 'MATRIX' ||
       s.mode === 'VECTOR' ||
       s.mode === 'CMPLX' ||
       s.mode === 'STAT' ||
@@ -34,10 +35,10 @@ export const OptnOverlay: React.FC = () => {
         <div className="lcd-inv px-1.5 py-0.5 flex items-center justify-between font-bold shrink-0">
           <span>
             OPTN · {s.mode}
-            {(s.mode === 'MATRIX' || s.mode === 'VECTOR' || s.mode === 'BASE_N') && ` (${s.optnPage + 1}/2)`}
+            {(s.mode === 'MATRIX' || s.mode === 'VECTOR' || s.mode === 'BASE_N' || s.mode === 'STAT' || s.mode === 'SPREADSHEET') && ` (${s.optnPage + 1}/2)`}
           </span>
           <div className="flex items-center gap-1.5">
-            {(s.mode === 'MATRIX' || s.mode === 'VECTOR' || s.mode === 'BASE_N') && (
+            {(s.mode === 'MATRIX' || s.mode === 'VECTOR' || s.mode === 'BASE_N' || s.mode === 'STAT' || s.mode === 'SPREADSHEET') && (
               <button
                 type="button"
                 onClick={() => s.pressKey('KEY_DOWN')}
@@ -52,6 +53,66 @@ export const OptnOverlay: React.FC = () => {
             </button>
           </div>
         </div>
+
+        {s.mode === 'COMP' && s.optnSub === 'NONE' && (
+          <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5 flex-1 content-center pt-0.5">
+            {([
+              ['KEY_1', '1', locale === 'vi' ? 'Hàm Hyperbolic' : 'Hyperbolic Func'],
+              ['KEY_2', '2', locale === 'vi' ? 'Đơn vị góc (°/r/g)' : 'Angle Unit'],
+              ['KEY_3', '3', locale === 'vi' ? 'Căn ⁿ√ / PreAns' : 'ⁿ√ / PreAns / GCD'],
+              ['KEY_4', '4', dict.calc.constantsTab],
+              ['KEY_5', '5', dict.calc.unitsTab],
+              ['KEY_6', '6', dict.calc.historyTab],
+            ] as const).map(([kid, num, lbl]) => (
+              <button
+                key={kid}
+                type="button"
+                onClick={() => s.pressKey(kid)}
+                className="px-1.5 py-0.5 border border-[#131d16]/40 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer truncate font-bold"
+              >
+                {num}: {lbl}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {s.mode === 'COMP' && s.optnSub === 'HYP' && (
+          <div className="grid grid-cols-3 gap-0.5 flex-1 content-center">
+            {([
+              ['KEY_1', '1:sinh'], ['KEY_2', '2:cosh'], ['KEY_3', '3:tanh'],
+              ['KEY_4', '4:sinh⁻¹'], ['KEY_5', '5:cosh⁻¹'], ['KEY_6', '6:tanh⁻¹'],
+            ] as const).map(([kid, lbl]) => (
+              <button key={kid} type="button" onClick={() => s.pressKey(kid)} className="px-1 py-1 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold text-[8.5px]">
+                {lbl}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {s.mode === 'COMP' && s.optnSub === 'ANGLE' && (
+          <div className="grid grid-cols-2 gap-1 flex-1 content-center">
+            {([
+              ['KEY_1', '1: ° (DMS)'], ['KEY_2', '2: RAD'], ['KEY_3', '3: GRAD'], ['KEY_4', '4: DEG'],
+            ] as const).map(([kid, lbl]) => (
+              <button key={kid} type="button" onClick={() => s.pressKey(kid)} className="px-1.5 py-1 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">
+                {lbl}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {s.mode === 'COMP' && s.optnSub === 'FUNC' && (
+          <div className="grid grid-cols-3 gap-0.5 flex-1 content-center text-[8.5px]">
+            {([
+              ['KEY_1', '1:ⁿ√□'], ['KEY_2', '2:PreAns'], ['KEY_3', '3:GCD('],
+              ['KEY_4', '4:LCM('], ['KEY_5', '5:∏ Prod'], ['KEY_6', '6:RanInt'],
+            ] as const).map(([kid, lbl]) => (
+              <button key={kid} type="button" onClick={() => s.pressKey(kid)} className="px-1 py-1 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">
+                {lbl}
+              </button>
+            ))}
+          </div>
+        )}
 
         {s.mode === 'MATRIX' && s.optnPage === 0 && (
           <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5 flex-1 content-start pt-0.5">
@@ -162,21 +223,47 @@ export const OptnOverlay: React.FC = () => {
           </div>
         )}
 
-        {s.mode === 'STAT' && (
+        {s.mode === 'STAT' && s.optnPage === 0 && (
           <div className="grid grid-cols-2 gap-1 flex-1 content-center">
             {([
               ['KEY_1', '1', locale === 'vi' ? 'Chọn loại TK' : 'Select Type'],
               ['KEY_2', '2', locale === 'vi' ? 'Tính TK' : 'Stat Calc'],
               ['KEY_3', '3', locale === 'vi' ? 'Bảng dữ liệu' : 'Data Table'],
               ['KEY_4', '4', `Freq: ${s.statFreqEnabled ? 'ON' : 'OFF'}`],
+              ['KEY_5', '5', locale === 'vi' ? 'Tính biểu thức' : 'Expr Screen'],
             ] as const).map(([kid, num, lbl]) => (
               <button
                 key={kid}
                 type="button"
                 onClick={() => s.pressKey(kid)}
-                className="px-1.5 py-1 border border-[#131d16]/40 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer truncate"
+                className="px-1.5 py-0.5 border border-[#131d16]/40 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer truncate"
               >
                 <strong>{num}:</strong> {lbl}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {s.mode === 'STAT' && s.optnPage === 1 && (
+          <div className="grid grid-cols-3 gap-0.5 flex-1 content-center text-[8.5px]">
+            {([
+              ['KEY_1', '1', 'x̄'],
+              ['KEY_2', '2', 'σx'],
+              ['KEY_3', '3', 'sx'],
+              ['KEY_4', '4', 'n'],
+              ['KEY_5', '5', 'ŷ(x)'],
+              ['KEY_6', '6', 'x̂(y)'],
+              ['KEY_7', '7', 'Reg a'],
+              ['KEY_8', '8', 'Reg b'],
+              ['KEY_9', '9', 'Reg r'],
+            ] as const).map(([kid, num, lbl]) => (
+              <button
+                key={kid}
+                type="button"
+                onClick={() => s.pressKey(kid)}
+                className="px-1 py-0.5 border border-[#131d16]/40 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold truncate"
+              >
+                {num}:{lbl}
               </button>
             ))}
           </div>
@@ -254,7 +341,7 @@ export const OptnOverlay: React.FC = () => {
           </div>
         )}
 
-        {s.mode === 'SPREADSHEET' && (
+        {s.mode === 'SPREADSHEET' && s.optnPage === 0 && (
           <div className="grid grid-cols-2 gap-0.5 flex-1 content-center text-[8.5px]">
             <button type="button" onClick={() => s.pressKey('KEY_1')} className="px-1.5 py-0.5 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold truncate">
               1: {locale === 'vi' ? 'Fill Công thức' : 'Fill Formula'}
@@ -273,6 +360,29 @@ export const OptnOverlay: React.FC = () => {
             </button>
             <button type="button" onClick={() => s.pressKey('KEY_6')} className="px-1.5 py-0.5 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold truncate">
               6: SUM(
+            </button>
+          </div>
+        )}
+
+        {s.mode === 'SPREADSHEET' && s.optnPage === 1 && (
+          <div className="grid grid-cols-2 gap-0.5 flex-1 content-center text-[8.5px]">
+            <button type="button" onClick={() => s.pressKey('KEY_1')} className="px-1.5 py-0.5 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold truncate">
+              1: MEAN(
+            </button>
+            <button type="button" onClick={() => s.pressKey('KEY_2')} className="px-1.5 py-0.5 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold truncate">
+              2: MIN(
+            </button>
+            <button type="button" onClick={() => s.pressKey('KEY_3')} className="px-1.5 py-0.5 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold truncate">
+              3: MAX(
+            </button>
+            <button type="button" onClick={() => s.pressKey('KEY_4')} className="px-1.5 py-0.5 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold truncate">
+              4: {locale === 'vi' ? 'Sửa ô (Edit)' : 'Edit Cell'}
+            </button>
+            <button type="button" onClick={() => s.pressKey('KEY_5')} className="px-1.5 py-0.5 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold truncate">
+              5: {locale === 'vi' ? 'Tính lại (Recalc)' : 'Recalculate'}
+            </button>
+            <button type="button" onClick={() => s.pressKey('KEY_6')} className="px-1.5 py-0.5 border border-[#131d16]/45 text-left hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold truncate">
+              6: {s.sheetShowFormula ? 'Show Value' : 'Show Formula'}
             </button>
           </div>
         )}
@@ -411,6 +521,8 @@ export const OptnOverlay: React.FC = () => {
           <button type="button" onClick={() => s.insertSnippet('Rec(')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">Rec(r,θ)</button>
           <button type="button" onClick={() => s.insertSnippet('RanInt(')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">RanInt(a,b)</button>
           <button type="button" onClick={() => s.insertSnippet('Ran()')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">Ran#</button>
+          <button type="button" onClick={() => s.insertSnippet('nthRoot(')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">ⁿ√□ nthRoot</button>
+          <button type="button" onClick={() => s.insertSnippet('PreAns')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">PreAns</button>
           <button type="button" onClick={() => s.insertSnippet('prod(')} className="p-1 border border-[#131d16]/45 hover:bg-[#131d16] hover:text-[#d4dfd0] cursor-pointer font-bold">∏ Prod</button>
         </div>
       )}

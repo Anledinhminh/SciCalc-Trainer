@@ -401,3 +401,187 @@ describe('Golden Fidelity Suite — Axis 5: All 12 Specialized Modes Deep Fideli
     expect(evaluateVerify('1', '<', 'sqrt(2)', DEFAULT_VARIABLES, 'RAD', '<', '1.2').verdict).toBe(false);
   });
 });
+
+describe('Golden Fidelity Suite — Axis 6: Hardware-Fidelity Upgrade Pack (Phases 1–4)', () => {
+  beforeEach(() => {
+    useCalculatorStore.getState().resetAll();
+  });
+
+  it('supports SHIFT+= (≈), Ans auto-chaining for x³ & x⁻¹, and STO evaluating unsaved expressions', () => {
+    // 1 ÷ 3 then SHIFT+= forces decimal even under MathI/MathO
+    pressSeq('KEY_1', 'KEY_DIV', 'KEY_3', 'KEY_SHIFT', 'KEY_EXE');
+    expect(useCalculatorStore.getState().result?.displayLatex).toBe('0.3333333333');
+    expect(useCalculatorStore.getState().preferExact).toBe(true);
+
+    // Ans auto-chaining for SHIFT+x² (^3) and SHIFT+x^□ (^(-1))
+    pressSeq('KEY_2', 'KEY_EXE', 'KEY_SHIFT', 'KEY_SQR', 'KEY_EXE');
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBe(8);
+    pressSeq('KEY_SHIFT', 'KEY_POW', 'KEY_EXE');
+    expect(useCalculatorStore.getState().result?.exactLatex).toBe('\\frac{1}{8}');
+
+    // STO on unsaved expression (5 STO A without pressing = first)
+    pressSeq('KEY_AC', 'KEY_5', 'KEY_STO', 'KEY_NEG');
+    expect(useCalculatorStore.getState().variables.A).toBe(5);
+    expect(useCalculatorStore.getState().variables.Ans).toBe(5);
+    expect(useCalculatorStore.getState().justEvaluated).toBe(true);
+  });
+
+  it('supports smart □/□ term lifting (2², 2X, 3!), DEL frame unwrap, 2D ▲/▼ on exponents & integrals, and full Replay (expr+result)', () => {
+    // 2^2 then □/□ -> frac(2^2,3) = 4/3
+    pressSeq('KEY_2', 'KEY_SQR', 'KEY_FRAC', 'KEY_3', 'KEY_EXE');
+    expect(useCalculatorStore.getState().expression).toBe('frac(2^2,3)');
+    expect(useCalculatorStore.getState().result?.exactLatex).toBe('\\frac{4}{3}');
+
+    // 2X then □/□ -> frac(2X,5)
+    pressSeq('KEY_AC', 'KEY_2', 'KEY_X', 'KEY_FRAC', 'KEY_5');
+    expect(useCalculatorStore.getState().expression).toBe('frac(2X,5)');
+
+    // 3! then □/□ -> frac(3!,2) = 3
+    pressSeq('KEY_AC', 'KEY_3', 'KEY_SHIFT', 'KEY_LPAREN', 'KEY_FRAC', 'KEY_2', 'KEY_EXE');
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBe(3);
+
+    // DEL right after '(' of sqrt(2+1) cleanly unwraps to 2+1 without orphan ')'
+    useCalculatorStore.setState({ expression: 'sqrt(2+1)', cursorPos: 5, justEvaluated: false });
+    pressSeq('KEY_DEL');
+    expect(useCalculatorStore.getState().expression).toBe('2+1');
+
+    // ▲ Replay restores BOTH expression and historical result
+    useCalculatorStore.getState().resetAll();
+    pressSeq('KEY_2', 'KEY_ADD', 'KEY_3', 'KEY_EXE'); // 5
+    pressSeq('KEY_9', 'KEY_MUL', 'KEY_9', 'KEY_EXE'); // 81
+    pressSeq('KEY_UP', 'KEY_UP');
+    expect(useCalculatorStore.getState().expression).toBe('2+3');
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBe(5);
+  });
+
+  it('cycles S⇔D through repeating decimals (1/3 -> 0.\\overline{3} -> 0.333...), toggles FACT 2-way with braced exponents, and guards non-integers', () => {
+    pressSeq('KEY_1', 'KEY_DIV', 'KEY_3', 'KEY_EXE');
+    expect(useCalculatorStore.getState().result?.displayLatex).toBe('\\frac{1}{3}');
+    pressSeq('KEY_SD');
+    expect(useCalculatorStore.getState().result?.displayLatex).toBe('0.\\overline{3}');
+    pressSeq('KEY_SD');
+    expect(useCalculatorStore.getState().result?.displayLatex).toBe('0.3333333333');
+    pressSeq('KEY_SD');
+    expect(useCalculatorStore.getState().result?.displayLatex).toBe('\\frac{1}{3}');
+
+    // FACT 1024 -> 2^{10} (valid KaTeX!) -> toggle back to 1024
+    pressSeq('KEY_1', 'KEY_0', 'KEY_2', 'KEY_4', 'KEY_EXE');
+    pressSeq('KEY_SHIFT', 'KEY_ABS');
+    const factLatex = useCalculatorStore.getState().result?.displayLatex ?? '';
+    expect(factLatex).toBe('2^{10}');
+    expect(() => katex.renderToString(factLatex, { throwOnError: true, strict: false })).not.toThrow();
+    pressSeq('KEY_SHIFT', 'KEY_ABS');
+    expect(useCalculatorStore.getState().result?.displayLatex).toBe('1024');
+
+    // FACT on non-integer 12.7 must NOT round to 13
+    pressSeq('KEY_1', 'KEY_2', 'KEY_DOT', 'KEY_7', 'KEY_EXE', 'KEY_SHIFT', 'KEY_ABS');
+    expect(useCalculatorStore.getState().result?.decimal).toBe('12.7');
+  });
+
+  it('lets multi-variable SOLVE pick any target variable (e.g. solve A*X+B=0 for A)', () => {
+    useCalculatorStore.setState({ expression: 'A*X+B=0', cursorPos: 7 });
+    // Enter SOLVE -> params first then default target X: ['A', 'B', 'X']; starts at A (index 0); press ► to pick A as target!
+    pressSeq('KEY_SHIFT', 'KEY_CALC');
+    expect(useCalculatorStore.getState().promptQueue).toEqual(['A', 'B', 'X']);
+    expect(useCalculatorStore.getState().solveTargetVar).toBe('X');
+    // Pick A as target via KEY_RIGHT, move down to B=-10, down to X=2, up back to A and solve!
+    pressSeq('KEY_RIGHT');
+    expect(useCalculatorStore.getState().solveTargetVar).toBe('A');
+    pressSeq('KEY_DOWN', 'KEY_NEG', 'KEY_1', 'KEY_0', 'KEY_DOWN', 'KEY_2', 'KEY_UP', 'KEY_UP', 'KEY_EXE');
+    expect(Number(useCalculatorStore.getState().variables.A)).toBeCloseTo(5, 8);
+  });
+
+  it('supports Multi-statement (:), PreAns, 4-mode I/O SETUP, RCL inline insert, and RESET confirmation', () => {
+    // PreAns tracks previous Ans
+    pressSeq('KEY_1', 'KEY_0', 'KEY_EXE'); // Ans=10, PreAns=0
+    pressSeq('KEY_2', 'KEY_5', 'KEY_EXE'); // Ans=25, PreAns=10
+    pressSeq('KEY_ANS', 'KEY_ADD', 'KEY_ALPHA', 'KEY_ANS', 'KEY_EXE'); // 25 + 10 = 35
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBe(35);
+
+    // Multi-statement ':' via ALPHA+∫ (2+3 : Ans*4)
+    pressSeq('KEY_AC', 'KEY_2', 'KEY_ADD', 'KEY_3', 'KEY_ALPHA', 'KEY_INT', 'KEY_ANS', 'KEY_MUL', 'KEY_4', 'KEY_EXE');
+    expect(useCalculatorStore.getState().multiStmtDisp).toBe(true);
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBe(5);
+    pressSeq('KEY_EXE');
+    expect(useCalculatorStore.getState().multiStmtDisp).toBe(false);
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBe(20);
+
+    // RCL inserts variable inline while editing expression
+    pressSeq('KEY_7', 'KEY_STO', 'KEY_NEG'); // A=7
+    pressSeq('KEY_AC', 'KEY_2', 'KEY_MUL', 'KEY_SHIFT', 'KEY_STO', 'KEY_NEG', 'KEY_EXE');
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBe(14);
+
+    // SETUP -> 4 (Input/Output) -> 3 (LineI/LineO)
+    pressSeq('KEY_SHIFT', 'KEY_MODE', 'KEY_4', 'KEY_3');
+    expect(useCalculatorStore.getState().ioMode).toBe('LINE_LINE');
+    expect(useCalculatorStore.getState().preferExact).toBe(true);
+
+    // SHIFT+9 -> 2 -> AC cancels; SHIFT+9 -> 2 -> = clears A
+    pressSeq('KEY_SHIFT', 'KEY_9', 'KEY_2', 'KEY_AC', 'KEY_AC');
+    expect(useCalculatorStore.getState().variables.A).toBe(7);
+    pressSeq('KEY_SHIFT', 'KEY_9', 'KEY_2', 'KEY_EXE');
+    expect(useCalculatorStore.getState().variables.A).toBe(0);
+  });
+
+  it('upgrades BASE-N (C key + AC keeps Ans), CMPLX inline ▶r∠θ, EQN separated extrema + S⇔D, MATRIX MatAns chain + MatAMatB, TABLE AC preserve, STAT Calc & DIST Tail keypad', () => {
+    // BASE-N: Row 1 BIN=KEY_LOGBASE, Row 2 C=KEY_LOG, AC keeps Ans
+    pressSeq('KEY_MODE', 'KEY_3', 'KEY_POW'); // HEX
+    pressSeq('KEY_LOG', 'KEY_EXE'); // C = 12
+    expect(useCalculatorStore.getState().baseNResult.dec).toBe('12');
+    pressSeq('KEY_AC', 'KEY_ANS', 'KEY_ADD', 'KEY_1', 'KEY_EXE');
+    expect(useCalculatorStore.getState().baseNResult.dec).toBe('13');
+
+    // CMPLX inline ▶r∠θ postfix
+    pressSeq('KEY_SHIFT', 'KEY_MODE', 'KEY_1'); // DEG
+    pressSeq('KEY_MODE', 'KEY_2', 'KEY_1', 'KEY_ADD', 'KEY_I', 'KEY_OPTN', 'KEY_5', 'KEY_EXE');
+    expect(useCalculatorStore.getState().expression).toBe('1+i▶r∠θ');
+    expect(useCalculatorStore.getState().result?.displayLatex).toContain('\\angle');
+    expect(useCalculatorStore.getState().result?.displayLatex).toContain('45');
+
+    // EQN separated Max/Min of x & y + S⇔D toggle + frac input in coeff
+    pressSeq('KEY_MODE', 'KEY_9', 'KEY_2', 'KEY_2'); // POLY_2
+    pressSeq('KEY_1', 'KEY_EXE', 'KEY_NEG', 'KEY_2', 'KEY_EXE', 'KEY_NEG', 'KEY_1', 'KEY_EXE'); // x^2 - 2x - 1 = 0
+    const eqSt = useCalculatorStore.getState();
+    expect(eqSt.eqnExtrema.length).toBe(2);
+    expect(eqSt.eqnExtrema[0]).toContain('Min of } x');
+    expect(eqSt.eqnExtrema[1]).toContain('Min of } y');
+    pressSeq('KEY_SD');
+    expect(useCalculatorStore.getState().eqnDecimalMode).toBe(true);
+
+    // MATRIX MatAMatB implicit multiplication & MatAns auto-chain
+    pressSeq('KEY_MODE', 'KEY_4', 'KEY_AC');
+    pressSeq('KEY_OPTN', 'KEY_3', 'KEY_OPTN', 'KEY_4', 'KEY_EXE'); // MatAMatB
+    expect(useCalculatorStore.getState().matrixResultLabel).toBe('MatAMatB');
+    expect(useCalculatorStore.getState().matrixResultLatex).not.toContain('ERROR');
+    pressSeq('KEY_ADD', 'KEY_OPTN', 'KEY_3', 'KEY_EXE'); // MatAns+MatA
+    expect(useCalculatorStore.getState().matrixExpr).toBe('MatAns+MatA');
+
+    // TABLE: AC from VIEW preserves f(x), SETUP -> Table single f(x) skips g(x)
+    pressSeq('KEY_MODE', 'KEY_8', 'KEY_AC', 'KEY_X', 'KEY_SQR', 'KEY_EXE', 'KEY_EXE', 'KEY_0', 'KEY_EXE', 'KEY_2', 'KEY_EXE', 'KEY_1', 'KEY_EXE');
+    expect(useCalculatorStore.getState().tableStage).toBe('VIEW');
+    pressSeq('KEY_AC');
+    expect(useCalculatorStore.getState().tableStage).toBe('FX');
+    expect(useCalculatorStore.getState().tableFx).toBe('X^2');
+
+    // STAT: AC from DATA opens STAT Calc & OPTN Page 2 inserts x̄
+    pressSeq('KEY_MODE', 'KEY_6', 'KEY_1', 'KEY_AC');
+    expect(useCalculatorStore.getState().statStage).toBe('CALC');
+    pressSeq('KEY_OPTN', 'KEY_DOWN', 'KEY_1', 'KEY_MUL', 'KEY_2', 'KEY_EXE');
+    expect(useCalculatorStore.getState().statCalcResult?.error).toBeUndefined();
+    expect(Number(useCalculatorStore.getState().statCalcResult?.raw)).toBeGreaterThan(0);
+
+    // DIST: InvNormal Tail switched purely by keypad (UP -> 2 = CENTER)
+    pressSeq('KEY_MODE', 'KEY_7', 'KEY_3'); // INV_NORMAL
+    pressSeq('KEY_UP', 'KEY_2'); // Tail -> CENTER
+    expect(useCalculatorStore.getState().distTail).toBe('CENTER');
+
+    // COMP OPTN keypad Hyperbolic (OPTN -> 1 -> 1 -> 0 = sinh(0) = 0) & nthRoot (OPTN -> 3 -> 1)
+    pressSeq('KEY_MODE', 'KEY_1', 'KEY_AC', 'KEY_OPTN', 'KEY_3', 'KEY_1', 'KEY_5', 'KEY_RIGHT', 'KEY_3', 'KEY_2', 'KEY_EXE');
+    expect(Number(useCalculatorStore.getState().result?.raw)).toBeCloseTo(2, 10);
+
+    // Rnd() honors Fix 2
+    pressSeq('KEY_SHIFT', 'KEY_MODE', 'KEY_DOWN', 'KEY_1', 'KEY_2'); // Fix 2
+    const rndFix = evaluateComp('Rnd(pi)', DEFAULT_VARIABLES, 'RAD', false, { mode: 'FIX', digits: 2 });
+    expect(Number(rndFix.raw)).toBeCloseTo(3.14, 10);
+  });
+});

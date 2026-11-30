@@ -169,6 +169,14 @@ html.light .hw-body {
   color: #d4dfd0;
 }
 
+@keyframes lcd-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0.15; }
+}
+.lcd-cursor-blink {
+  animation: lcd-blink 1.05s steps(1, end) infinite;
+}
+
 .hw-dpad {
   background: radial-gradient(circle at 35% 28%, #eef1f5 0%, #c6ccd5 48%, #9aa2af 82%, #7c8491 100%);
   border: 1.5px solid #59606d;

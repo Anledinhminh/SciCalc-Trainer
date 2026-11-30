@@ -1,5 +1,5 @@
 // Clean-room Exact Algebraic Radical Field Q(√d1, √d2, ...) & π-multiple symbolic engine
-// Produces exact 580-class / ClassWiz-class LaTeX with ZERO floating-point false positives:
+// Produces exact 580-class Natural Textbook LaTeX with ZERO floating-point false positives:
 // - Rational arithmetic over BigInt (exact reduced fractions)
 // - Square-free radical extraction: √12 -> 2√3, √50 -> 5√2
 // - Denominator rationalization: 1/(√2+1) -> √2-1, 1/(√3-√2) -> √3+√2

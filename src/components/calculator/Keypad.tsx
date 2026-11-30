@@ -94,7 +94,7 @@ const NUM_ROWS: KeyDef[][] = [
     { id: 'KEY_DOT', label: '.', styleKind: 'num' },
     { id: 'KEY_EXP', label: '×10ˣ', shiftLabel: 'π', alphaLabel: 'e', styleKind: 'num' },
     { id: 'KEY_ANS', label: 'Ans', shiftLabel: '%', styleKind: 'num' },
-    { id: 'KEY_EXE', label: '=', styleKind: 'op' },
+    { id: 'KEY_EXE', label: '=', shiftLabel: '≈', styleKind: 'op' },
   ],
 ];
 
@@ -237,7 +237,7 @@ export const Keypad: React.FC<KeypadProps> = ({
             {renderPillKey('KEY_ON', 'ON', 'text-zinc-200')}
           </div>
           <div className="grid grid-cols-2 gap-1.5">
-            {renderKey({ id: 'KEY_INT', label: '∫□', shiftLabel: 'd/dx', styleKind: 'sci' })}
+            {renderKey({ id: 'KEY_INT', label: '∫□', shiftLabel: 'd/dx', alphaLabel: ':', styleKind: 'sci' })}
             {renderKey({ id: 'KEY_X', label: 'x', styleKind: 'sci' })}
           </div>
         </div>

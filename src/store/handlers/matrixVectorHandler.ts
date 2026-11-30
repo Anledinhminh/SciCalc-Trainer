@@ -25,7 +25,22 @@ import {
   vectorUnit,
 } from '../../engine';
 import type { CalculatorGet, CalculatorSet, KeyHandler } from './types';
-import { keyToExpressionToken, parseExprInput } from './helpers';
+import { appendExprBufferKey, CHAIN_OPERATORS, keyToExpressionToken, parseExprInput } from './helpers';
+
+const MAT_TOKENS = ['Identity(', 'MatAns', 'MatA', 'MatB', 'MatC', 'MatD', 'Rref(', 'Rank(', 'Det(', 'Trn(', '^(-1)', 'abs('];
+const VEC_TOKENS = ['VctAns', 'VctA', 'VctB', 'VctC', 'VctD', 'Angle(', 'UnitV(', 'Proj(', 'abs(', '^(-1)'];
+
+function mvPrevLen(expr: string, pos: number, toks: string[]): number {
+  const left = expr.slice(0, pos);
+  const f = toks.find((t) => left.endsWith(t));
+  return f ? f.length : 1;
+}
+
+function mvNextLen(expr: string, pos: number, toks: string[]): number {
+  const right = expr.slice(pos);
+  const f = toks.find((t) => right.startsWith(t));
+  return f ? f.length : 1;
+}
 
 export function createMatrixVectorActions(set: CalculatorSet, get: CalculatorGet) {
   return {
@@ -60,26 +75,42 @@ export function createMatrixVectorActions(set: CalculatorSet, get: CalculatorGet
           s.variables,
           s.angleUnit
         );
+        const decOut = evaluateMatrixExpr(
+          s.matrixExpr,
+          { ...s.matrices, MatAns: s.matAns },
+          false,
+          s.variables,
+          s.angleUnit
+        );
         if (out.kind === 'scalar') {
           set({
             matrixStage: 'CALC',
+            matrixJustEvaluated: true,
+            matrixDecimalMode: false,
             matrixResultLabel: s.matrixExpr,
             matrixResultLatex: out.latex,
+            matrixResultDecimalLatex: decOut.latex,
             variables: { ...s.variables, Ans: out.value },
           });
         } else {
           set({
             matrixStage: 'CALC',
             matAns: out.matrix,
+            matrixJustEvaluated: true,
+            matrixDecimalMode: false,
             matrixResultLabel: s.matrixExpr,
             matrixResultLatex: out.latex,
+            matrixResultDecimalLatex: decOut.latex,
           });
         }
       } catch (err) {
         set({
           matrixStage: 'CALC',
+          matrixJustEvaluated: true,
+          matrixDecimalMode: false,
           matrixResultLabel: 'Error',
           matrixResultLatex: `\\text{${err instanceof Error ? err.message : 'Math ERROR'}}`,
+          matrixResultDecimalLatex: '',
         });
       }
     },
@@ -152,13 +183,43 @@ export function createMatrixVectorActions(set: CalculatorSet, get: CalculatorGet
           s.preferExact,
           s.variables
         );
+        const decOut = evaluateVectorExpr(
+          s.vectorExpr,
+          { ...s.vectors, VctAns: s.vctAns },
+          s.angleUnit,
+          false,
+          s.variables
+        );
         if (out.kind === 'scalar') {
-          set({ vectorStage: 'CALC', vectorResultLabel: s.vectorExpr, vectorResultLatex: out.latex, variables: { ...s.variables, Ans: out.value } });
+          set({
+            vectorStage: 'CALC',
+            vectorJustEvaluated: true,
+            vectorDecimalMode: false,
+            vectorResultLabel: s.vectorExpr,
+            vectorResultLatex: out.latex,
+            vectorResultDecimalLatex: decOut.latex,
+            variables: { ...s.variables, Ans: out.value },
+          });
         } else {
-          set({ vectorStage: 'CALC', vctAns: out.vector, vectorResultLabel: s.vectorExpr, vectorResultLatex: out.latex });
+          set({
+            vectorStage: 'CALC',
+            vctAns: out.vector,
+            vectorJustEvaluated: true,
+            vectorDecimalMode: false,
+            vectorResultLabel: s.vectorExpr,
+            vectorResultLatex: out.latex,
+            vectorResultDecimalLatex: decOut.latex,
+          });
         }
       } catch (err) {
-        set({ vectorStage: 'CALC', vectorResultLabel: 'Error', vectorResultLatex: `\\text{${err instanceof Error ? err.message : 'Math ERROR'}}` });
+        set({
+          vectorStage: 'CALC',
+          vectorJustEvaluated: true,
+          vectorDecimalMode: false,
+          vectorResultLabel: 'Error',
+          vectorResultLatex: `\\text{${err instanceof Error ? err.message : 'Math ERROR'}}`,
+          vectorResultDecimalLatex: '',
+        });
       }
     },
 
@@ -244,21 +305,69 @@ export const handleMatrixVectorKey: KeyHandler = (keyId, s, set) => {
         else set({ matrixEditCell: { row: nextRow, col: nextCol }, matrixCellBuffer: '' });
         return true;
       }
-      const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
-      if (tok) set({ matrixCellBuffer: s.matrixCellBuffer + tok, shiftActive: false, alphaActive: false });
+      const nextBuf = appendExprBufferKey(s.matrixCellBuffer, keyId, s.shiftActive, s.alphaActive);
+      if (nextBuf !== null) set({ matrixCellBuffer: nextBuf, shiftActive: false, alphaActive: false });
       return true;
     }
-    // CALC screen
-    if (keyId === 'KEY_AC') { set({ matrixExpr: '', matrixResultLatex: '', matrixResultLabel: '' }); return true; }
+    // CALC screen with MatAns auto-chaining + ◄/► cursor editing!
+    if (keyId === 'KEY_AC') {
+      set({ matrixExpr: '', matrixCursorPos: 0, matrixJustEvaluated: false, matrixDecimalMode: false, matrixResultLatex: '', matrixResultDecimalLatex: '', matrixResultLabel: '' });
+      return true;
+    }
+    if (keyId === 'KEY_LEFT') {
+      if (s.matrixJustEvaluated) {
+        set({ matrixCursorPos: s.matrixExpr.length, matrixJustEvaluated: false });
+        return true;
+      }
+      const pos = Math.min(s.matrixCursorPos, s.matrixExpr.length);
+      const nextPos = pos === 0 ? s.matrixExpr.length : Math.max(0, pos - mvPrevLen(s.matrixExpr, pos, MAT_TOKENS));
+      set({ matrixCursorPos: nextPos });
+      return true;
+    }
+    if (keyId === 'KEY_RIGHT') {
+      if (s.matrixJustEvaluated) {
+        set({ matrixCursorPos: 0, matrixJustEvaluated: false });
+        return true;
+      }
+      const pos = Math.min(s.matrixCursorPos, s.matrixExpr.length);
+      const nextPos = pos >= s.matrixExpr.length ? 0 : Math.min(s.matrixExpr.length, pos + mvNextLen(s.matrixExpr, pos, MAT_TOKENS));
+      set({ matrixCursorPos: nextPos });
+      return true;
+    }
     if (keyId === 'KEY_DEL') {
-      const toks = ['Identity(', 'MatAns', 'MatA', 'MatB', 'MatC', 'MatD', 'Rref(', 'Rank(', 'Det(', 'Trn(', '^(-1)'];
-      const f = toks.find((t) => s.matrixExpr.endsWith(t));
-      set({ matrixExpr: f ? s.matrixExpr.slice(0, -f.length) : s.matrixExpr.slice(0, -1) });
+      const pos = s.matrixJustEvaluated ? s.matrixExpr.length : Math.min(s.matrixCursorPos, s.matrixExpr.length);
+      if (pos === 0) return true;
+      const step = mvPrevLen(s.matrixExpr, pos, MAT_TOKENS);
+      set({
+        matrixExpr: s.matrixExpr.slice(0, pos - step) + s.matrixExpr.slice(pos),
+        matrixCursorPos: pos - step,
+        matrixJustEvaluated: false,
+      });
       return true;
     }
     if (keyId === 'KEY_EXE') { s.evalMatrixExprNow(); return true; }
     const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
-    if (tok) set({ matrixExpr: s.matrixExpr + tok, shiftActive: false, alphaActive: false });
+    if (tok) {
+      let baseExpr = s.matrixExpr;
+      let basePos = Math.min(s.matrixCursorPos, baseExpr.length);
+      if (s.matrixJustEvaluated) {
+        if ((CHAIN_OPERATORS.has(keyId) && !s.shiftActive && !s.alphaActive) || tok === '^3' || tok === '^(-1)') {
+          baseExpr = 'MatAns';
+          basePos = baseExpr.length;
+        } else {
+          baseExpr = '';
+          basePos = 0;
+        }
+      }
+      const nextExpr = baseExpr.slice(0, basePos) + tok + baseExpr.slice(basePos);
+      set({
+        matrixExpr: nextExpr,
+        matrixCursorPos: basePos + tok.length,
+        matrixJustEvaluated: false,
+        shiftActive: false,
+        alphaActive: false,
+      });
+    }
     return true;
   }
 
@@ -297,22 +406,72 @@ export const handleMatrixVectorKey: KeyHandler = (keyId, s, set) => {
         set({ vectorEditIdx: nextIdx, vectorCellBuffer: '' });
         return true;
       }
-      const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
-      if (tok) set({ vectorCellBuffer: s.vectorCellBuffer + tok, shiftActive: false, alphaActive: false });
+      const nextBuf = appendExprBufferKey(s.vectorCellBuffer, keyId, s.shiftActive, s.alphaActive);
+      if (nextBuf !== null) set({ vectorCellBuffer: nextBuf, shiftActive: false, alphaActive: false });
       return true;
     }
-    // CALC screen
-    if (keyId === 'KEY_AC') { set({ vectorExpr: '', vectorResultLatex: '', vectorResultLabel: '' }); return true; }
+    // CALC screen with VctAns auto-chaining + ◄/► cursor editing!
+    if (keyId === 'KEY_AC') {
+      set({ vectorExpr: '', vectorCursorPos: 0, vectorJustEvaluated: false, vectorDecimalMode: false, vectorResultLatex: '', vectorResultDecimalLatex: '', vectorResultLabel: '' });
+      return true;
+    }
+    if (keyId === 'KEY_LEFT') {
+      if (s.vectorJustEvaluated) {
+        set({ vectorCursorPos: s.vectorExpr.length, vectorJustEvaluated: false });
+        return true;
+      }
+      const pos = Math.min(s.vectorCursorPos, s.vectorExpr.length);
+      const nextPos = pos === 0 ? s.vectorExpr.length : Math.max(0, pos - mvPrevLen(s.vectorExpr, pos, VEC_TOKENS));
+      set({ vectorCursorPos: nextPos });
+      return true;
+    }
+    if (keyId === 'KEY_RIGHT') {
+      if (s.vectorJustEvaluated) {
+        set({ vectorCursorPos: 0, vectorJustEvaluated: false });
+        return true;
+      }
+      const pos = Math.min(s.vectorCursorPos, s.vectorExpr.length);
+      const nextPos = pos >= s.vectorExpr.length ? 0 : Math.min(s.vectorExpr.length, pos + mvNextLen(s.vectorExpr, pos, VEC_TOKENS));
+      set({ vectorCursorPos: nextPos });
+      return true;
+    }
     if (keyId === 'KEY_DEL') {
-      const toks = ['VctAns', 'VctA', 'VctB', 'VctC', 'VctD', 'Angle(', 'UnitV(', 'Proj(', 'abs('];
-      const f = toks.find((t) => s.vectorExpr.endsWith(t));
-      set({ vectorExpr: f ? s.vectorExpr.slice(0, -f.length) : s.vectorExpr.slice(0, -1) });
+      const pos = s.vectorJustEvaluated ? s.vectorExpr.length : Math.min(s.vectorCursorPos, s.vectorExpr.length);
+      if (pos === 0) return true;
+      const step = mvPrevLen(s.vectorExpr, pos, VEC_TOKENS);
+      set({
+        vectorExpr: s.vectorExpr.slice(0, pos - step) + s.vectorExpr.slice(pos),
+        vectorCursorPos: pos - step,
+        vectorJustEvaluated: false,
+      });
       return true;
     }
     if (keyId === 'KEY_EXE') { s.evalVectorExprNow(); return true; }
-    if (keyId === 'KEY_MUL') { set({ vectorExpr: s.vectorExpr + '×' }); return true; }
-    const tok = keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
-    if (tok) set({ vectorExpr: s.vectorExpr + tok, shiftActive: false, alphaActive: false });
+    const tok =
+      keyId === 'KEY_MUL' && !s.shiftActive && !s.alphaActive
+        ? '×'
+        : keyToExpressionToken(keyId, s.shiftActive, s.alphaActive, 'COMP');
+    if (tok) {
+      let baseExpr = s.vectorExpr;
+      let basePos = Math.min(s.vectorCursorPos, baseExpr.length);
+      if (s.vectorJustEvaluated) {
+        if ((CHAIN_OPERATORS.has(keyId) && !s.shiftActive && !s.alphaActive) || tok === '×') {
+          baseExpr = 'VctAns';
+          basePos = baseExpr.length;
+        } else {
+          baseExpr = '';
+          basePos = 0;
+        }
+      }
+      const nextExpr = baseExpr.slice(0, basePos) + tok + baseExpr.slice(basePos);
+      set({
+        vectorExpr: nextExpr,
+        vectorCursorPos: basePos + tok.length,
+        vectorJustEvaluated: false,
+        shiftActive: false,
+        alphaActive: false,
+      });
+    }
     return true;
   }
 

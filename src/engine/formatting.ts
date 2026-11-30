@@ -283,6 +283,70 @@ export function toMixedFractionLatex(val: number): string | null {
   return `${sign}${whole}\\frac{${rem}}{${rat.d}}`;
 }
 
+/**
+ * Converts a repeating rational (denominator has prime factors other than 2 or 5)
+ * into authentic overline repeating-decimal LaTeX (e.g. 1/3 -> 0.\overline{3}, 1/6 -> 0.1\overline{6}, 1/7 -> 0.\overline{142857}).
+ * Returns null for integers, terminating decimals (like 7/2 = 3.5), irrationals, or periods > 24 digits.
+ */
+export function toRepeatingDecimalLatex(val: number, fmt?: NumberFormatConfig): string | null {
+  if (!Number.isFinite(val)) return null;
+  const cleaned = cleanZero(val);
+  const rat = tryRational(cleaned, 9999, 1e-10);
+  if (!rat || rat.d <= 1) return null;
+
+  let remTest = rat.d;
+  while (remTest % 2 === 0) remTest /= 2;
+  while (remTest % 5 === 0) remTest /= 5;
+  if (remTest === 1) return null; // terminating decimal
+
+  const sign = rat.s < 0 ? '-' : '';
+  const whole = Math.floor(rat.n / rat.d);
+  let rem = rat.n % rat.d;
+  const seen = new Map<number, number>();
+  const digits: number[] = [];
+
+  while (rem !== 0 && !seen.has(rem) && digits.length <= 30) {
+    seen.set(rem, digits.length);
+    rem *= 10;
+    digits.push(Math.floor(rem / rat.d));
+    rem = rem % rat.d;
+  }
+
+  if (rem === 0 || !seen.has(rem)) return null;
+  const startIdx = seen.get(rem)!;
+  const nonRep = digits.slice(0, startIdx).join('');
+  const rep = digits.slice(startIdx).join('');
+  if (rep.length === 0 || rep.length > 24) return null;
+
+  const mark = fmt?.decimalMark === 'COMMA' ? ',' : '.';
+  return `${sign}${whole}${mark}${nonRep}\\overline{${rep}}`;
+}
+
+/**
+ * Renders an internal expression in linear single-line LCD format (LineI mode),
+ * e.g. frac(1,2) -> 1⌟2, sqrt(2) -> √(2), pi -> π, * -> ×, / -> ÷.
+ */
+export function exprToLinearString(expr: string): string {
+  let out = expr;
+  // Convert frac(a,b) -> a⌟b iteratively (innermost first)
+  let guard = 0;
+  while (out.includes('frac(') && guard++ < 16) {
+    out = out.replace(/frac\(([^(),]*),([^()]*)\)/g, '$1⌟$2');
+    if (out.includes('frac(')) {
+      out = out.replace(/frac\(([^()]*)$/g, '$1⌟');
+      break;
+    }
+  }
+  return out
+    .replace(/\bsqrt\(/g, '√(')
+    .replace(/\bcbrt\(/g, '³√(')
+    .replace(/\bnthRoot\(/g, 'ˣ√(')
+    .replace(/\bpi\b/g, 'π')
+    .replace(/\*/g, '×')
+    .replace(/\//g, '÷')
+    .replace(/\babs\(/g, 'Abs(');
+}
+
 const CURSOR_MARKER = '§CUR§';
 
 /**
@@ -376,6 +440,7 @@ export function exprToLatex(
 
   // Simple substitutions
   out = out
+    .replace(/\bPreAns\b/g, '\\text{PreAns}')
     .replace(/\bpi\b/g, '\\pi ')
     .replace(/\bAns\b/g, '\\text{Ans}')
     .replace(/\basinh\b/g, '\\sinh^{-1}')
@@ -395,6 +460,8 @@ export function exprToLatex(
     .replace(/×/g, ' \\times ')
     .replace(/\*/g, ' \\times ')
     .replace(/÷/g, ' \\div ')
+    .replace(/▶r∠θ/g, '\\triangleright r\\angle\\theta ')
+    .replace(/▶a\+bi/g, '\\triangleright a+bi ')
     .replace(/∠/g, '\\angle ')
     .replace(/°/g, '^\\circ ')
     .replace(/%/g, '\\%')

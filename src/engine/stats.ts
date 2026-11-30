@@ -11,7 +11,7 @@ function medianOfSorted(arr: number[]): number {
 }
 
 /**
- * Authentic 580-class / ClassWiz Tukey Hinges (Moore & McCabe):
+ * Authentic 580-class Tukey Hinges (Moore & McCabe):
  * Splits sorted data at the median into lower half and upper half (excluding median if odd N),
  * then takes Q1 = Med(lower), Q3 = Med(upper).
  * Example: [1, 2, 3, 4] -> Q1 = 1.5, Med = 2.5, Q3 = 3.5!

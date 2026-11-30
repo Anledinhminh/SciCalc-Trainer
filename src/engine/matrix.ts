@@ -235,6 +235,12 @@ export function evaluateMatrixExpr(
   let expr = rawExpr.trim().replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
   if (!expr) throw new CalcError('SYNTAX', 'Syntax ERROR');
 
+  // Support implicit matrix multiplication: MatAMatB, MatA(MatB), (MatA)MatB, (MatA)(MatB), 2(MatA)
+  expr = expr
+    .replace(/\b(Mat(?:A|B|C|D|Ans))\s*(?=(Mat(?:A|B|C|D|Ans)|\(|Det\(|Trn\(|Rank\(|Rref\(|Identity\(|Abs\(|abs\())/g, '$1*')
+    .replace(/\)\s*(?=(Mat(?:A|B|C|D|Ans)|\(|Det\(|Trn\(|Rank\(|Rref\(|Identity\(|Abs\(|abs\())/g, ')*')
+    .replace(/(\d)\s*(?=\()/g, '$1*');
+
   const opens = (expr.match(/\(/g) || []).length;
   const closes = (expr.match(/\)/g) || []).length;
   if (opens > closes) expr += ')'.repeat(opens - closes);
