@@ -12,8 +12,9 @@ updates:
           - 'minor'
           - 'patch'
     ignore:
-      # Blocked upstream: eslint-plugin-jsx-a11y@6.10.2 peer-depends on eslint <= 9
-      - dependency-name: 'eslint'
+      # Major framework/toolchain bumps (React 19, Vite 8, TS 7, ESLint 10) require coordinated
+      # migration across plugins/peers and should be done intentionally, not via split auto-PRs.
+      - dependency-name: '*'
         update-types: ['version-update:semver-major']
 
   - package-ecosystem: 'github-actions'
