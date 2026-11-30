@@ -66,9 +66,12 @@ export const Calculator: React.FC<CalculatorProps> = ({
   );
 
   const keyPressRef = useRef(handleKeyPress);
-  keyPressRef.current = handleKeyPress;
   const insertSnippetRef = useRef(insertSnippet);
-  insertSnippetRef.current = insertSnippet;
+
+  useEffect(() => {
+    keyPressRef.current = handleKeyPress;
+    insertSnippetRef.current = insertSnippet;
+  }, [handleKeyPress, insertSnippet]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

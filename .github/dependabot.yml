@@ -11,6 +11,10 @@ updates:
         update-types:
           - 'minor'
           - 'patch'
+    ignore:
+      # Blocked upstream: eslint-plugin-jsx-a11y@6.10.2 peer-depends on eslint <= 9
+      - dependency-name: 'eslint'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: 'github-actions'
     directory: '/'
