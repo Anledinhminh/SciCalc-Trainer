@@ -4,6 +4,7 @@ import { PROBLEMS } from './data/problems';
 import { useCalculatorStore } from './store/calculatorStore';
 import { useTrainerStore } from './store/trainerStore';
 import type { KeyId } from './types/keyIds';
+import type { CalculatorTrick } from './data/tricks';
 import { vi } from './i18n/vi';
 import { en } from './i18n/en';
 import { Header } from './components/layout/Header';
@@ -262,8 +263,10 @@ export function App() {
   }, [stopAutoPlay, stopRecorderReplay, syncToStepStart]);
 
   const handlePracticeFromTrick = useCallback(
-    (problemId: string) => {
-      useTrainerStore.getState().selectProblem(problemId);
+    async (trick: CalculatorTrick) => {
+      const { buildTrickGuidedProblem } = await import('./data/trickWalkthroughs');
+      const trickProblem = buildTrickGuidedProblem(trick);
+      useTrainerStore.getState().selectTrickProblem(trickProblem);
       useTrainerStore.getState().setActiveView('guided');
       syncToStepStart(0);
       setMobileTab('problem');
@@ -352,7 +355,7 @@ export function App() {
                     </div>
                   }
                 >
-                  <TrickVault onPracticeProblem={handlePracticeFromTrick} />
+                  <TrickVault onPracticeTrick={handlePracticeFromTrick} />
                 </Suspense>
               ) : (
                 <WalkthroughPanel

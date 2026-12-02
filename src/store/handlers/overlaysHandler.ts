@@ -604,7 +604,17 @@ export const handleOverlaysKey: KeyHandler = (keyId, s, set) => {
         if (keyId === 'KEY_1') { set({ sheetFillModal: 'FORMULA', sheetFillActiveField: 'EXPR', optnOpen: false }); return true; }
         if (keyId === 'KEY_2') { set({ sheetFillModal: 'VALUE', sheetFillActiveField: 'EXPR', optnOpen: false }); return true; }
         if (keyId === 'KEY_3') {
-          set({ sheetCells: {}, sheetEvaluated: {}, sheetEditBuffer: '', sheetIsEditing: false, optnOpen: false, statusMessage: 'Sheet Cleared' });
+          set({
+            sheetCells: {},
+            sheetEvaluated: {},
+            sheetSelectedCell: 'A1',
+            sheetEditBuffer: '',
+            sheetIsEditing: false,
+            sheetFillExpr: '',
+            sheetFillRange: '',
+            optnOpen: false,
+            statusMessage: 'Sheet Cleared',
+          });
           return true;
         }
         if (keyId === 'KEY_4') { s.insertSheetToken('$'); return true; }

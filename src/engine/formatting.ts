@@ -587,13 +587,20 @@ function replaceFunctionCall(
     const startIdx = match.index;
     const argsStart = startIdx + fnName.length + 1;
     let depth = 1;
+    let braceDepth = 0;
     let i = argsStart;
     const args: string[] = [];
     let current = '';
 
     while (i < result.length && depth > 0) {
       const ch = result[i];
-      if (ch === '(') {
+      if (ch === '{') {
+        braceDepth++;
+        current += ch;
+      } else if (ch === '}') {
+        braceDepth = Math.max(0, braceDepth - 1);
+        current += ch;
+      } else if (ch === '(') {
         depth++;
         current += ch;
       } else if (ch === ')') {
@@ -603,7 +610,7 @@ function replaceFunctionCall(
         } else {
           current += ch;
         }
-      } else if (ch === ',' && depth === 1) {
+      } else if (ch === ',' && depth === 1 && braceDepth === 0 && result[i - 1] !== '\\') {
         args.push(current.trim());
         current = '';
       } else {

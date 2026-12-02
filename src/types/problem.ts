@@ -29,6 +29,15 @@ export interface WalkthroughStep {
   verifyMode?: CalculatorMode;
 }
 
+export interface TrickProblemMeta {
+  trickId: string;
+  code: string;
+  speedTag: 'fast' | 'clutch' | 'vdc' | 'uni';
+  magicNumbers: { vi: string[]; en: string[] };
+  trapWarning: LocalizedText;
+  trigger: LocalizedText;
+}
+
 export interface MathProblem {
   id: string;
   level: EducationLevel;
@@ -43,4 +52,6 @@ export interface MathProblem {
   correctOption: 'A' | 'B' | 'C' | 'D';
   trickSummary: LocalizedText;
   steps: WalkthroughStep[];
+  /** Present when this problem was built from one of the 212 Trick Vault recipes */
+  trickMeta?: TrickProblemMeta;
 }

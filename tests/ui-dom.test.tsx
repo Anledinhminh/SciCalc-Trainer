@@ -4,6 +4,7 @@ import { render, fireEvent, waitFor, cleanup, act } from '@testing-library/react
 import { App } from '../src/App';
 import { Calculator } from '../src/components/calculator/Calculator';
 import { useCalculatorStore } from '../src/store/calculatorStore';
+import { useTrainerStore } from '../src/store/trainerStore';
 import {
   CALC_STORAGE_KEY,
   loadPersistedCalculatorState,
@@ -186,6 +187,69 @@ describe('SC-X1 Real DOM UI, Keyboard, Persistence & Haptics Tests', () => {
     clickKey('KEY_8');
     await waitFor(() => {
       expect(container.querySelector('.hw-lcd-glass')?.textContent).toContain('f(x)');
+    });
+  });
+
+  it('switches Guided Trainer to 212 Interactive Tricks, shows #01 + magicNumbers + trapWarning, tracks progress & advances via Next Trick', async () => {
+    useTrainerStore.setState({
+      activeView: 'guided',
+      guidedSource: 'core',
+      dynamicProblem: null,
+      completedTrickIds: [],
+      locale: 'vi',
+    });
+
+    const { container, getByRole, getByText } = render(<App />);
+
+    // Switch to 212 Trick Lỏ (Interactive) tab
+    const tricksTab = getByRole('tab', { name: /212 Trick Lỏ/i });
+    fireEvent.click(tricksTab);
+
+    await waitFor(() => {
+      expect(container.textContent).toContain('TRICK #01 / 212');
+      expect(container.textContent).toContain('0 / 212');
+      expect(container.textContent).toContain('Lưu ý bẫy đề');
+    });
+
+    // Click Next Trick button -> advances cleanly to #02
+    const nextTrickBtn = getByText(/Trick kế tiếp #02/i);
+    fireEvent.click(nextTrickBtn);
+
+    await waitFor(() => {
+      expect(container.textContent).toContain('TRICK #02 / 212');
+    });
+
+    // Zero KaTeX errors across trick rendering
+    expect(container.querySelectorAll('.katex-error').length).toBe(0);
+  });
+
+  it('opens a trick directly from TrickVault into its dedicated Guided Walkthrough with zero shared fallback', async () => {
+    useTrainerStore.setState({
+      activeView: 'tricks',
+      guidedSource: 'core',
+      dynamicProblem: null,
+      completedTrickIds: [],
+      locale: 'vi',
+    });
+
+    const { container } = render(<App />);
+
+    await waitFor(() => {
+      expect(container.textContent).toContain('Luyện bấm ngay trên SC-X1 (Guided)');
+    });
+
+    const practiceButtons = Array.from(container.querySelectorAll('button')).filter((b) =>
+      b.textContent?.includes('Luyện bấm ngay trên SC-X1 (Guided)')
+    );
+    expect(practiceButtons.length).toBeGreaterThanOrEqual(15);
+
+    // Click the 3rd trick card's Guided button (#03)
+    fireEvent.click(practiceButtons[2]);
+
+    await waitFor(() => {
+      expect(useTrainerStore.getState().activeView).toBe('guided');
+      expect(useTrainerStore.getState().dynamicProblem?.trickMeta?.code).toBe('03');
+      expect(container.textContent).toContain('TRICK #03 / 212');
     });
   });
 });

@@ -49,6 +49,8 @@ export function createSheetRatioVerifyActions(set: CalculatorSet, get: Calculato
             sheetCells: next,
             sheetEvaluated: evaluateSpreadsheet(next, s.angleUnit, s.variables),
             sheetFillModal: 'NONE',
+            sheetFillExpr: '',
+            sheetFillRange: '',
             optnOpen: false,
             statusMessage: `Fill ${rangeStr.toUpperCase()}`,
           };
@@ -65,6 +67,8 @@ export function createSheetRatioVerifyActions(set: CalculatorSet, get: Calculato
             sheetCells: next,
             sheetEvaluated: evaluateSpreadsheet(next, s.angleUnit, s.variables),
             sheetFillModal: 'NONE',
+            sheetFillExpr: '',
+            sheetFillRange: '',
             optnOpen: false,
             statusMessage: `Fill Val ${rangeStr.toUpperCase()}`,
           };

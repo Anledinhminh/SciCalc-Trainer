@@ -17,10 +17,11 @@ import {
   Target,
   GraduationCap,
   ChevronDown,
+  Check,
 } from 'lucide-react';
 
 interface TrickVaultProps {
-  onPracticeProblem: (problemId: string) => void;
+  onPracticeTrick: (trick: CalculatorTrick) => void;
 }
 
 function getChipTone(kId: KeyId): string {
@@ -32,8 +33,8 @@ function getChipTone(kId: KeyId): string {
 
 const PAGE_SIZE = 15;
 
-export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => {
-  const { locale } = useTrainerStore();
+export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeTrick }) => {
+  const { locale, completedTrickIds } = useTrainerStore();
   const setCalcMode = useCalculatorStore((s) => s.setMode);
   const dict = locale === 'vi' ? vi : en;
 
@@ -48,6 +49,8 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
   const vdcCount = CALCULATOR_TRICKS.filter((t) => t.speedTag === 'vdc').length;
   const clutchCount = CALCULATOR_TRICKS.filter((t) => t.speedTag === 'clutch').length;
   const fastCount = CALCULATOR_TRICKS.filter((t) => t.speedTag === 'fast').length;
+  const completedCount = completedTrickIds.length;
+  const progressPct = Math.min(100, Math.round((completedCount / CALCULATOR_TRICKS.length) * 100));
 
   const categories = useMemo(() => {
     const map = new Map<string, string>();
@@ -115,8 +118,22 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
     <div className="space-y-6">
       {/* Editorial Intro Header */}
       <header className="space-y-3 pb-4 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
-        <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.14em]" style={{ color: 'var(--accent)' }}>
-          // {dict.tricks.kicker}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="font-mono-tech text-[10.5px] uppercase tracking-[0.14em]" style={{ color: 'var(--accent)' }}>
+            // {dict.tricks.kicker}
+          </div>
+          <div className="flex items-center gap-2 font-mono-tech text-[10.5px]" style={{ color: 'var(--text-secondary)' }}>
+            <span className="font-bold" style={{ color: 'var(--success)' }}>
+              {completedCount} / {CALCULATOR_TRICKS.length}
+            </span>
+            <span>{dict.tricksProgressLabel}</span>
+            <div className="w-20 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-surface)' }}>
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{ width: `${progressPct}%`, backgroundColor: 'var(--success)' }}
+              />
+            </div>
+          </div>
         </div>
         <h1 className="font-display text-2xl sm:text-[28px] font-semibold leading-[1.2] tracking-[-0.015em]">
           {dict.tricks.heading}
@@ -244,133 +261,149 @@ export const TrickVault: React.FC<TrickVaultProps> = ({ onPracticeProblem }) => 
       ) : (
         <>
           <div className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
-            {displayed.map((tr) => (
-              <article
-                key={tr.id}
-                className="py-5 first:pt-1 space-y-3"
-                style={{ borderColor: 'var(--border-hairline)' }}
-              >
-                {/* Meta row */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-mono-tech text-[10.5px] uppercase tracking-[0.1em]">
-                    <span style={{ color: 'var(--accent)' }} className="font-bold">
-                      #{tr.code}
-                    </span>
-                    <span className="opacity-30">·</span>
-                    <span className="font-bold" style={{ color: 'var(--text-primary)' }}>
-                      {tr.modeFocus}
-                    </span>
-                    <span className="opacity-30">·</span>
-                    <span style={{ color: 'var(--text-muted)' }}>{tr.category[locale]}</span>
-                  </div>
-                  {renderSpeedBadge(tr.speedTag)}
-                </div>
-
-                {/* Title */}
-                <h2 className="font-display text-lg sm:text-[19.5px] font-semibold leading-snug">
-                  <MixedLatexText text={tr.title[locale]} />
-                </h2>
-
-                {/* Trigger + Magic probe numbers */}
-                <div className="pl-3.5 border-l-2 space-y-1.5 text-[13.5px] leading-relaxed" style={{ borderColor: 'var(--accent)' }}>
-                  <div style={{ color: 'var(--text-secondary)' }}>
-                    <span className="font-mono-tech text-[10px] uppercase tracking-wider font-bold mr-2" style={{ color: 'var(--text-muted)' }}>
-                      {dict.tricks.whenToUse}:
-                    </span>
-                    <MixedLatexText text={tr.trigger[locale]} />
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                    <span className="font-mono-tech text-[10px] uppercase tracking-wider font-bold" style={{ color: 'var(--text-muted)' }}>
-                      {dict.tricks.magicProbes}:
-                    </span>
-                    {tr.magicNumbers[locale].map((num, idx) => (
-                      <code
-                        key={`${tr.id}-mn-${idx}`}
-                        className="px-1.5 py-0.5 rounded-[4px] border font-mono-tech text-[10.5px] font-semibold"
-                        style={{
-                          borderColor: 'var(--accent-border)',
-                          backgroundColor: 'var(--accent-soft)',
-                          color: 'var(--accent)',
-                        }}
-                      >
-                        {num}
-                      </code>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Hardware Keystroke Strip */}
-                <div className="flex flex-wrap items-center gap-1">
-                  {tr.keySequence.map((kId, idx) => {
-                    const tone = getChipTone(kId);
-                    return (
-                      <span
-                        key={`${tr.id}-${kId}-${idx}`}
-                        className={`px-1.5 py-0.5 rounded-[4px] font-mono-tech text-[10.5px] font-semibold border ${tone}`}
-                        style={
-                          !tone
-                            ? { borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-surface)' }
-                            : undefined
-                        }
-                      >
-                        {KEY_LABELS[kId]}
-                      </span>
-                    );
-                  })}
-                </div>
-
-                {/* Step-by-step recipe */}
-                <p className="text-[13.5px] leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-                  <MixedLatexText text={tr.procedure[locale]} />
-                </p>
-
-                {/* Trap Warning */}
-                <div
-                  className="flex items-start gap-2 px-3 py-2 rounded-md border text-[12.5px] leading-relaxed"
-                  style={{
-                    borderColor: 'var(--border-hairline)',
-                    backgroundColor: 'var(--bg-surface)',
-                    color: 'var(--text-secondary)',
-                  }}
+            {displayed.map((tr) => {
+              const isMastered = completedTrickIds.includes(tr.id);
+              return (
+                <article
+                  key={tr.id}
+                  className="py-5 first:pt-1 space-y-3"
+                  style={{ borderColor: 'var(--border-hairline)' }}
                 >
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
-                  <div>
-                    <strong className="font-mono-tech text-[10.5px] uppercase tracking-wider text-amber-500 mr-1.5">
-                      {dict.tricks.trapLabel}:
-                    </strong>
-                    <MixedLatexText text={tr.trapWarning[locale]} />
+                  {/* Meta row */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 font-mono-tech text-[10.5px] uppercase tracking-[0.1em]">
+                      <span style={{ color: 'var(--accent)' }} className="font-bold">
+                        #{tr.code}
+                      </span>
+                      <span className="opacity-30">·</span>
+                      <span className="font-bold" style={{ color: 'var(--text-primary)' }}>
+                        {tr.modeFocus}
+                      </span>
+                      <span className="opacity-30">·</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{tr.category[locale]}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      {isMastered && (
+                        <span
+                          className="inline-flex items-center gap-1 font-mono-tech text-[10px] font-bold px-1.5 py-0.5 rounded border"
+                          style={{
+                            borderColor: 'var(--success)',
+                            color: 'var(--success)',
+                            backgroundColor: 'var(--success-soft)',
+                          }}
+                        >
+                          <Check className="w-2.5 h-2.5" aria-hidden="true" />
+                          {dict.tricks.masteredBadge}
+                        </span>
+                      )}
+                      {renderSpeedBadge(tr.speedTag)}
+                    </div>
                   </div>
-                </div>
 
-                {/* Interactive Action Row */}
-                <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                  {tr.linkedProblemId && (
+                  {/* Title */}
+                  <h2 className="font-display text-lg sm:text-[19.5px] font-semibold leading-snug">
+                    <MixedLatexText text={tr.title[locale]} />
+                  </h2>
+
+                  {/* Trigger + Magic probe numbers */}
+                  <div className="pl-3.5 border-l-2 space-y-1.5 text-[13.5px] leading-relaxed" style={{ borderColor: 'var(--accent)' }}>
+                    <div style={{ color: 'var(--text-secondary)' }}>
+                      <span className="font-mono-tech text-[10px] uppercase tracking-wider font-bold mr-2" style={{ color: 'var(--text-muted)' }}>
+                        {dict.tricks.whenToUse}:
+                      </span>
+                      <MixedLatexText text={tr.trigger[locale]} />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <span className="font-mono-tech text-[10px] uppercase tracking-wider font-bold" style={{ color: 'var(--text-muted)' }}>
+                        {dict.tricks.magicProbes}:
+                      </span>
+                      {tr.magicNumbers[locale].map((num, idx) => (
+                        <code
+                          key={`${tr.id}-mn-${idx}`}
+                          className="px-1.5 py-0.5 rounded-[4px] border font-mono-tech text-[10.5px] font-semibold"
+                          style={{
+                            borderColor: 'var(--accent-border)',
+                            backgroundColor: 'var(--accent-soft)',
+                            color: 'var(--accent)',
+                          }}
+                        >
+                          {num}
+                        </code>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Hardware Keystroke Strip */}
+                  <div className="flex flex-wrap items-center gap-1">
+                    {tr.keySequence.map((kId, idx) => {
+                      const tone = getChipTone(kId);
+                      return (
+                        <span
+                          key={`${tr.id}-${kId}-${idx}`}
+                          className={`px-1.5 py-0.5 rounded-[4px] font-mono-tech text-[10.5px] font-semibold border ${tone}`}
+                          style={
+                            !tone
+                              ? { borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-surface)' }
+                              : undefined
+                          }
+                        >
+                          {KEY_LABELS[kId]}
+                        </span>
+                      );
+                    })}
+                  </div>
+
+                  {/* Step-by-step recipe */}
+                  <p className="text-[13.5px] leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+                    <MixedLatexText text={tr.procedure[locale]} />
+                  </p>
+
+                  {/* Trap Warning */}
+                  <div
+                    className="flex items-start gap-2 px-3 py-2 rounded-md border text-[12.5px] leading-relaxed"
+                    style={{
+                      borderColor: 'var(--border-hairline)',
+                      backgroundColor: 'var(--bg-surface)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <strong className="font-mono-tech text-[10.5px] uppercase tracking-wider text-amber-500 mr-1.5">
+                        {dict.tricks.trapLabel}:
+                      </strong>
+                      <MixedLatexText text={tr.trapWarning[locale]} />
+                    </div>
+                  </div>
+
+                  {/* Interactive Action Row — 100% 212/212 Tricks open their dedicated SC-X1 Guided Walkthrough! */}
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
                     <button
                       type="button"
-                      onClick={() => onPracticeProblem(tr.linkedProblemId!)}
+                      onClick={() => onPracticeTrick(tr)}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-white text-xs font-semibold cursor-pointer transition hover:brightness-110"
                       style={{ backgroundColor: 'var(--accent)' }}
                     >
                       {dict.tricks.practiceBtn}
                       <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setCalcMode(tr.modeFocus)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer transition hover:opacity-80"
-                    style={{
-                      borderColor: 'var(--border-strong)',
-                      backgroundColor: 'var(--bg-surface)',
-                      color: 'var(--text-primary)',
-                    }}
-                  >
-                    <CalcIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                    {dict.tricks.openModeBtn} {tr.modeFocus}
-                  </button>
-                </div>
-              </article>
-            ))}
+                    <button
+                      type="button"
+                      onClick={() => setCalcMode(tr.modeFocus)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs font-medium cursor-pointer transition hover:opacity-80"
+                      style={{
+                        borderColor: 'var(--border-strong)',
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--text-primary)',
+                      }}
+                    >
+                      <CalcIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                      {dict.tricks.openModeBtn} {tr.modeFocus}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
 
           {/* Load More / Show All Pagination Bar */}
