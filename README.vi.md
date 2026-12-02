@@ -102,7 +102,7 @@ Toàn bộ 13 chế độ, phím bổ trợ (`SHIFT`, `ALPHA`, `OPTN` theo ngữ
 
 ## 4. Hiệu năng, PWA Ngoại tuyến & Chất lượng Production
 
-Mọi thay đổi đều được kiểm soát bởi cổng CI `npm run check` (`eslint` + `tsc -b` + `vitest` + `vite build` + `check-bundle-size.mjs`). Báo cáo kiểm toán độ trung thực & kiến trúc được lưu tại [docs/SIMULATOR_FIDELITY_RESEARCH.md](./docs/SIMULATOR_FIDELITY_RESEARCH.md) và [docs/V1_1_ARCHITECTURE_PWA_PLAN.md](./docs/V1_1_ARCHITECTURE_PWA_PLAN.md).
+Mọi thay đổi đều được kiểm soát bởi cổng CI `npm run check` (`eslint` + `tsc -b` + `vitest` + `vite build` + `check-bundle-size.mjs`). Báo cáo kiểm toán độ trung thực & kiến trúc được lưu tại [docs/SIMULATOR_FIDELITY_RESEARCH.md](./docs/SIMULATOR_FIDELITY_RESEARCH.md).
 
 - **184 / 184 Vitest Passing (7 bộ test):** Gồm 58 bài test hồi quy (unit test 13 chế độ, tự động replay toàn bộ 26 bài mẫu, kiểm định KaTeX trên cả 212 trick, 10 bộ sinh đề vô hạn & 13 adapter trực quan hóa) + **29 nhóm Golden Fidelity tests** (`tests/fidelity-golden.test.ts`) + **82 bài kiểm định Trick Vault** (`tests/tricks-expansion-verify.test.ts`) + **8 bài test nhập liệu phím ảo & mobile** (`tests/mobile-keypad-modes.test.ts`) + **7 bài DOM UI, phím tắt vật lý, `localStorage` & haptic test** (`tests/ui-dom.test.tsx`).
 - **Offline-First PWA & Mobile UX:** Service Worker same-origin (`public/sw.js`) tuân thủ CSP chặt (`script-src 'self'; connect-src 'self'`), thanh điều hướng 4 tab trên di động, âm phím Web Audio kèm rung xúc giác `navigator.vibrate`, lưu bền bộ nhớ máy tính qua `localStorage`, và hỗ trợ nhập liệu 100% bằng phím ảo `SC-X1` cho đủ 13 chế độ.
@@ -128,8 +128,6 @@ SciCalc-Trainer/
 ├── docs/
 │   ├── logo-banner.svg            # Banner giới thiệu kho mã nguồn
 │   ├── SIMULATOR_FIDELITY_RESEARCH.md  # Nghiên cứu & kiểm toán độ trung thực Gen-2 (7 trục)
-│   ├── V1_1_ARCHITECTURE_PWA_PLAN.md   # Thiết kế tách mô-đun Store/LCD & Offline PWA v1.1
-│   ├── RESEARCH.md                # Tài liệu khảo sát công nghệ clean-room
 │   └── DESIGN.md                  # Đặc tả giao diện & tương tác
 ├── scripts/
 │   └── check-bundle-size.mjs      # Bộ kiểm soát ngân sách bundle gzip tự động

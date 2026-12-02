@@ -102,7 +102,7 @@ Docked alongside the pinned `SC-X1` simulator so learners can read a technique a
 
 ## 4. Production Quality, Offline PWA & Bundle Engineering
 
-Every commit is gated by `npm run check` (`eslint` + `tsc -b` + `vitest` + `vite build` + `check-bundle-size.mjs`). Full audit and fidelity benchmarks are documented in [docs/SIMULATOR_FIDELITY_RESEARCH.md](./docs/SIMULATOR_FIDELITY_RESEARCH.md) and [docs/V1_1_ARCHITECTURE_PWA_PLAN.md](./docs/V1_1_ARCHITECTURE_PWA_PLAN.md).
+Every commit is gated by `npm run check` (`eslint` + `tsc -b` + `vitest` + `vite build` + `check-bundle-size.mjs`). Full audit and fidelity benchmarks are documented in [docs/SIMULATOR_FIDELITY_RESEARCH.md](./docs/SIMULATOR_FIDELITY_RESEARCH.md).
 
 - **184 / 184 Vitest Passing (7 suites):** 58 core regression tests (13-mode engine, automated keystroke replay of all 26 problems, strict KaTeX validation across all 212 tricks, 10 procedural generators × multiple seeds, 13 visual adapters) + **29 Golden Fidelity suites** (`tests/fidelity-golden.test.ts`) + **82 Trick Expansion verification tests** (`tests/tricks-expansion-verify.test.ts`) + **8 mobile & full virtual keypad tests** (`tests/mobile-keypad-modes.test.ts`) + **7 real DOM UI, keyboard, persistence & haptics tests** (`tests/ui-dom.test.tsx`).
 - **Offline-First PWA & Mobile UX:** Same-origin Service Worker (`public/sw.js`) under strict CSP (`script-src 'self'; connect-src 'self'`), 4-tab mobile bottom navigation, optional Web Audio + `navigator.vibrate` tactile haptics, battery-backed `localStorage` persistence, and full virtual keypad entry across all 13 modes.
@@ -128,8 +128,6 @@ SciCalc-Trainer/
 ├── docs/
 │   ├── logo-banner.svg            # Repository hero banner
 │   ├── SIMULATOR_FIDELITY_RESEARCH.md  # Gen-2 fidelity audit, 7-axis rubric & benchmarks
-│   ├── V1_1_ARCHITECTURE_PWA_PLAN.md   # v1.1 modular store/LCD refactor & PWA design
-│   ├── RESEARCH.md                # Clean-room stack & architecture notes
 │   └── DESIGN.md                  # Visual & interaction design specification
 ├── scripts/
 │   └── check-bundle-size.mjs      # Enforced gzip bundle budget gate
